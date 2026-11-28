@@ -168,7 +168,7 @@
     const d = await r.json().catch(() => ({}));
     if (!r.ok) {
       const M = { no_key: 'IA pas encore configurée', bad_key: 'clé IA invalide', no_credit: 'plus de crédit IA', rate_limited: 'rate_limited', not_granted: 'not_granted' };
-      const e = new Error(d.detail || d.error || 'erreur'); e.code = M[d.error] || 'IA indisponible'; throw e;
+      const e = new Error(d.detail || d.error || 'erreur'); e.code = M[d.error] || ('IA indisponible · ' + r.status + ' · ' + String(d.detail || d.error || '').slice(0, 90)); throw e;
     }
     return d.text || '';
   }
