@@ -2,7 +2,14 @@
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Himma</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔥</text></svg>">
+<link rel="icon" type="image/png" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#f3ecde">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Himma">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="/himma-shim.js"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Lora:ital,wght@1,500;1,600;1,700&family=Amiri:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@400;500;600&display=swap">
@@ -198,6 +205,7 @@ main{padding:34px 40px;max-width:1200px;width:100%}
       <div class="card"><h3>Mes objectifs</h3><div id="goals"></div><div class="row" style="margin-top:12px"><input id="goalin" placeholder="Ajouter un objectif…" maxlength="120"><button class="btn" id="goaladd">Ajouter</button></div></div>
       <div class="card"><h3>Mon parcours</h3><div id="pinfo"></div><p class="mute" id="pparct" style="margin-bottom:0">Ta filière, ton année et ta classe ne se changent pas ici, pour que chacun reste dans les bons groupes. En cas d’erreur, demande à Linoush.</p><button class="btn ghost hide" id="pparc" style="margin-top:12px">Changer d’année ou de classe</button></div>
       <div class="card hide" id="mgrcard"><h3>Statistiques</h3><p class="mute">Les inscrits, ce qui se passe dans l’app et tes idées d’amélioration.</p><button class="btn" id="mgropen">Ouvrir les statistiques</button></div>
+      <div class="card" id="instcard"><h3>Himma sur ton <em>téléphone</em></h3><div id="instb"></div></div>
       <div class="card"><h3>Mon compte</h3><p class="mute" style="margin-top:0">Tu es connecté·e à Himma avec ton email.</p><button class="btn ghost" onclick="himmaLogout()">Se déconnecter</button></div>
       <div class="card"><h3>Aide</h3><p class="mute" style="margin-top:0">Une petite présentation de l’app, pour savoir à quoi sert chaque partie.</p><button class="btn ghost" id="tourbtn">Revoir la présentation</button></div>
       <div class="card hide" id="vacard"><h3>Aperçu <em>étudiant</em></h3><p class="mute">Réservé à la créatrice et aux responsables : voir Campus comme un étudiant d’une autre année de ta filière, pour y déposer des fiches. Ton compte et ton espace personnel ne changent pas.</p><div class="row" style="flex-wrap:wrap"><select id="vay" style="width:auto"></select><input id="vac" placeholder="Classe (facultatif, ex. T11)" maxlength="20" style="width:auto"><button class="btn" id="vago">Voir comme cet étudiant</button></div></div>
@@ -1152,6 +1160,17 @@ function evDetail(e){const m=$('#modal');m.classList.remove('hide');m.innerHTML=
   const d=$('#evd');if(e.desc)d.textContent=e.desc;else{d.className='mute';d.textContent='Aucun détail (salle, remarque…). Tu peux en ajouter avec « Modifier ».'}
   $('#evx').onclick=()=>m.classList.add('hide');$('#eve').onclick=()=>edit(e)}
 initWelcome();
+
+/* installer Himma comme une app */
+let INSTP=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();INSTP=e;drawInst()});window.addEventListener('appinstalled',()=>{INSTP=null;drawInst()});
+function drawInst(){const b=$('#instb');if(!b)return;b.innerHTML='';const standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
+ if(standalone){b.append(el('p','mute','C’est installé ✓ Tu utilises Himma comme une vraie application.'));return}
+ const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ b.append(el('p','mute','Ajoute Himma sur ton écran d’accueil : elle s’ouvrira en plein écran, avec son icône, comme une vraie application.'));
+ if(INSTP){const x=el('button','btn','Installer Himma');x.onclick=async()=>{INSTP.prompt();try{await INSTP.userChoice}catch(e){}INSTP=null;drawInst()};b.append(x);return}
+ const steps=ios?['Ouvre Himma dans Safari.','Touche le bouton Partager (le carré avec une flèche vers le haut).','Choisis « Sur l’écran d’accueil », puis « Ajouter ».']:['Ouvre Himma dans Chrome.','Touche le menu ⋮ en haut à droite.','Choisis « Installer l’application » ou « Ajouter à l’écran d’accueil ».'];
+ const ol=document.createElement('ol');ol.style.cssText='margin:6px 0 0;padding-left:20px;line-height:1.7';steps.forEach(s=>ol.append(el('li','',s)));b.append(ol)}
+drawInst();
 
 /* changer d'année ou de classe */
 function changeParcours(){if(!S.profile||S.viewAs||uid!==OWNER)return;const p=S.profile;dlgBox((c,end)=>{c.append(el('h3','serif','Mon parcours'));
