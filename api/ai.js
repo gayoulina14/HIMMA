@@ -11,7 +11,7 @@ module.exports = async (req, res) => {
   const who = await fetch(SB_URL + '/auth/v1/user', { headers: { Authorization: auth, apikey: SB_ANON } }).catch(() => null);
   if (!who || !who.ok) return res.status(401).json({ error: 'not_granted' });
 
-  const key = process.env.ANTHROPIC_API_KEY;
+  const key = process.env.ANTHROPIC_API_KEY || process.env.anthropic_api_key || process.env.Anthropic_Api_Key;
   if (!key) return res.status(500).json({ error: 'no_key' });
 
   let body = req.body || {};
