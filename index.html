@@ -196,7 +196,7 @@ main{padding:34px 40px;max-width:1200px;width:100%}
         <div class="row" style="margin-top:16px"><button class="btn" id="pedit">Modifier</button><label class="btn ghost" for="pfile">Changer la photo</label><input id="pfile" type="file" accept="image/*" class="hide"></div>
         <div class="form hide" id="pform" style="align-items:stretch;margin-top:18px;width:100%"><label class="mute">Nom d’utilisateur (unique)</label><input id="pu" maxlength="24" autocapitalize="off"><label class="mute">Prénom ou surnom</label><input id="pf" maxlength="40"><label class="mute">Une petite phrase sur toi</label><input id="pb" maxlength="100"><div class="err" id="perr"></div><div class="row"><button class="btn" id="psave">Enregistrer</button><button class="btn ghost" id="pcancel">Annuler</button></div></div></div>
       <div class="card"><h3>Mes objectifs</h3><div id="goals"></div><div class="row" style="margin-top:12px"><input id="goalin" placeholder="Ajouter un objectif…" maxlength="120"><button class="btn" id="goaladd">Ajouter</button></div></div>
-      <div class="card"><h3>Mon parcours</h3><div id="pinfo"></div><p class="mute">Tu t’es trompé·e d’année ou de classe ? Tu peux la corriger ici.</p><button class="btn ghost" id="pparc">Changer d’année ou de classe</button></div>
+      <div class="card"><h3>Mon parcours</h3><div id="pinfo"></div><p class="mute" id="pparct" style="margin-bottom:0">Ta filière, ton année et ta classe ne se changent pas ici, pour que chacun reste dans les bons groupes. En cas d’erreur, demande à Linoush.</p><button class="btn ghost hide" id="pparc" style="margin-top:12px">Changer d’année ou de classe</button></div>
       <div class="card hide" id="mgrcard"><h3>Manager</h3><p class="mute">Les inscrits, ce qui se passe dans l’app et tes idées d’amélioration.</p><button class="btn" id="mgropen">Ouvrir le Manager</button></div>
       <div class="card"><h3>Mon compte</h3><p class="mute" style="margin-top:0">Tu es connecté·e à Himma avec ton email.</p><button class="btn ghost" onclick="himmaLogout()">Se déconnecter</button></div>
       <div class="card"><h3>Aide</h3><p class="mute" style="margin-top:0">Une petite présentation de l’app, pour savoir à quoi sert chaque partie.</p><button class="btn ghost" id="tourbtn">Revoir la présentation</button></div>
@@ -928,7 +928,7 @@ function setVA(v){S.viewAs=v;curG=null;healed=0;store();subGroups();drawVA();ren
 $('#vaback').onclick=()=>{setVA(null);go('prof')};
 (()=>{$('#vay').append(new Option('K0 (année 0)','0'));AN.forEach((l,i)=>$('#vay').append(new Option(l,String(i+1))));$('#vay').value='1'})();
 $('#vago').onclick=()=>setVA({annee:$('#vay').value,classe:$('#vay').value==='0'?'K0':$('#vac').value.trim()});
-function renderProf(){drawVA();if(tab==='prof'){$('#vacard').classList.toggle('hide',uid!==OWNER);$('#mgrcard').classList.toggle('hide',uid!==OWNER)}if(tab!=='prof'||!S.profile)return;const p=S.profile;
+function renderProf(){drawVA();if(tab==='prof'){$('#vacard').classList.toggle('hide',uid!==OWNER);$('#pparc').classList.toggle('hide',uid!==OWNER);$('#mgrcard').classList.toggle('hide',uid!==OWNER)}if(tab!=='prof'||!S.profile)return;const p=S.profile;
   $('#pav').innerHTML='';if(p.photo){const i=new Image();i.src=p.photo;$('#pav').append(i)}else $('#pav').textContent=p.first[0].toUpperCase();
   $('#pname').textContent=p.first;$('#puser').textContent='@'+p.username;$('#pbio').textContent=p.bio?'« '+p.bio+' »':'';$('#pbio').classList.toggle('hide',!p.bio);
   if($('#pform').classList.contains('hide'))for(const [k,v] of [['#pu',p.username],['#pf',p.first],['#pb',p.bio||'']])$(k).value=v;
@@ -1144,7 +1144,7 @@ function evDetail(e){const m=$('#modal');m.classList.remove('hide');m.innerHTML=
 initWelcome();
 
 /* changer d'année ou de classe */
-function changeParcours(){if(!S.profile||S.viewAs)return;const p=S.profile;dlgBox((c,end)=>{c.append(el('h3','serif','Mon parcours'));
+function changeParcours(){if(!S.profile||S.viewAs||uid!==OWNER)return;const p=S.profile;dlgBox((c,end)=>{c.append(el('h3','serif','Mon parcours'));
  const f=el('select'),y=el('select'),k=el('input');f.style.cssText=y.style.cssText=k.style.cssText='width:100%;margin-top:8px';
  Object.entries(FIL).forEach(([a,b])=>f.append(new Option(b,a)));f.value=p.filiere||'kine';
  const fillY=()=>{y.innerHTML='';const n={kine:4,dentaire:5,medecine:6,osteo:5}[f.value]||6;for(let i=(f.value==='kine'?0:1);i<=n;i++)y.append(new Option(PFX[f.value]+i,String(i)))};fillY();y.value=String(p.annee||'1');f.onchange=fillY;
