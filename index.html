@@ -779,7 +779,7 @@ const fT=()=>String(Math.floor(fleft/60)).padStart(2,'0')+':'+String(fleft%60).p
 const fdur=m=>((S.focusCfg||{w:25,b:5})[m==='work'?'w':'b'])*60;
 function streak(){const f=S.focus||{},d=new Date();let n=0;if(!f[iso(d)])d.setDate(d.getDate()-1);while(f[iso(d)]){n++;d.setDate(d.getDate()-1)}return n}
 function drawFlame(){const e=$('#flamen');if(!e)return;const n=streak(),today=!!(S.focus||{})[iso(new Date())];e.textContent='🔥 '+n;e.style.opacity=n?(today?'1':'.6'):'.45';const bc=$('#bcount');if(bc&&!/🔥/.test(bc.textContent))bc.textContent+=' · 🔥 Flamme : '+n+' jour'+(n>1?'s':'')+(n&&!today?' (fais un Focus aujourd’hui pour la garder)':'')}
-function drawFocus(){drawFlame();if(!fint&&fleft===fFull){fFull=fleft=fdur(fmode)}const t=fT(),lab=fmode==='work'?'Travail':'Pause';$('#ftime').textContent=t;$('#fmode').textContent=lab;
+function drawFocus(){setTimeout(drawFlame,0);if(!fint&&fleft===fFull){fFull=fleft=fdur(fmode)}const t=fT(),lab=fmode==='work'?'Travail':'Pause';$('#ftime').textContent=t;$('#fmode').textContent=lab;
   $('#bt').textContent=t;$('#bmode').textContent=lab;$('#bstart').textContent=fint?'Pause':(fleft<fFull?'Reprendre':'Démarrer');$('#bbar i').style.width=(100*(1-fleft/fFull))+'%';
   $('#bcount').textContent='Sessions de travail aujourd’hui : '+(S.focus[iso(new Date())]||0);const c=S.focusCfg||{w:25,b:5};if(document.activeElement!==$('#bw'))$('#bw').value=c.w;if(document.activeElement!==$('#bb'))$('#bb').value=c.b}
 function ftick(){fleft--;if(fleft<=0){clearInterval(fint);fint=null;if(fmode==='work'){const k=iso(new Date());S.focus={...S.focus,[k]:(S.focus[k]||0)+1};store();fmode='break'}else fmode='work';fFull=fleft=fdur(fmode)}drawFocus()}
