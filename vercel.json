@@ -1,0 +1,5 @@
+{
+  "rewrites": [
+    { "source": "/_blob/:path*", "destination": "https://ayrcmidqsymdywpencya.supabase.co/storage/v1/object/public/files/:path*" }
+  ]
+}
