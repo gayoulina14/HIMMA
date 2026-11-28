@@ -147,12 +147,44 @@
     }
   };
 
+
+  /* ---------- assistant IA (via /api/ai sur Vercel) ---------- */
+  async function toB64Jpeg(b) {
+    const url = URL.createObjectURL(b);
+    try {
+      const img = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = url; });
+      const k = Math.min(1, 1400 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+      return c.toDataURL('image/jpeg', 0.72).split(',')[1];
+    } finally { URL.revokeObjectURL(url); }
+  }
+  async function callAI(prompt, opts, json) {
+    const { data } = await sb.auth.getSession();
+    const tok = data.session && data.session.access_token;
+    const imgs = await Promise.all(((opts && opts.images) || []).slice(0, 10).map(toB64Jpeg));
+    const r = await fetch('/api/ai', { method: 'POST', headers: { 'content-type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify({ prompt, images: imgs, json: !!json }) }).catch(() => null);
+    if (!r) { const e = new Error('réseau'); e.code = 'upstream_error'; throw e; }
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      const M = { no_key: 'IA pas encore configurée', bad_key: 'clé IA invalide', no_credit: 'plus de crédit IA', rate_limited: 'rate_limited', not_granted: 'not_granted' };
+      const e = new Error(d.detail || d.error || 'erreur'); e.code = M[d.error] || 'IA indisponible'; throw e;
+    }
+    return d.text || '';
+  }
+  const sample = async (prompt, opts) => { const t = await callAI(prompt, opts, false); if (opts && opts.onText) { try { opts.onText({ text: t }); } catch (e) {} } return { text: t }; };
+  sample.json = async (prompt, opts) => {
+    const t = await callAI(prompt, opts, true), m = t.match(/\{[\s\S]*\}/);
+    try { return JSON.parse(m ? m[0] : t); } catch (e) { const x = new Error('json'); x.code = 'invalid_json'; throw x; }
+  };
+  sample.limits = async () => ({ images: { maxCount: 10 } });
+
   const user = { id: async () => me.id, email: () => me.email };
 
   window.claude = {
     use: async name => {
       await ready;
-      return { user, db, assets, downloads }[name] || null;
+      return { user, db, assets, downloads, sample }[name] || null;
     }
   };
   window.himmaLogout = async () => { await sb.auth.signOut(); location.reload(); };
