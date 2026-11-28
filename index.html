@@ -148,7 +148,7 @@ main{padding:34px 40px;max-width:1200px;width:100%}
   </aside>
   <main id="home">
     <div class="top"><h2 id="hello"></h2>
-      <div class="card" id="fmini" title="Ouvrir le Focus" style="padding:10px 18px;margin-left:auto;cursor:pointer"><div class="mute" style="font-size:11px">Focus · <span id="fmode"></span></div><div class="quote" id="ftime" style="font-size:28px;line-height:1"></div></div><div class="card" id="flame" title="Ma flamme" style="padding:10px 16px;cursor:pointer;margin-left:10px"><div class="mute" style="font-size:11px">Ma flamme</div><div class="quote" id="flamen" style="font-size:28px;line-height:1"></div></div><div class="me"><span id="uname"></span><div class="av" id="mav"></div></div></div>
+      <div class="card" id="fmini" title="Ouvrir le Focus" style="padding:10px 18px;margin-left:auto;cursor:pointer"><div class="mute" style="font-size:11px">Focus · <span id="fmode"></span> · <span id="flamen" title="Ma flamme : jours d’affilée avec au moins un Focus"></span></div><div class="quote" id="ftime" style="font-size:28px;line-height:1"></div></div><div class="me"><span id="uname"></span><div class="av" id="mav"></div></div></div>
     <div id="onl" class="hide"></div>
     <div class="grid">
       <div class="card hide"><h3>Ton assistant IA</h3><p class="mute"><em>Une question sur ton cours ? Je suis là pour t’aider.</em></p>
@@ -778,7 +778,7 @@ function gradeEdit(x){const n=!x;x=x||{id:'g'+Date.now(),mat:'',label:'',val:'',
 const fT=()=>String(Math.floor(fleft/60)).padStart(2,'0')+':'+String(fleft%60).padStart(2,'0');
 const fdur=m=>((S.focusCfg||{w:25,b:5})[m==='work'?'w':'b'])*60;
 function streak(){const f=S.focus||{},d=new Date();let n=0;if(!f[iso(d)])d.setDate(d.getDate()-1);while(f[iso(d)]){n++;d.setDate(d.getDate()-1)}return n}
-function drawFlame(){const e=$('#flamen');if(!e)return;const n=streak(),today=!!(S.focus||{})[iso(new Date())];e.textContent='🔥 '+n;e.parentElement.style.opacity=n?(today?'1':'.65'):'.45'}
+function drawFlame(){const e=$('#flamen');if(!e)return;const n=streak(),today=!!(S.focus||{})[iso(new Date())];e.textContent='🔥 '+n;e.style.opacity=n?(today?'1':'.6'):'.45';const bc=$('#bcount');if(bc&&!/🔥/.test(bc.textContent))bc.textContent+=' · 🔥 Flamme : '+n+' jour'+(n>1?'s':'')+(n&&!today?' (fais un Focus aujourd’hui pour la garder)':'')}
 function drawFocus(){drawFlame();if(!fint&&fleft===fFull){fFull=fleft=fdur(fmode)}const t=fT(),lab=fmode==='work'?'Travail':'Pause';$('#ftime').textContent=t;$('#fmode').textContent=lab;
   $('#bt').textContent=t;$('#bmode').textContent=lab;$('#bstart').textContent=fint?'Pause':(fleft<fFull?'Reprendre':'Démarrer');$('#bbar i').style.width=(100*(1-fleft/fFull))+'%';
   $('#bcount').textContent='Sessions de travail aujourd’hui : '+(S.focus[iso(new Date())]||0);const c=S.focusCfg||{w:25,b:5};if(document.activeElement!==$('#bw'))$('#bw').value=c.w;if(document.activeElement!==$('#bb'))$('#bb').value=c.b}
@@ -1165,9 +1165,7 @@ function evDetail(e){const m=$('#modal');m.classList.remove('hide');m.innerHTML=
 initWelcome();
 
 /* flamme + aujourd'hui */
-$('#flame').onclick=()=>dlgBox((c,end)=>{const n=streak(),today=!!(S.focus||{})[iso(new Date())];c.append(el('h3','serif','🔥 Ma flamme : '+n+' jour'+(n>1?'s':'')));
- c.append(el('p','mute',today?'Bravo, ta flamme est allumée aujourd’hui ! Reviens demain pour la faire grandir.':n?'Fais au moins une session Focus aujourd’hui pour garder ta flamme, sinon elle s’éteint à minuit.':'Termine une session Focus (le minuteur arrive à zéro) pour allumer ta flamme. Chaque jour d’affilée, elle grandit.'));
- const b=el('button','btn',today?'OK':'Lancer un Focus');b.onclick=()=>{end(1);if(!today){$('#fsc').classList.remove('hide');drawFocus()}};c.append(b)});
+
 function renderToday(){const l=$('#todayl');if(!l)return;const t=iso(new Date()),d=new Date();$('#todayd').textContent=['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'][d.getDay()]+' '+fmt(t);l.innerHTML='';
  const L=S.events.filter(e=>e.date===t).sort((a,b)=>(a.time||'99').localeCompare(b.time||'99'));
  if(!L.length)l.append(el('div','mute','Rien de prévu aujourd’hui 🌿'));
