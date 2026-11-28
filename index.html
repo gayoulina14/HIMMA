@@ -357,7 +357,7 @@ function gitems(g){let L=GALL.filter(x=>x.gid===g);if(g===K0G)L=L.concat(GALL.fi
 const K0M=()=>({1:['Processus biologique','Structure et fonction'],2:['Processus biologique','Structure et fonction']});
 const FIL={kine:'Kinésithérapie',dentaire:'Dentaire',medecine:'Médecine',osteo:'Ostéopathie'};const PFX={kine:'K',dentaire:'D',medecine:'M',osteo:'O'};
 const AN=['1re année','2e année','3e année','4e année','5e année','6e année'];const ckey=c=>String(c||'').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Z0-9]/g,'').slice(0,20);
-const SEMY={kine:{1:{1:['Anatomie','Structure et fonction','Processus biologique','Histoire','Psychologie'],2:['Anatomie','Processus biologique','Structure et fonction','Investigation','Valoration colonne vertébrale','Valoration membre']},2:{1:['Biomécanique','Pathologie','Éthique','Idioma','Procedimientos'],2:[]}},dentaire:{},medecine:{},osteo:{}};
+const SEMY={kine:{1:{1:['Anatomie','Structure et fonction','Processus biologique','Histoire','Psychologie'],2:['Anatomie','Processus biologique','Structure et fonction','Investigation','Valoration colonne vertébrale','Valoration membre']},2:{1:['Biomécanique','Pathologie','Éthique','Idioma','Procedimientos'],2:[]}},dentaire:{1:{1:['Anatomie','Microbiologie','Biochimie','Introduction à la clinique'],2:['Documentation','Biologie','Anatomie','Épidémiologie']}},medecine:{},osteo:{}};
 const hasPreset=(k,a)=>!!(SEMY[k]&&SEMY[k][String(a)]);
 const SG=g=>hasPreset(g.fil,g.an)?SEMY[g.fil][String(g.an)]:{1:[],2:[],...(g.mats||{})};
 const SP=()=>{const p=ep();return p&&hasPreset(p.filiere,p.annee)?SEMY[p.filiere][String(p.annee)]:{1:[],2:[],...(S.pmats||{})}};
