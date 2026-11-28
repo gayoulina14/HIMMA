@@ -117,7 +117,7 @@ main{padding:34px 40px;max-width:1200px;width:100%}
 .nbn{position:fixed;left:50%;top:0;transform:translate(-50%,-140%);width:min(420px,calc(100% - 20px));background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:20px;box-shadow:0 12px 32px rgba(0,0,0,.2);padding:12px 14px;display:flex;gap:12px;align-items:center;z-index:95;margin-top:calc(10px + env(safe-area-inset-top,0px));transition:transform .45s cubic-bezier(.2,.9,.3,1);cursor:pointer}.nbn.in{transform:translate(-50%,0)}.nbn b{display:block;font-size:15px}.nbn .nbt{color:var(--mute);font-size:14px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
 .stk{font-size:64px;line-height:1.1;margin:2px 0}.dmb.stkb{background:transparent!important;border:0!important;box-shadow:none!important}.stkbtn{padding:5px 8px!important;display:inline-grid;place-items:center}.stkbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
 #stkp{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(360px,94vw);background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 12px 32px rgba(0,0,0,.2);padding:12px;display:grid;grid-template-columns:repeat(6,1fr);gap:4px;z-index:70}#stkp button{background:none;border:0;font-size:32px;cursor:pointer;border-radius:12px;padding:4px;line-height:1.2}#stkp button:hover{background:var(--side)}
-#topperso{display:none!important}</style><style>@media(min-width:900px){#home .grid{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)}#home #calcard{grid-column:1;order:0}#home #rcol{grid-column:2;order:1}}@media(max-width:899px){#home #calcard{grid-column:auto}}</style><style>#home #excard{padding:26px}#home #excard h3{font-size:24px;margin-bottom:14px}</style></head><body>
+#topperso{display:none!important}.av,.bav,.av img,.bav img,#mav img,#pav img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}.av img,.bav img{pointer-events:none}</style><style>@media(min-width:900px){#home .grid{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)}#home #calcard{grid-column:1;order:0}#home #rcol{grid-column:2;order:1}}@media(max-width:899px){#home #calcard{grid-column:auto}}</style><style>#home #excard{padding:26px}#home #excard h3{font-size:24px;margin-bottom:14px}</style></head><body>
 <div id="boot" style="padding:40px;text-align:center" class="serif"><em>Chargement…</em></div>
 
 <section id="welcome" class="hide">
@@ -1163,6 +1163,9 @@ function evDetail(e){const m=$('#modal');m.classList.remove('hide');m.innerHTML=
   const d=$('#evd');if(e.desc)d.textContent=e.desc;else{d.className='mute';d.textContent='Aucun détail (salle, remarque…). Tu peux en ajouter avec « Modifier ».'}
   $('#evx').onclick=()=>m.classList.add('hide');$('#eve').onclick=()=>edit(e)}
 initWelcome();
+
+/* empêcher d'enregistrer les photos de profil */
+document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('.av,.bav'))e.preventDefault()});
 
 /* flamme + aujourd'hui */
 
