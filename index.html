@@ -225,7 +225,7 @@ main{padding:34px 40px;max-width:1200px;width:100%}
       <div class="row" style="margin-bottom:16px"><button class="btn ghost sm" id="gback">← Mon campus</button></div>
       <div class="card"><div class="cal-h" style="align-items:flex-start"><div><h3 id="gt" style="font-size:32px"></h3><div class="mute" id="gm"></div></div><div class="row" id="gtabs"></div></div><div style="height:12px"></div>
         <div id="gpcal"><div class="cal-h"><h3 id="gmt"></h3><div class="row"><button class="btn ghost sm" id="gprev">←</button><button class="btn ghost sm" id="gtoday">Aujourd’hui</button><button class="btn ghost sm" id="gnext">→</button><button class="btn sm" id="gvm">Mois</button><button class="btn ghost sm" id="gvw">Semaine</button></div></div><div class="cal" id="gcal"></div>
-          <div class="cal-h" style="margin-top:18px"><h3 id="gday" style="font-size:20px"></h3><div class="row"><button class="btn ghost sm" id="gshare">Partager mes examens</button><button class="btn sm" id="gedt">+ Emploi du temps</button><button class="btn sm" id="gchr">+ Chronogramme</button><button class="btn sm" id="gadd">+ Ajouter</button></div></div><div id="gev"></div></div>
+          <div class="cal-h" style="margin-top:18px"><h3 id="gday" style="font-size:20px"></h3><div class="row"><button class="btn ghost sm" id="gshare">Partager mes examens</button><button class="btn ghost sm" id="gcopy">↓ Tout ajouter à mon calendrier</button><button class="btn sm" id="gedt">+ Emploi du temps</button><button class="btn sm" id="gchr">+ Chronogramme</button><button class="btn sm" id="gadd">+ Ajouter</button></div></div><div id="gev"></div></div>
         <div id="gpchat"><div class="row" style="justify-content:flex-end;margin-bottom:6px"><button class="btn ghost sm" id="gfilesb">📎 Fichiers partagés</button></div><div id="gmsgs"></div><div class="row" style="align-items:center"><label class="btn ghost sm" for="gimg" title="Envoyer un fichier ou une photo">📎</label><input id="gimg" type="file" multiple class="hide"><input id="gin" placeholder="Écris un message…" maxlength="1000"><button class="btn" id="gsend">Envoyer</button></div></div>
         <div id="gpfiles"><div id="fbc"></div><div id="fl"></div></div>
       </div>
@@ -422,7 +422,7 @@ function drawGCal(g){const c=$('#gcal');c.innerHTML='';c.className='cal'+(gview=
   if(!L.length)box.innerHTML='<div class="mute">Rien de prévu ce jour-là.</div>';
   L.forEach(e=>{const r=document.createElement('div');r.className='evl';r.innerHTML='<span class="dot"></span><span class="c"></span>';r.querySelector('.dot').style.background=evColor(e);
     {const isC=e.src==='edt'||(e.type==='perso'&&!!e.m),d0=String(e.desc||''),tr=/^\d\d:\d\d/.test(d0)?d0.split(' · ')[0]:(e.time||''),room=/^\d\d:\d\d/.test(d0)?d0.split(' · ').slice(1).join(' · '):'';r.querySelector('.c').textContent=(tr?tr+' · ':'')+(isExam(e)?'📌 ':'')+pillT(e)+(isC?(room?' · '+room:''):(e.type==='perso'?'':' · '+TYPES[e.type][0]))+' — @'+e.by}
-    if(e.by===S.profile.username){const b=document.createElement('button');b.className='btn ghost sm';b.textContent='Modifier';b.onclick=()=>edit(e,null,curG);r.append(b)}box.append(r)})}
+    {const has=inMine(e),cb=el('button','btn ghost sm',has?'✓ Dans mon calendrier':'+ Mon calendrier');cb.disabled=has;cb.onclick=()=>{copyToMine([e]);drawGCal(g)};r.append(cb)}if(e.by===S.profile.username){const b=document.createElement('button');b.className='btn ghost sm';b.textContent='Modifier';b.onclick=()=>edit(e,null,curG);r.append(b)}box.append(r)})}
 function drawChat(){const b=$('#gmsgs');if(!S.profile)return;b.innerHTML='';
   MS.forEach(m=>{const me=m.u?m.u===uid:m.by===S.profile.username,p=m.u?pub(m.u):{username:m.by,first:''},nm=(p.first&&p.first!=='…'?p.first:'')||(p.username&&p.username!=='…'?p.username:m.by)||'?';
     const r=el('div','cm'+(me?' me':''));let av=null;if(!me){av=avEl({photo:p.photo,first:nm,username:m.by},36);r.append(av)}
@@ -1184,6 +1184,13 @@ function evDetail(e){const m=$('#modal');m.classList.remove('hide');m.innerHTML=
   const d=$('#evd');if(e.desc)d.textContent=e.desc;else{d.className='mute';d.textContent='Aucun détail (salle, remarque…). Tu peux en ajouter avec « Modifier ».'}
   $('#evx').onclick=()=>m.classList.add('hide');$('#eve').onclick=()=>edit(e)}
 initWelcome();
+
+/* calendrier de classe → mon espace personnel */
+const inMine=e=>S.events.some(x=>x.from===e.id||(x.date===e.date&&(x.time||'')===(e.time||'')&&nz(x.title)===nz(e.title)));
+function copyToMine(list){const add=list.filter(e=>!inMine(e)).map((e,i)=>({id:'cp'+Date.now()+'_'+i,title:e.title,type:e.type,date:e.date,time:e.time||'',m:e.m||'',desc:e.desc||'',src:e.src==='edt'?'edt':'classe',from:e.id}));
+ if(!add.length){note('Tout est déjà dans ton calendrier ✓');return 0}S.events=S.events.concat(add);store();note(add.length+' événement(s) ajouté(s) à ton calendrier ✓');return add.length}
+$('#gcopy').onclick=async()=>{const g=curG&&G[curG];if(!g)return;const L=(g.events||[]).filter(e=>!inMine(e));if(!L.length){note('Tout est déjà dans ton calendrier ✓');return}
+ if(!await ask('Ajouter '+L.length+' événement(s) du calendrier de la classe (cours, examens…) dans ton calendrier personnel ?'))return;copyToMine(L);drawGCal(g)};
 
 /* aperçu étudiant : filière → année → classe existante */
 let VAG=null;
