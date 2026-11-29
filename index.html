@@ -298,7 +298,7 @@ function renderCal(){
   for(let i=0;i<days;i++){const d=new Date(start);d.setDate(start.getDate()+i);const k=iso(d);const el=document.createElement('div');
     el.className='d'+(view==='month'&&d.getMonth()!==cur.getMonth()?' o':'')+(k===iso(new Date())?' t':'')+(k===sel?' s':'');
     el.textContent=d.getDate();
-    S.events.filter(e=>e.date===k).slice(0,view==='week'?8:3).forEach(e=>{const p=document.createElement('span');p.className='pill';p.style.background=evColor(e);p.textContent=(e.type==='exam'?'📌 ':'')+(e.time&&view==='week'?e.time+' ':'')+e.title;if(e.type==='exam')p.classList.add('pex');p.onclick=ev=>{ev.stopPropagation();sel=k;renderCal();renderDay();evDetail(e)};el.append(p)});const tot=S.events.filter(e=>e.date===k).length;if(view==='month'&&tot>3){const p=document.createElement('span');p.className='mute';p.style.fontSize='10px';p.textContent='+'+(tot-3);el.append(p)}
+    S.events.filter(e=>e.date===k).slice(0,view==='week'?8:3).forEach(e=>{const p=document.createElement('span');p.className='pill';p.style.background=evColor(e);p.textContent=(e.type==='exam'?'📌 ':'')+(e.time&&view==='week'&&bdayName(e.title)==null?e.time+' ':'')+pillT(e);if(e.type==='exam')p.classList.add('pex');p.onclick=ev=>{ev.stopPropagation();sel=k;renderCal();renderDay();evDetail(e)};el.append(p)});const tot=S.events.filter(e=>e.date===k).length;if(view==='month'&&tot>3){const p=document.createElement('span');p.className='mute';p.style.fontSize='10px';p.textContent='+'+(tot-3);el.append(p)}
     el.onclick=()=>{sel=k;renderCal();renderDay()};c.append(el)}
 }
 function renderDay(){$('#seld').textContent=fmt(sel)+' '+parse(sel).getFullYear();const box=$('#dayev');box.innerHTML='';
@@ -412,7 +412,7 @@ function drawGCal(g){const c=$('#gcal');c.innerHTML='';c.className='cal'+(gview=
   $('#gvm').className='btn sm'+(gview==='month'?'':' ghost');$('#gvw').className='btn sm'+(gview==='week'?'':' ghost');
   for(let i=0;i<days;i++){const d=new Date(start);d.setDate(start.getDate()+i);const k=iso(d),el=document.createElement('div');
     el.className='d'+(gview==='month'&&d.getMonth()!==gcur.getMonth()?' o':'')+(k===iso(new Date())?' t':'')+(k===gsel?' s':'');el.textContent=d.getDate();
-    g.events.filter(e=>e.date===k).slice(0,gview==='week'?8:2).forEach(e=>{const p=document.createElement('span');p.className='pill'+(e.type==='exam'?' pex':'');p.style.background=`var(${TYPES[e.type][1]})`;p.textContent=(e.type==='exam'?'📌 ':'')+e.title;el.append(p)});
+    g.events.filter(e=>e.date===k).slice(0,gview==='week'?8:2).forEach(e=>{const p=document.createElement('span');p.className='pill'+(e.type==='exam'?' pex':'');p.style.background=`var(${TYPES[e.type][1]})`;p.textContent=(e.type==='exam'?'📌 ':'')+pillT(e);el.append(p)});
     el.onclick=()=>{gsel=k;drawGCal(g)};c.append(el)}
   $('#gday').textContent=fmt(gsel)+' '+parse(gsel).getFullYear();const box=$('#gev');box.innerHTML='';
   const L=g.events.filter(e=>e.date===gsel).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
@@ -515,7 +515,7 @@ function drawPCal(){const c=$('#pcal');c.innerHTML='';c.className='cal'+(pview==
   $('#pvm').className='btn sm'+(pview==='month'?'':' ghost');$('#pvw').className='btn sm'+(pview==='week'?'':' ghost');
   for(let i=0;i<days;i++){const d=new Date(start);d.setDate(start.getDate()+i);const k=iso(d),el=document.createElement('div');
     el.className='d'+(pview==='month'&&d.getMonth()!==pcur.getMonth()?' o':'')+(k===iso(new Date())?' t':'')+(k===psel?' s':'');el.textContent=d.getDate();
-    S.events.filter(e=>e.date===k).slice(0,pview==='week'?8:2).forEach(e=>{const p=document.createElement('span');p.className='pill'+(e.type==='exam'?' pex':'');p.style.background=evColor(e);p.textContent=(e.type==='exam'?'📌 ':'')+e.title;p.onclick=ev=>{ev.stopPropagation();psel=k;drawPCal();evDetail(e)};el.append(p)});
+    S.events.filter(e=>e.date===k).slice(0,pview==='week'?8:2).forEach(e=>{const p=document.createElement('span');p.className='pill'+(e.type==='exam'?' pex':'');p.style.background=evColor(e);p.textContent=(e.type==='exam'?'📌 ':'')+pillT(e);p.onclick=ev=>{ev.stopPropagation();psel=k;drawPCal();evDetail(e)};el.append(p)});
     el.onclick=()=>{psel=k;drawPCal()};c.append(el)}
   $('#pday').textContent=fmt(psel)+' '+parse(psel).getFullYear();const box=$('#pev');box.innerHTML='';
   const L=S.events.filter(e=>e.date===psel).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
@@ -1172,6 +1172,10 @@ function evDetail(e){const m=$('#modal');m.classList.remove('hide');m.innerHTML=
   const d=$('#evd');if(e.desc)d.textContent=e.desc;else{d.className='mute';d.textContent='Aucun détail (salle, remarque…). Tu peux en ajouter avec « Modifier ».'}
   $('#evx').onclick=()=>m.classList.add('hide');$('#eve').onclick=()=>edit(e)}
 initWelcome();
+
+/* anniversaires : « 🎂 Prénom » dans le calendrier */
+function bdayName(t){const s=String(t||'');if(!/(anniv|birthday|cumple|🎂)/i.test(s))return null;let n=s.replace(/🎂/g,' ').replace(/(joyeux\s+)?(anniversaire|anniv|birthday|cumpleaños|cumple)/ig,' ').replace(/^\s*(?:(?:de|du|of)\s+|d['’]\s*|[:\-–]\s*)/i,'').replace(/\s+/g,' ').trim();return n||'Anniversaire'}
+function pillT(e){const b=bdayName(e.title);return b!=null?'🎂 '+b:e.title}
 
 /* déplacer les élèves inscrits en « T22B » vers la classe T22 */
 async function migrateOldClass(){const p=S.profile;if(!p||!p.classe||!FIL[p.filiere]||!p.annee)return;
