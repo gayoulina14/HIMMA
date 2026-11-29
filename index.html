@@ -537,7 +537,7 @@ const DEFC={exam:'#7b1e2e',oral:'#c0782f',devoir:'#5a6b2c',perso:'#5e4334'};
 const PASTEL=['#1f3a5f','#b84a62','#c9a227','#2f6b5e','#8e4e8a','#d98c5f','#4a6fa5','#a0522d','#d6b88a','#e3a39d','#7c9a5a','#9c7a54'];
 const typeCol=t=>(S.colors&&S.colors.types&&S.colors.types[t])||DEFC[t]||DEFC.perso;
 const matCol=m=>(S.colors&&S.colors.mats&&S.colors.mats[m])||PASTEL[[...String(m)].reduce((a,c)=>a+c.charCodeAt(0),0)%PASTEL.length];
-function isExam(e){if(!e)return false;if(e.type==='exam')return true;if(e.src==='edt'||String(e.type||'').startsWith('c_'))return false;return /\b(examen|exam|partiel|parcial|final|finals|contr[ôo]le|evaluaci[óo]n final|[ée]valuation finale|ecoe|ecos)\b/i.test(String(e.title||''))}
+function isExam(e){if(!e)return false;if(e.type==='exam')return true;if(e.src==='edt'||String(e.type||'').startsWith('c_'))return false;return /(examen|\bexam\b|partiel|parcial|\bfinals?\b|contr[ôo]le|valuaci[óo]n final|valuation finale|\becoe\b|\becos\b)/i.test(String(e.title||''))}
 const evColor=e=>{if(isExam(e))return typeCol('exam');if(String(e.type||'').startsWith('c_')){const t=(S.ctypes||[]).find(x=>x.id===e.type);return t?t.color:typeCol('perso')}if(['exam','oral','devoir'].includes(e.type))return typeCol(e.type);if(e.m)return matCol(e.m);if(e.src==='edt')return matCol(e.title);return typeCol('perso')};
 const ink=c=>{const m=String(c).match(/^#?([0-9a-f]{6})$/i);if(!m)return '#fff';const n=parseInt(m[1],16),r=n>>16,g=n>>8&255,b=n&255;return (0.299*r+0.587*g+0.114*b)>165?'#3b2f26':'#fff'};
 function applyColors(){['exam','oral','devoir','perso'].forEach(t=>document.documentElement.style.setProperty('--'+t,typeCol(t)))}
