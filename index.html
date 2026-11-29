@@ -598,7 +598,7 @@ function chronoModal(L){const n0=L.length;L=L.filter(x=>!x.date||!tgtEvents().so
 const EDT={from:'',to:'',h1:'',h2:'',grp:''},WD=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
 $('#ptb').onclick=()=>{const m=$('#modal');m.classList.remove('hide');
   m.innerHTML='<div class="card" style="max-height:88vh;overflow:auto;display:block;width:min(520px,100%)"><h3>Ajouter mon emploi du temps</h3><div class="mute">Envoie une photo, un PDF ou un Word de ton emploi du temps de la semaine. Il sera répété chaque semaine sur la période choisie.</div><label class="mute" style="display:block;margin-top:12px">Ton groupe (ex. T22, T2D), pour ne garder que tes cours</label><input id="eg" placeholder="T22, T2D…"><label class="mute" style="display:block;margin-top:10px">Première semaine (un jour de cette semaine)</label><input id="ef" type="date"><label class="mute" style="display:block;margin-top:10px">Dernier jour de cours</label><input id="et" type="date"><label class="mute" style="display:block;margin-top:10px">Vacances (facultatif) : du … au …</label><div class="row"><input id="eh1" type="date"><input id="eh2" type="date"></div><div class="row" style="justify-content:space-between;margin-top:14px"><button class="btn ghost" id="ec">Annuler</button><button class="btn" id="eg2">Choisir les fichiers</button></div></div>';
-  $('#eg').value=EDT.grp||(EDT_TARGET&&G[EDT_TARGET]?G[EDT_TARGET].cls:(S.profile&&S.profile.classe)||'');$('#ef').value=EDT.from||iso(new Date());$('#et').value=EDT.to;$('#eh1').value=EDT.h1;$('#eh2').value=EDT.h2;
+  $('#eg').value=EDT.grp||(EDT_TARGET&&G[EDT_TARGET]?G[EDT_TARGET].cls:(S.profile&&S.profile.classe)||'');$('#ef').value=EDT.from||'2026-09-07';$('#et').value=EDT.to;$('#eh1').value=EDT.h1;$('#eh2').value=EDT.h2;
   $('#ec').onclick=()=>m.classList.add('hide');
   $('#eg2').onclick=()=>{EDT.grp=$('#eg').value.trim();EDT.from=$('#ef').value;EDT.to=$('#et').value;EDT.h1=$('#eh1').value;EDT.h2=$('#eh2').value;if(!EDT.from||!EDT.to||EDT.to<EDT.from){note('Choisis la première semaine et le dernier jour de cours.');return}m.classList.add('hide');$('#ptf').click()}};
 $('#ptf').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;const m=$('#modal');m.classList.remove('hide');
@@ -1183,6 +1183,15 @@ function evDetail(e){const m=$('#modal');m.classList.remove('hide');m.innerHTML=
   const d=$('#evd');if(e.desc)d.textContent=e.desc;else{d.className='mute';d.textContent='Aucun détail (salle, remarque…). Tu peux en ajouter avec « Modifier ».'}
   $('#evx').onclick=()=>m.classList.add('hide');$('#eve').onclick=()=>edit(e)}
 initWelcome();
+
+/* emploi du temps : faire commencer les cours le 7 septembre 2026 */
+const RENTREE='2026-09-07';
+function extendEdt(list){const P={};list.filter(e=>e.src==='edt'&&e.date).forEach(e=>{const k=parse(e.date).getDay()+'|'+(e.time||'')+'|'+nz(e.title);if(!P[k]||e.date<P[k].date)P[k]=e});
+ const add=[];let n=0;Object.values(P).forEach(e=>{const d=parse(e.date);d.setDate(d.getDate()-7);while(iso(d)>=RENTREE){const ds=iso(d);if(!list.some(x=>x.date===ds&&x.time===e.time&&nz(x.title)===nz(e.title))&&!add.some(x=>x.date===ds&&x.time===e.time&&nz(x.title)===nz(e.title)))add.push({...e,id:'ed'+Date.now()+'_b'+(n++),date:ds});d.setDate(d.getDate()-7)}});return add}
+let EDTEXT=0;function extendAllEdt(){if(EDTEXT||!S.profile||S.viewAs)return;EDTEXT=1;
+ const a=extendEdt(S.events);if(a.length){S.events=S.events.concat(a);store()}
+ myIds().filter(i=>/^CLS-/.test(i)&&G[i]).forEach(i=>{const me=S.profile.username,mine=(G[i].events||[]).filter(e=>e.by===me),a2=extendEdt(mine).map(e=>({...e,id:'g'+e.id}));if(a2.length)saveG(i,(G[i].events||[]).concat(a2))})}
+setTimeout(function t(){if(S.profile&&Object.keys(G).length)extendAllEdt();else setTimeout(t,3000)},5000);
 
 /* Campus : un seul endroit pour les dossiers */
 let FOLDMODE=0;
