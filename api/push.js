@@ -112,7 +112,7 @@ module.exports = async (req, res) => {
       const m = path.match(/^posts\/([^/]+)$/);
       const d = m && await getDoc(sk, path);
       if (!d || d.uid !== me || d.vis === 'private' || !recent(d.t) || !(await firstTime(sk, path))) return res.json({ sent: 0 });
-      sent = await sendTo(sk, keys, await friendsOf(sk, me), 'post', { title: '📝 ' + name + ' a publié dans le fil', body: short(d.text, 120) || (d.img ? 'Une photo' : ''), url: '/#feed', tag: 'post', icon });
+      sent = await sendTo(sk, keys, await friendsOf(sk, me), 'post', { title: 'Himma', body: '📝 ' + name + ' a publié dans le fil' + (d.text ? ' : ' + short(d.text, 110) : d.img ? ' (photo)' : ''), url: '/#feed', tag: 'post', icon });
     }
     else if (b.kind === 'dm') {
       const m = path.match(/^dm\/([^/]+)\/msgs\/([^/]+)$/);
@@ -122,7 +122,7 @@ module.exports = async (req, res) => {
       if (!d || d.u !== me || !recent(d.t) || !(await firstTime(sk, path))) return res.json({ sent: 0 });
       const other = pair.find(x => x !== me);
       const body = d.text ? short(d.text, 140) : d.file ? (d.file.img ? '📷 Photo' : '📎 ' + short(d.file.name, 60)) : d.sticker ? String(d.sticker).slice(0, 8) : 'Nouveau message';
-      sent = await sendTo(sk, keys, [other], 'dm', { title: '💬 ' + name, body, url: '/#dm=' + me, tag: 'dm-' + me, icon });
+      sent = await sendTo(sk, keys, [other], 'dm', { title: 'Himma', body: '💬 ' + name + ' : ' + body, url: '/#dm=' + me, tag: 'dm-' + me, icon });
     }
     else if (b.kind === 'exam') {
       const gid = String(b.gid || '');
@@ -135,8 +135,8 @@ module.exports = async (req, res) => {
       const gname = g.name || gid;
       const body = evs.length === 1 ? short(evs[0].title, 80) + (dmy(evs[0].date) ? ' · ' + dmy(evs[0].date) : '')
         : evs.slice(0, 3).map(e => short(e.title, 30) + (dmy(e.date) ? ' (' + dmy(e.date) + ')' : '')).join(', ') + (evs.length > 3 ? '…' : '');
-      const title = '📌 ' + (evs.length === 1 ? 'Nouvel examen' : evs.length + ' nouveaux examens') + ' · ' + gname;
-      sent = await sendTo(sk, keys, (g.members || []).map(x => x.uid).filter(u => u !== me), 'exam', { title, body, url: '/#g=' + gid, tag: 'ex-' + gid, icon });
+      const title = 'Himma';
+      sent = await sendTo(sk, keys, (g.members || []).map(x => x.uid).filter(u => u !== me), 'exam', { title, body: '📌 ' + (evs.length === 1 ? 'Nouvel examen' : evs.length + ' nouveaux examens') + ' en ' + gname + ' : ' + body, url: '/#g=' + gid, tag: 'ex-' + gid, icon });
     }
     else return res.status(400).json({ error: 'kind' });
 
