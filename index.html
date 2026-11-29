@@ -595,7 +595,7 @@ function chronoModal(L){const n0=L.length;L=L.filter(x=>!x.date||!tgtEvents().so
   $('#cv2').onclick=()=>{const ok=rows.filter(r=>!r.del);if(ok.some(r=>!r.d.value)){note('Complète la date des événements en rouge, ou supprime-les.');return}
     const add=ok.map((r,i)=>({id:'ch'+Date.now()+i,title:r.t.value.trim()||'Événement',type:r.ty.value,date:r.d.value,time:r.hh.value,m:r.ms.value,desc:'',src:'chrono'}));if(add.length)addEvents(add,true);m.classList.add('hide')}}
 /* emploi du temps */
-const EDT={from:'',to:'',h1:'',h2:'',grp:''},WD=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
+const EDT={from:'',to:'',h1:'2026-12-23',h2:'2027-01-06',grp:''},WD=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
 $('#ptb').onclick=()=>{const m=$('#modal');m.classList.remove('hide');
   m.innerHTML='<div class="card" style="max-height:88vh;overflow:auto;display:block;width:min(520px,100%)"><h3>Ajouter mon emploi du temps</h3><div class="mute">Envoie une photo, un PDF ou un Word de ton emploi du temps de la semaine. Il sera répété chaque semaine sur la période choisie.</div><label class="mute" style="display:block;margin-top:12px">Ton groupe (ex. T22, T2D), pour ne garder que tes cours</label><input id="eg" placeholder="T22, T2D…"><label class="mute" style="display:block;margin-top:10px">Première semaine (un jour de cette semaine)</label><input id="ef" type="date"><label class="mute" style="display:block;margin-top:10px">Dernier jour de cours</label><input id="et" type="date"><label class="mute" style="display:block;margin-top:10px">Vacances (facultatif) : du … au …</label><div class="row"><input id="eh1" type="date"><input id="eh2" type="date"></div><div class="row" style="justify-content:space-between;margin-top:14px"><button class="btn ghost" id="ec">Annuler</button><button class="btn" id="eg2">Choisir les fichiers</button></div></div>';
   $('#eg').value=EDT.grp||(EDT_TARGET&&G[EDT_TARGET]?G[EDT_TARGET].cls:(S.profile&&S.profile.classe)||'');$('#ef').value=EDT.from||'2026-09-07';$('#et').value=EDT.to;$('#eh1').value=EDT.h1;$('#eh2').value=EDT.h2;
@@ -1183,6 +1183,13 @@ function evDetail(e){const m=$('#modal');m.classList.remove('hide');m.innerHTML=
   const d=$('#evd');if(e.desc)d.textContent=e.desc;else{d.className='mute';d.textContent='Aucun détail (salle, remarque…). Tu peux en ajouter avec « Modifier ».'}
   $('#evx').onclick=()=>m.classList.add('hide');$('#eve').onclick=()=>edit(e)}
 initWelcome();
+
+/* vacances de Noël : pas de cours du 23/12/2026 au 06/01/2027 */
+const NOEL=['2026-12-23','2027-01-06'];const inNoel=d=>d>=NOEL[0]&&d<=NOEL[1];
+let NOELDONE=0;function cleanNoel(){if(NOELDONE||!S.profile||S.viewAs)return;NOELDONE=1;
+ if(S.events.some(e=>e.src==='edt'&&inNoel(e.date))){S.events=S.events.filter(e=>!(e.src==='edt'&&inNoel(e.date)));store()}
+ const me=S.profile.username;myIds().filter(i=>/^CLS-/.test(i)&&G[i]).forEach(i=>{const ev=G[i].events||[];if(ev.some(e=>e.by===me&&e.src==='edt'&&inNoel(e.date)))saveG(i,ev.filter(e=>!(e.by===me&&e.src==='edt'&&inNoel(e.date))))})}
+setTimeout(function t(){if(S.profile&&Object.keys(G).length)cleanNoel();else setTimeout(t,3000)},6000);
 
 /* emploi du temps : faire commencer les cours le 7 septembre 2026 */
 const RENTREE='2026-09-07';
