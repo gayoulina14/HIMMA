@@ -314,7 +314,7 @@ function edit(e,type,gid){
   if(!n){const b=document.createElement('button');b.className='btn ghost';b.textContent='Supprimer';b.onclick=async()=>{if(await ask('Supprimer « '+e.title+' » ?')){if(gid)saveG(gid,G[gid].events.filter(x=>x.id!==e.id));else{S.events=S.events.filter(x=>x.id!==e.id);store()}m.classList.add('hide')}};m.querySelector('.row').insertBefore(b,$('#es'))}
   $('#ec').onclick=()=>m.classList.add('hide');
   $('#es').onclick=()=>{const t=$('#et').value.trim(),d=$('#ed').value;if(!t||!d)return;
-    const o={id:e.id,title:t,type:$('#ety').value,date:d,time:$('#eh').value,m:$('#em').value,desc:$('#edesc').value.trim()};if(gid){o.by=e.by||S.profile.username;if(e.src)o.src=e.src;saveG(gid,G[gid].events.filter(x=>x.id!==e.id).concat(o))}else{S.events=S.events.filter(x=>x.id!==e.id).concat(o);sel=d;store()}m.classList.add('hide')};
+    const o={id:e.id,title:t,type:$('#ety').value,date:d,time:$('#eh').value,m:$('#em').value,desc:$('#edesc').value.trim()};if(gid){o.by=e.by||S.profile.username;if(e.src)o.src=e.src;saveG(gid,G[gid].events.filter(x=>x.id!==e.id).concat(o))}else{S.events=S.events.filter(x=>x.id!==e.id).concat(linkEdt(o));sel=d;store()}m.classList.add('hide')};
 }
 
 $('#prev').onclick=()=>{view==='month'?cur.setMonth(cur.getMonth()-1):cur.setDate(cur.getDate()-7);renderCal()};
@@ -583,7 +583,7 @@ function chronoModal(L){const n0=L.length;L=L.filter(x=>!x.date||!S.events.some(
     const r={t,d,hh,ms,ty,del:false},rm=el('button','btn ghost sm','Supprimer');rm.onclick=()=>{r.del=true;c.remove()};c.append(t,d,hh,ms,ty,rm);$('#cl').append(c);return r});
   $('#cc2').onclick=()=>m.classList.add('hide');
   $('#cv2').onclick=()=>{const ok=rows.filter(r=>!r.del);if(ok.some(r=>!r.d.value)){note('Complète la date des événements en rouge, ou supprime-les.');return}
-    const add=ok.map((r,i)=>({id:'ch'+Date.now()+i,title:r.t.value.trim()||'Événement',type:r.ty.value,date:r.d.value,time:r.hh.value,m:r.ms.value,desc:'',src:'chrono'}));if(add.length){S.events=S.events.concat(add);store()}m.classList.add('hide')}}
+    const add=ok.map((r,i)=>({id:'ch'+Date.now()+i,title:r.t.value.trim()||'Événement',type:r.ty.value,date:r.d.value,time:r.hh.value,m:r.ms.value,desc:'',src:'chrono'}));if(add.length){S.events=S.events.concat(add.map(linkEdt));store()}m.classList.add('hide')}}
 /* emploi du temps */
 const EDT={from:'',to:'',h1:'',h2:'',grp:''},WD=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
 $('#ptb').onclick=()=>{const m=$('#modal');m.classList.remove('hide');
@@ -1158,7 +1158,7 @@ function qcmUI(box,files){const w=el('div','');box.append(w);const asked={};
     const title=String(x.title).slice(0,80),tm=/^\d\d:\d\d$/.test(x.time||'')?x.time:'';if(S.events.some(e=>e.date===d&&e.time===tm&&nz(e.title)===nz(title)))return;
     ok.push({id:'vo'+Date.now()+'_'+i,title,type:TYPES[x.type]?x.type:'perso',date:d,time:tm,m:matList().includes(x.matiere)?x.matiere:'',desc:'',src:'voice'})});
    res.innerHTML='';
-   if(ok.length){S.events=S.events.concat(ok);store();ta.value='';const h=el('b','','Ajouté à ton calendrier ✓');h.style.color='#2f7d4f';res.append(h);
+   if(ok.length){for(let i=0;i<ok.length;i++)ok[i]=linkEdt(ok[i]);S.events=S.events.concat(ok);store();ta.value='';const h=el('b','','Ajouté à ton calendrier ✓');h.style.color='#2f7d4f';res.append(h);
     ok.forEach(x=>{const l=el('div','',x.title+' · '+fmt(x.date)+(x.time?' · '+x.time:'')+(x.m?' · '+x.m:''));l.style.margin='4px 0';res.append(l)});
     const un=el('button','btn ghost sm','Annuler');un.style.marginTop='6px';un.onclick=()=>{const ids=ok.map(x=>x.id);S.events=S.events.filter(e=>!ids.includes(e.id));store();res.innerHTML='';res.append(el('div','mute','Annulé.'))};res.append(un)}
    if(miss.length)res.append(el('div','mute','Il me manque la date de : '+miss.join(', ')+'. Écris-la avec ton message et je l’ajoute.'));
@@ -1172,6 +1172,15 @@ function evDetail(e){const m=$('#modal');m.classList.remove('hide');m.innerHTML=
   const d=$('#evd');if(e.desc)d.textContent=e.desc;else{d.className='mute';d.textContent='Aucun détail (salle, remarque…). Tu peux en ajouter avec « Modifier ».'}
   $('#evx').onclick=()=>m.classList.add('hide');$('#eve').onclick=()=>edit(e)}
 initWelcome();
+
+/* relier un examen à la matière de l'emploi du temps (heure + salle) */
+function linkEdt(o){try{if(!o||!o.m||o.type==='perso'||o.src==='edt')return o;const C=S.events.filter(e=>e.src==='edt'&&e.m===o.m&&e.id!==o.id);if(!C.length)return o;
+ const roomOf=e=>String(e.desc||'').split(' · ').slice(1).join(' · ').trim();
+ let c=C.find(e=>e.date===o.date&&(!o.time||e.time===o.time))||C.find(e=>e.date===o.date),same=!!c;
+ if(!c){const wd=parse(o.date).getDay(),t0=parse(o.date).getTime();c=C.filter(e=>parse(e.date).getDay()===wd&&roomOf(e)).sort((a,b)=>Math.abs(parse(a.date)-t0)-Math.abs(parse(b.date)-t0))[0]}
+ if(!c)return o;const n={...o},room=roomOf(c);if(same&&!n.time)n.time=c.time;
+ if(room&&!String(n.desc||'').includes(room)&&!/\b(salle|aula|room)\b/i.test(n.desc||''))n.desc=[n.desc,(same?'':'salle habituelle : ')+room.replace(/^salle\s+/i,same?'salle ':'')].filter(Boolean).join(' · ');
+ return n}catch(e){return o}}
 
 /* empêcher d'enregistrer les photos de profil */
 document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('.av,.bav'))e.preventDefault()});
