@@ -208,7 +208,7 @@ main{padding:34px 40px;max-width:1200px;width:100%}
       <div class="card" id="instcard"><h3>Himma sur ton <em>téléphone</em></h3><div id="instb"></div></div>
       <div class="card"><h3>Mon compte</h3><p class="mute" style="margin-top:0">Tu es connecté·e à Himma avec ton email.</p><button class="btn ghost" onclick="himmaLogout()">Se déconnecter</button></div>
       <div class="card"><h3>Aide</h3><p class="mute" style="margin-top:0">Une petite présentation de l’app, pour savoir à quoi sert chaque partie.</p><button class="btn ghost" id="tourbtn">Revoir la présentation</button></div>
-      <div class="card hide" id="vacard"><h3>Aperçu <em>étudiant</em></h3><p class="mute">Réservé à la créatrice et aux responsables : voir Campus comme un étudiant d’une autre année de ta filière, pour y déposer des fiches. Ton compte et ton espace personnel ne changent pas.</p><div class="row" style="flex-wrap:wrap"><select id="vay" style="width:auto"></select><input id="vac" placeholder="Classe (facultatif, ex. T11)" maxlength="20" style="width:auto"><button class="btn" id="vago">Voir comme cet étudiant</button></div></div>
+      <div class="card hide" id="vacard"><h3>Aperçu <em>étudiant</em></h3><p class="mute">Réservé à la créatrice et aux responsables : voir Campus comme un étudiant d’une autre année de ta filière, pour y déposer des fiches. Ton compte et ton espace personnel ne changent pas.</p><div style="display:grid;gap:8px"><select id="vaf"></select><select id="vay"></select><select id="vacs"></select><button class="btn" id="vago">Voir comme cet étudiant</button></div></div>
       <div class="card span2"><h3>Mes publications</h3><div id="myposts"></div></div>
       <div class="card"><h3>Langue</h3><select id="plang" data-nt="1"><option value="fr">Français</option><option value="en">English</option><option value="es">Español</option></select><p class="mute" style="margin:10px 0 0;font-size:13px">Les fiches et les cours restent dans leur langue d’origine.</p></div>
       <div class="card"><h3>Apparence</h3><select id="ptheme"><option value="">Automatique</option><option value="light">Clair</option><option value="dark">Sombre</option></select><div class="mute" style="margin:14px 0 8px">Couleurs</div><div class="pals" id="pals"></div></div>
@@ -376,7 +376,7 @@ const gid=(k,a,c)=>c?'CLS-'+k.toUpperCase()+'-A'+a+'-'+ckey(c):'FIL-'+k.toUpperC
 let GALL=[],healed=0;const FA={},fsub={};const CATS=['Annales','Chapitres','Fiches'];
 function norm(id,x){const m=id.match(/^(?:FIL|CLS)-([A-Z]+)(?:-A(\d))?/);if(m){x.fil=x.fil||Object.keys(FIL).find(k=>k.toUpperCase()===m[1]);x.an=x.an||m[2]}return x}
 const gtitle=x=>x.type==='classe'?'Ma classe · '+x.cls:(PFX[x.fil]&&x.an?PFX[x.fil]+x.an:'Groupe étudiant · '+FIL[x.fil]);
-let OWNER='__none__';const VA_USERS=['sophia'];const canVA=()=>!!(uid&&(uid===OWNER||(S.profile&&VA_USERS.includes(String(S.profile.username||'').toLowerCase()))));const ep=()=>S.profile&&S.viewAs&&canVA()?{...S.profile,annee:S.viewAs.annee,classe:S.viewAs.classe||''}:S.profile;
+let OWNER='__none__';const VA_USERS=['sophia'];const canVA=()=>!!(uid&&(uid===OWNER||(S.profile&&VA_USERS.includes(String(S.profile.username||'').toLowerCase()))));const ep=()=>S.profile&&S.viewAs&&canVA()?{...S.profile,filiere:S.viewAs.filiere||S.profile.filiere,annee:S.viewAs.annee,classe:S.viewAs.classe||''}:S.profile;
 const myIds=()=>{const p=ep();if(!p||!FIL[p.filiere]||!p.annee)return[];const a=(String(p.annee)==='0'||isCustomCls(p.filiere,p.classe))?[]:[gid(p.filiere,p.annee)];if(p.annee&&ckey(p.classe))a.push(gid(p.filiere,p.annee,p.classe));return a};
 function subGroups(){if(!healed&&S.profile&&ep().annee&&FIL[S.profile.filiere]){healed=1;joinGroups().then(()=>S.viewAs?0:migrateOldClass()).catch(()=>{})}if(!fsub.all){fsub.all=1;db.collection('fcm').onSnapshot(s=>{FLK={};s.docs.forEach(d=>{const L=(d.data()||{}).likes;if(L&&L.length)FLK[d.id]=L});if(curG)drawFiles();drawLib()},()=>{});db.collection('gfu').onSnapshot(s=>{GALL=s.docs.flatMap(d=>d.data().items||[]);drawLib();try{if(tab==='perso'&&ptab2==='files')drawPFiles()}catch(e){}myIds().forEach(id=>{FA[id]=gitems(id)});if(curG){FD={items:gitems(curG)};drawFiles()}},()=>{})}myIds().forEach(id=>{FA[id]=gitems(id);if(unsub[id])return;unsub[id]=db.doc('groups/'+id).onSnapshot(s=>{if(s.exists)G[id]=norm(id,s.data());else delete G[id];renderComm()},()=>{})})}
 function saveG(id,events){db.doc('groups/'+id).set({...G[id],events}).catch(()=>note('Impossible d’enregistrer pour l’instant.'))}
@@ -965,11 +965,11 @@ async function renameIn(old,u){for(const id of myIds()){const g=G[id];if(!g)cont
   await db.doc('groups/'+id).update({members:g.members.map(m=>m.uid===uid?{...m,username:u}:m),events:g.events.map(e=>e.by===old?{...e,by:u}:e)});
   }
   const s=await db.doc('gfu/'+uid).get(),it=s.exists&&s.data().items||[];if(it.some(x=>x.by===old))await db.doc('gfu/'+uid).set({items:it.map(x=>x.by===old?{...x,by:u}:x)})}
-function drawVA(){const on=!!(S.viewAs&&canVA());$('#vapill').classList.toggle('hide',!on);if(on)$('#vatx').textContent='Aperçu : '+ANL(S.viewAs.annee)+(S.viewAs.classe?' · '+S.viewAs.classe:'')+' (compte propriétaire)'}
+function drawVA(){const on=!!(S.viewAs&&canVA());$('#vapill').classList.toggle('hide',!on);if(on)$('#vatx').textContent='Aperçu : '+(FIL[S.viewAs.filiere]?FIL[S.viewAs.filiere]+' · ':'')+ANL(S.viewAs.annee)+(S.viewAs.classe?' · '+S.viewAs.classe:'')}
 function setVA(v){S.viewAs=v;curG=null;healed=0;store();subGroups();drawVA();renderComm();go('comm')}
 $('#vaback').onclick=()=>{setVA(null);go('prof')};
-(()=>{$('#vay').append(new Option('K0 (année 0)','0'));AN.forEach((l,i)=>$('#vay').append(new Option(l,String(i+1))));$('#vay').value='1'})();
-$('#vago').onclick=()=>setVA({annee:$('#vay').value,classe:$('#vay').value==='0'?'K0':$('#vac').value.trim()});
+
+$('#vago').onclick=()=>{const f=$('#vaf').value,y=$('#vay').value;setVA({filiere:f,annee:y,classe:y==='0'?'K0':$('#vacs').value})};
 function renderProf(){drawVA();if(tab==='prof'){$('#vacard').classList.toggle('hide',!canVA());$('#pparc').classList.toggle('hide',uid!==OWNER);$('#mgrcard').classList.toggle('hide',uid!==OWNER)}if(tab!=='prof'||!S.profile)return;const p=S.profile;
   $('#pav').innerHTML='';if(p.photo){const i=new Image();i.src=p.photo;$('#pav').append(i)}else $('#pav').textContent=p.first[0].toUpperCase();
   $('#pname').textContent=p.first;$('#puser').textContent='@'+p.username;$('#pbio').textContent=p.bio?'« '+p.bio+' »':'';$('#pbio').classList.toggle('hide',!p.bio);
@@ -1184,6 +1184,17 @@ function evDetail(e){const m=$('#modal');m.classList.remove('hide');m.innerHTML=
   const d=$('#evd');if(e.desc)d.textContent=e.desc;else{d.className='mute';d.textContent='Aucun détail (salle, remarque…). Tu peux en ajouter avec « Modifier ».'}
   $('#evx').onclick=()=>m.classList.add('hide');$('#eve').onclick=()=>edit(e)}
 initWelcome();
+
+/* aperçu étudiant : filière → année → classe existante */
+let VAG=null;
+function vaFill(){const f=$('#vaf'),y=$('#vay'),c=$('#vacs');if(!f||!S.profile)return;
+ if(!f.options.length){Object.entries(FIL).forEach(([k,v])=>f.append(new Option(v,k)));f.value=(S.viewAs&&S.viewAs.filiere)||S.profile.filiere||'kine';f.onchange=()=>{y.innerHTML='';vaFill()};y.onchange=()=>{c.innerHTML='';vaFill()}}
+ if(!y.options.length){const k=f.value,n={kine:4,dentaire:5,prothese:2,gpme:2,medecine:6,osteo:5}[k]||6;if(k==='kine')y.append(new Option('K0 (année 0)','0'));for(let i=1;i<=n;i++)y.append(new Option(k==='gpme'?AN[i-1]:PFX[k]+i+' · '+AN[i-1],String(i)));y.value=(S.viewAs&&S.viewAs.filiere===k&&S.viewAs.annee)||'1';if(!y.value)y.selectedIndex=0}
+ if(!c.options.length){c.append(new Option('Sans classe (seulement l’année)',''));const pre='CLS-'+f.value.toUpperCase()+'-A'+y.value+'-',seen=new Set();
+  (VAG||[]).filter(g=>g.id.startsWith(pre)&&(g.members||[]).length).forEach(g=>{const key=normGid(g.id);if(seen.has(key))return;seen.add(key);c.append(new Option((g.cls||key.split('-').pop())+' · '+g.members.length+' membre(s)',g.cls||key.split('-').pop()))});
+  if(!VAG){c.append(new Option('Chargement des classes…',''));db.collection('groups').get().then(s=>{VAG=s.docs.map(d=>({id:d.id,...d.data()}));c.innerHTML='';vaFill()}).catch(()=>{})}
+  else if(c.options.length===1)c.options[0].text='Aucune classe pour cette année (seulement l’année)'}}
+{const _rp2=renderProf;renderProf=function(){_rp2.apply(this,arguments);try{if(tab==='prof'&&canVA())vaFill()}catch(e){}}}
 
 /* vacances de Noël : pas de cours du 23/12/2026 au 06/01/2027 */
 const NOEL=['2026-12-23','2027-01-06'];const inNoel=d=>d>=NOEL[0]&&d<=NOEL[1];
