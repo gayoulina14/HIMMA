@@ -1,8 +1,31 @@
 {
   "functions": {
-    "api/ai.js": { "maxDuration": 60 }
+    "api/ai.js": {
+      "maxDuration": 60
+    },
+    "api/push.js": {
+      "maxDuration": 30
+    }
   },
   "rewrites": [
-    { "source": "/_blob/:path*", "destination": "https://ayrcmidqsymdywpencya.supabase.co/storage/v1/object/public/files/:path*" }
+    {
+      "source": "/_blob/:path*",
+      "destination": "https://ayrcmidqsymdywpencya.supabase.co/storage/v1/object/public/files/:path*"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/sw.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        },
+        {
+          "key": "Service-Worker-Allowed",
+          "value": "/"
+        }
+      ]
+    }
   ]
 }
