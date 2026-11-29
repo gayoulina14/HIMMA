@@ -226,7 +226,7 @@ main{padding:34px 40px;max-width:1200px;width:100%}
       <div class="card"><div class="cal-h" style="align-items:flex-start"><div><h3 id="gt" style="font-size:32px"></h3><div class="mute" id="gm"></div></div><div class="row" id="gtabs"></div></div><div style="height:12px"></div>
         <div id="gpcal"><div class="cal-h"><h3 id="gmt"></h3><div class="row"><button class="btn ghost sm" id="gprev">←</button><button class="btn ghost sm" id="gtoday">Aujourd’hui</button><button class="btn ghost sm" id="gnext">→</button><button class="btn sm" id="gvm">Mois</button><button class="btn ghost sm" id="gvw">Semaine</button></div></div><div class="cal" id="gcal"></div>
           <div class="cal-h" style="margin-top:18px"><h3 id="gday" style="font-size:20px"></h3><div class="row"><button class="btn ghost sm" id="gshare">Partager mes examens</button><button class="btn sm" id="gedt">+ Emploi du temps</button><button class="btn sm" id="gchr">+ Chronogramme</button><button class="btn sm" id="gadd">+ Ajouter</button></div></div><div id="gev"></div></div>
-        <div id="gpchat"><div id="gmsgs"></div><div class="row" style="align-items:center"><label class="btn ghost sm" for="gimg">Photo</label><input id="gimg" type="file" accept="image/*" multiple class="hide"><input id="gin" placeholder="Écris un message…" maxlength="1000"><button class="btn" id="gsend">Envoyer</button></div></div>
+        <div id="gpchat"><div class="row" style="justify-content:flex-end;margin-bottom:6px"><button class="btn ghost sm" id="gfilesb">📎 Fichiers partagés</button></div><div id="gmsgs"></div><div class="row" style="align-items:center"><label class="btn ghost sm" for="gimg" title="Envoyer un fichier ou une photo">📎</label><input id="gimg" type="file" multiple class="hide"><input id="gin" placeholder="Écris un message…" maxlength="1000"><button class="btn" id="gsend">Envoyer</button></div></div>
         <div id="gpfiles"><div id="fbc"></div><div id="fl"></div></div>
       </div>
     </div>
@@ -363,7 +363,7 @@ const G={},unsub={};let curG=null,tab='home',ptab='cal',cu=null,fu=null,MS=[],FD
 const ANL=a=>String(a)==='0'?'Année 0':AN[a-1];
 const K0G='CLS-KINE-A0-K0',K0MN=['Processus biologique','Structure et fonction'];
 const normGid=id=>{const m=String(id||'').match(/^(CLS-[A-Z]+-A\d+-)(.+)$/);return m?m[1]+ckey(m[2]):id};
-function gitems(g){let L0=gitems0(g);const y=yearOfCls(g);if(y){const A=new Set(L0.map(x=>x.asset));GALL.filter(x=>x.gid===y&&isCh(x)&&x.asset&&!A.has(x.asset)).forEach(x=>{A.add(x.asset);L0.push(x)})}return L0}
+function gitems(g){let L0=gitems0(g);if(/^FIL-/.test(g)){const A=new Set(L0.map(x=>x.asset));GALL.filter(x=>yearOfCls(normGid(x.gid))===g&&x.asset&&!A.has(x.asset)).forEach(x=>{A.add(x.asset);L0.push(x)})}const y=yearOfCls(g);if(y){const A=new Set(L0.map(x=>x.asset));GALL.filter(x=>x.gid===y&&isCh(x)&&x.asset&&!A.has(x.asset)).forEach(x=>{A.add(x.asset);L0.push(x)})}return L0}
 function gitems0(g){let L=GALL.filter(x=>x.gid===g||normGid(x.gid)===g);if(g===K0G)L=L.concat(GALL.filter(x=>/^(FIL-KINE-A1|CLS-KINE-A1-)/.test(x.gid)&&K0MN.includes(x.mat)));return L}
 const K0M=()=>({1:['Processus biologique','Structure et fonction'],2:['Processus biologique','Structure et fonction']});
 const FIL={kine:'Kinésithérapie',dentaire:'Dentaire',prothese:'Prothésiste dentaire',medecine:'Médecine',osteo:'Ostéopathie'};const PFX={kine:'K',dentaire:'D',prothese:'P',medecine:'M',osteo:'O'};const MATFIRST={prothese:1};
@@ -398,10 +398,10 @@ function renderComm(){
   if(!g){curG=null;const L=$('#gl');L.innerHTML='';
     myIds().filter(i=>G[i]).forEach(i=>{const x=G[i],c=document.createElement('div');c.className='card';c.style.cursor='pointer';c.innerHTML='<h3></h3><div class="mute"></div>';
       c.querySelector('h3').textContent=gtitle(x);
-      c.querySelector('.mute').textContent=x.members.length+' membre(s) · '+(x.type==='classe'?'calendrier, chat et dossiers':'chat et dossiers de cours');c.onclick=()=>openG(i);L.append(c)});
-    if(!L.children.length)L.innerHTML='<div class="mute">Choisis ta filière pour accéder à tes groupes.</div>';return}
-  $('#gt').textContent=gtitle(g);$('#gm').textContent=g.members.length+' membre(s) : '+g.members.map(m=>'@'+m.username).join(', ');
-  const T=g.type==='classe'?[['cal','Calendrier'],['chat','Chat'],['files','Dossiers']]:[['chat','Chat'],['files','Dossiers']];const tb=$('#gtabs');tb.innerHTML='';
+      c.querySelector('.mute').textContent=x.members.length+' membre(s) · '+(x.type==='classe'?'calendrier et chat de la classe':'chat de toute l’année');c.onclick=()=>openG(i);L.append(c)});
+    if(!L.children.length)L.innerHTML='<div class="mute">Choisis ta filière pour accéder à tes groupes.</div>';else drawFoldTiles(L);return}
+  $('#gt').textContent=FOLDMODE?'Dossiers':gtitle(g);$('#gm').textContent=g.members.length+' membre(s) : '+g.members.map(m=>'@'+m.username).join(', ');
+  const T=FOLDMODE?[]:(g.type==='classe'?[['cal','Calendrier'],['chat','Chat']]:[['chat','Chat']]);if(!FOLDMODE&&ptab==='files')ptab=T[0][0];const tb=$('#gtabs');tb.innerHTML='';
   const ICO={cal:'<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',chat:'<svg viewBox="0 0 24 24"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5z"/></svg>',files:'<svg viewBox="0 0 24 24"><path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.5h7a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></svg>'};
   T.forEach(([k,n])=>{const b=document.createElement('button');b.className='tabb'+(k===ptab?' on':'');b.innerHTML=ICO[k]+'<span></span>';b.querySelector('span').textContent=n;b.onclick=()=>{ptab=k;renderComm()};tb.append(b)});
   ['cal','chat','files'].forEach(k=>$('#gp'+k).classList.toggle('hide',k!==ptab));
@@ -428,7 +428,7 @@ function drawChat(){const b=$('#gmsgs');if(!S.profile)return;b.innerHTML='';
     const r=el('div','cm'+(me?' me':''));let av=null;if(!me){av=avEl({photo:p.photo,first:nm,username:m.by},36);r.append(av)}
     const c=el('div','cmc'),hd=el('div','cmh');let nb=null;if(!me){nb=el('b','',nm);hd.append(nb)}if(!me&&m.u){[av,nb].forEach(x=>{x.style.cursor='pointer';x.onclick=()=>openProfile(m.u)})}hd.append(el('span','mute',m.t?fmtT(m.t):''));if(me&&m._id){const gid0=curG;longPress(c,()=>msgMenu(()=>db.doc('groups/'+gid0+'/msgs/'+m._id).delete()))}c.append(hd);
     if(m.img&&String(m.img.url||'').startsWith('/_blob/')){const i=new Image();i.src=m.img.url;i.className='cmi';i.loading='lazy';i.onclick=()=>openDoc({url:m.img.url,asset:m.img.asset,name:m.img.name||'photo.jpg'});c.append(i)}
-    if(m.sticker&&STK.includes(m.sticker))c.append(el('div','stk',m.sticker));if(m.text)c.append(el('div','cmt',m.text));r.append(c);b.append(r)});
+    if(m.file&&String(m.file.url||'').startsWith('/_blob/')){const fb=el('button','cmt','📄 '+m.file.name);fb.style.cssText='cursor:pointer;border:0;font:inherit;text-align:left;text-decoration:underline';fb.onclick=()=>openDoc({url:m.file.url,asset:m.file.asset,name:m.file.name});c.append(fb)}if(m.sticker&&STK.includes(m.sticker))c.append(el('div','stk',m.sticker));if(m.text)c.append(el('div','cmt',m.text));r.append(c);b.append(r)});
   if(!MS.length)b.innerHTML='<div class="mute">Aucun message pour l’instant.</div>';b.scrollTop=1e9}
 function drawFiles(){const g=curG&&G[curG];if(!g)return;const MF=!!MATFIRST[g.fil];const k=g.fil,box=$('#fl'),bc=$('#fbc');box.innerHTML='';bc.innerHTML='';bc.style.cssText='display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap';
   const crumb=(t,f)=>{const b=document.createElement('button');b.className='btn ghost sm';b.textContent=t;b.onclick=f;bc.append(b)};
@@ -487,7 +487,7 @@ function addLink(){const g=curG,sem=fsem,mat=fmat,cat=fcat;if(!g)return;dlgBox((
     try{const s=await db.doc('gfu/'+uid).get(),cur=s.exists&&s.data().items||[];await db.doc('gfu/'+uid).set({items:cur.concat({id:'l'+Date.now()+Math.random().toString(36).slice(2,5),gid:g,u:uid,sem,mat,cat,name:nm.slice(0,120),link:url.slice(0,800),by:S.profile.username,date:iso(new Date())})});end(1);note('Lien ajouté.')}catch(e){ok.disabled=false;er.textContent='Impossible d’enregistrer ('+errTx(e)+').'}};
   r.append(x,ok);c.append(r);setTimeout(()=>u.focus(),30)})}
 async function upRetry(A,f,ty){let er;for(let k=0;k<3;k++){try{return await A.upload(f,ty?{type:ty}:undefined)}catch(e){er=e;if((e&&e.code)!=='store_unavailable'&&(e&&e.code)!=='upstream_error')break;await new Promise(r=>setTimeout(r,2500*(k+1)))}}throw er}
-$('#gimg').onchange=async e=>{const fs=[...e.target.files].filter(f=>f.type.startsWith('image/'));e.target.value='';if(!fs.length||!curG)return;const A=await claude.use('assets');if(!A){note('L’envoi de photos n’est pas disponible pour ton compte.');return}
+$('#gimg').onchange=async e=>{{const all=[...e.target.files],docs=all.filter(f=>!f.type.startsWith('image/'));if(docs.length&&curG){const A=await claude.use('assets');if(A){const g0=curG;for(const f of docs){note('Envoi de « '+niceName(f.name)+' »…');try{const r=await upRetry(A,f,f.type||undefined);await db.collection('groups/'+g0+'/msgs').add({by:S.profile.username,u:uid,text:'',file:{name:niceName(f.name),url:r.url,asset:r.id},t:Date.now()})}catch(er){note('« '+niceName(f.name)+' » non envoyé ('+errTx(er)+').')}}}}}const fs=[...e.target.files].filter(f=>f.type.startsWith('image/'));e.target.value='';if(!fs.length||!curG)return;const A=await claude.use('assets');if(!A){note('L’envoi de photos n’est pas disponible pour ton compte.');return}
   const g=curG;for(let i=0;i<fs.length;i++){note('Envoi de la photo '+(i+1)+' / '+fs.length+'…');try{const bl=await toBlob(fs[i]),r=await A.upload(bl);await db.collection('groups/'+g+'/msgs').add({by:S.profile.username,u:uid,text:'',img:{url:r.url,asset:r.id,name:(fs[i].name||'photo').replace(/\.\w+$/,'')+'.jpg'},t:Date.now()})}catch(er){note('Photo non envoyée ('+(er.code||'erreur')+').')}}};
 $('#gsend').onclick=()=>{const t=$('#gin').value.trim();if(!t||!curG)return;$('#gin').value='';db.collection('groups/'+curG+'/msgs').add({by:S.profile.username,u:uid,text:t,t:Date.now()}).catch(()=>note('Message non envoyé.'))};
 const nz=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
@@ -498,7 +498,7 @@ function search(q){const T=nz(q).split(/\s+/).filter(Boolean);if(!T.length)retur
     (FA[i]||[]).forEach(f=>add(f.name,sub+' · '+f.mat+' › '+(f.cat||'Chapitres'),()=>jump(i,{sem:f.sem,mat:f.mat,cat:f.cat||'Chapitres'})));
     g.events.forEach(e=>add(e.title,sub+' · '+fmt(e.date),()=>jump(i,{ev:e.date})))});
   return out.slice(0,20)}
-function jump(i,p){go('comm');openG(i);if(p.ev){ptab='cal';gsel=p.ev;gcur=parse(p.ev)}else{ptab='files';fsem=p.sem||null;fmat=p.mat||null;fcat=p.cat||null}renderComm();$('#srch').value='';$('#sres').classList.add('hide')}
+function jump(i,p){go('comm');if(p.ev){FOLDMODE=0;openG(i);ptab='cal';gsel=p.ev;gcur=parse(p.ev)}else{const fg=folderGid()||i;openG(fg);FOLDMODE=1;ptab='files';fsem=p.sem||null;fmat=p.mat||null;fcat=p.cat||null}renderComm();$('#srch').value='';$('#sres').classList.add('hide')}
 $('#srch').oninput=()=>{const q=$('#srch').value,b=$('#sres');b.innerHTML='';b.classList.toggle('hide',!q.trim());if(!q.trim())return;const R=search(q);
   if(!R.length){b.innerHTML='<div class="mute">Aucun résultat.</div>';return}
   R.forEach(r=>{const d=document.createElement('div');d.className='ex';d.style.cursor='pointer';d.innerHTML='<div><b></b><div class="mute"></div></div>';d.querySelector('b').textContent=r.label;d.querySelector('.mute').textContent=r.sub;d.onclick=r.fn;b.append(d)})};
@@ -995,7 +995,7 @@ $('#psave').onclick=async()=>{const er=$('#perr');er.textContent='';er.style.col
       await r.set({uid});await renameIn(old,u);try{await db.doc('usernames/'+old).delete()}catch(e){}}
     S.profile={...S.profile,username:u,first:f,bio:b};await store();render();closeEdit()}catch(e){er.textContent='Erreur d’enregistrement, réessaie.'}};
 $('#gin').onkeydown=e=>{if(e.key==='Enter')$('#gsend').click()};
-$('#navh').onclick=()=>go('home');$('#navc').onclick=()=>go('comm');$('#gback').onclick=()=>{curG=null;cu&&cu();cu=null;fu&&fu();fu=null;renderComm()};
+$('#navh').onclick=()=>go('home');$('#navc').onclick=()=>go('comm');$('#gback').onclick=()=>{FOLDMODE=0;curG=null;cu&&cu();cu=null;fu&&fu();fu=null;renderComm()};
 $('#gadd').onclick=()=>{sel=gsel;edit(null,'exam',curG)};
 $('#gprev').onclick=()=>{gview==='month'?gcur.setMonth(gcur.getMonth()-1):gcur.setDate(gcur.getDate()-7);drawGCal(G[curG])};
 $('#gnext').onclick=()=>{gview==='month'?gcur.setMonth(gcur.getMonth()+1):gcur.setDate(gcur.getDate()+7);drawGCal(G[curG])};
@@ -1183,6 +1183,21 @@ function evDetail(e){const m=$('#modal');m.classList.remove('hide');m.innerHTML=
   const d=$('#evd');if(e.desc)d.textContent=e.desc;else{d.className='mute';d.textContent='Aucun détail (salle, remarque…). Tu peux en ajouter avec « Modifier ».'}
   $('#evx').onclick=()=>m.classList.add('hide');$('#eve').onclick=()=>edit(e)}
 initWelcome();
+
+/* Campus : un seul endroit pour les dossiers */
+let FOLDMODE=0;
+const folderGid=()=>{const ids=myIds();return myYear()||ids.find(i=>/^CLS-/.test(i))||ids[0]||null};
+function openFolders(sem){const fg=folderGid();if(!fg||!G[fg]){note('Tes dossiers arrivent dans un instant, réessaie.');return}openG(fg);FOLDMODE=1;ptab='files';fsem=sem||null;fmat=fcat=null;renderComm();try{window.scrollTo(0,0)}catch(e){}}
+function drawFoldTiles(L){const fg=folderGid();if(!fg)return;const w=el('div','span2');w.style.marginTop='8px';const t=el('h3','','📁 Dossiers');t.style.cssText='font-size:26px;margin:10px 0 4px';w.append(t);
+ const sub=el('div','mute','Tous les cours, fiches et annales de '+(myYear()?'toute ton année':'ta classe')+', réunis au même endroit.');sub.style.marginBottom='12px';w.append(sub);
+ const gr=el('div','fgrid');const g=G[fg];
+ if(g&&MATFIRST[g.fil])gr.append(tileEl('Mes matières',()=>openFolders(null)));
+ else [1,2].forEach(n=>gr.append(tileEl('Semestre '+n,()=>openFolders(n),((SG(g||{})[n]||[]).length||'')+((SG(g||{})[n]||[]).length?' matières':''))));
+ w.append(gr);L.append(w)}
+$('#gfilesb').onclick=()=>{const F=MS.filter(m=>(m.file&&String(m.file.url||'').startsWith('/_blob/'))||(m.img&&String(m.img.url||'').startsWith('/_blob/'))).slice().reverse();
+ dlgBox((c,end)=>{c.append(el('h3','serif','📎 Fichiers partagés'));if(!F.length)c.append(el('p','mute','Aucun fichier envoyé dans ce chat pour l’instant. Utilise le bouton 📎 à côté du message.'));
+  const box=el('div','');box.style.cssText='max-height:60vh;overflow:auto';F.forEach(m=>{const f=m.file||m.img,r=el('div','evl');r.style.cursor='pointer';const ic=el('span','',m.file?'📄':'🖼️');const tx=el('span','c',f.name||'Photo');const p=m.u?pub(m.u):{username:m.by};tx.append(el('div','mute','@'+(p.username&&p.username!=='…'?p.username:m.by)+' · '+fmtT(m.t)));r.append(ic,tx);r.onclick=()=>{end(1);openDoc({url:f.url,asset:f.asset,name:f.name||'photo.jpg'})};box.append(r)});c.append(box);
+  const x=el('button','btn ghost','Fermer');x.style.marginTop='10px';x.onclick=()=>end(0);c.append(x)})};
 
 /* bibliothèque : ajouter un fichier sans passer par Campus */
 $('#ladd').onclick=()=>dlgBox((c,end)=>{c.append(el('h3','serif','Ajouter à la bibliothèque'));c.append(el('p','mute','Une fiche ou un document utile trouvé ailleurs ? Ajoute-le pour tout le monde.'));
