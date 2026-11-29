@@ -531,8 +531,8 @@ $('#ptoday').onclick=()=>{pcur=new Date();psel=iso(pcur);drawPCal()};$('#pvm').o
 /* chronogramme */
 const MC={'Structure et fonction':'#a07a62','Processus biologique':'#7f9a8a','Histoire':'#b58a6a','Psychologie':'#c48a9a','Investigation':'#8a7f5a','Valoration colonne vertébrale':'#b3794f','Valoration membre':'#9a8a4f','Pathologie':'#c98f86','Biomécanique':'#a8805a','Anatomie':'#8fa583','Éthique':'#9a9186','Procedimientos':'#c0694a','Idioma':'#b8a35a'};
 const PAL=['#c98f86','#a8805a','#8fa583','#b8a35a','#c0694a','#9a8a4f','#b58a6a','#a07a62','#7f9a8a','#c48a9a'];const mcol=m=>MC[m]||(m?PAL[[...m].reduce((a,c)=>a+c.charCodeAt(0),0)%PAL.length]:null);
-const DEFC={exam:'#b8503c',oral:'#cf8a3e',devoir:'#6e9468',perso:'#7a8796'};
-const PASTEL=['#a9bfd6','#e6b8b0','#c4b6d3','#e8cfa2','#b9ccb2','#edc0a3','#d4abbd','#a8c9c3','#ebdaa5','#d5b49c','#b5c4de','#cfd1a6'];
+const DEFC={exam:'#7b1e2e',oral:'#c0782f',devoir:'#5a6b2c',perso:'#5e4334'};
+const PASTEL=['#1f3a5f','#b84a62','#c9a227','#2f6b5e','#8e4e8a','#d98c5f','#4a6fa5','#a0522d','#d6b88a','#e3a39d','#7c9a5a','#9c7a54'];
 const typeCol=t=>(S.colors&&S.colors.types&&S.colors.types[t])||DEFC[t]||DEFC.perso;
 const matCol=m=>(S.colors&&S.colors.mats&&S.colors.mats[m])||PASTEL[[...String(m)].reduce((a,c)=>a+c.charCodeAt(0),0)%PASTEL.length];
 const evColor=e=>{if(String(e.type||'').startsWith('c_')){const t=(S.ctypes||[]).find(x=>x.id===e.type);return t?t.color:typeCol('perso')}if(['exam','oral','devoir'].includes(e.type))return typeCol(e.type);if(e.m)return matCol(e.m);return typeCol('perso')};
@@ -1182,7 +1182,7 @@ initWelcome();
 
 /* choisir les couleurs du calendrier */
 function pickColor(title,cur,onPick){dlgBox((c,end)=>{c.append(el('h3','serif',title));const g=el('div','row');g.style.cssText='flex-wrap:wrap;gap:10px;margin:12px 0';
- [...PASTEL,'#b8503c','#cf8a3e','#6e9468','#7a8796','#5f7f99','#8f6f9e','#b56f86','#8a6f5c'].forEach(cc=>{const b=el('button','');b.type='button';b.style.cssText='width:38px;height:38px;border-radius:50%;border:0;cursor:pointer;outline-offset:2px;background:'+cc+(cc.toLowerCase()===String(cur).toLowerCase()?';outline:2px solid var(--txt)':'');b.onclick=()=>end(cc);g.append(b)});c.append(g);
+ [...PASTEL,'#7b1e2e','#c0782f','#5a6b2c','#5e4334','#3b2f26','#e9dcc5','#f4ece0','#b08d57'].forEach(cc=>{const b=el('button','');b.type='button';b.style.cssText='width:38px;height:38px;border-radius:50%;border:0;cursor:pointer;outline-offset:2px;background:'+cc+(cc.toLowerCase()===String(cur).toLowerCase()?';outline:2px solid var(--txt)':'');b.onclick=()=>end(cc);g.append(b)});c.append(g);
  const r=el('div','row');r.style.cssText='align-items:center;gap:10px;flex-wrap:wrap';const inp=el('input');inp.type='color';inp.value=/^#[0-9a-f]{6}$/i.test(cur)?cur:'#9cc3ea';inp.style.cssText='width:54px;height:38px;padding:2px';const ok=el('button','btn ghost sm','Cette couleur');ok.onclick=()=>end(inp.value);const df=el('button','btn ghost sm','Par défaut');df.onclick=()=>end('__def');r.append(el('span','mute','Autre :'),inp,ok,df);c.append(r);
  const x=el('button','btn ghost','Annuler');x.style.marginTop='12px';x.onclick=()=>end(null);c.append(x)}).then(v=>{if(v)onPick(v)})}
 function setCol(kind,key,v){const C=JSON.parse(JSON.stringify(S.colors||{}));C[kind]=C[kind]||{};if(v==='__def')delete C[kind][key];else C[kind][key]=v;S.colors=C;applyColors();store();render()}
