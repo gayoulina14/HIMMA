@@ -174,7 +174,7 @@ main{padding:34px 40px;max-width:1200px;width:100%}
     <div class="row" id="ptabs" style="margin-bottom:18px;flex-wrap:wrap"></div>
     <div id="pp_cal"><div class="card"><div class="cal-h"><h3 id="pmt"></h3><div class="row"><button class="btn ghost sm" id="pprev">←</button><button class="btn ghost sm" id="ptoday">Aujourd’hui</button><button class="btn ghost sm" id="pnext">→</button><button class="btn sm" id="pvm">Mois</button><button class="btn ghost sm" id="pvw">Semaine</button></div></div><div class="cal" id="pcal"></div>
       <div class="mute" style="margin-top:10px"><span class="dot" style="background:var(--exam)"></span>Examen <span class="dot" style="background:var(--oral)"></span>Oral <span class="dot" style="background:var(--devoir)"></span>Devoir <span class="dot" style="background:var(--perso)"></span>Personnel<span id="ctleg"></span></div></div>
-      <div class="card" style="margin-top:18px"><div class="cal-h"><h3 id="pday" style="font-size:22px"></h3><div class="row"><button class="btn sm" id="pchrb">+ Ajouter mon chronogramme</button><button class="btn sm" id="ptb">+ Ajouter mon emploi du temps</button><input id="pchr" type="file" multiple accept=".pdf,.docx,image/*" class="hide"><button class="btn sm" id="padd">+ Ajouter un événement</button></div><input id="ptf" type="file" multiple accept=".pdf,.docx,image/*" class="hide"></div><div id="pev"></div></div></div>
+      <div class="card" style="margin-top:18px"><div class="cal-h"><h3 id="pday" style="font-size:22px"></h3><div class="row"><button class="btn sm hide" id="paltb">+ Calendrier d’alternance</button><button class="btn sm" id="pchrb">+ Ajouter mon chronogramme</button><button class="btn sm" id="ptb">+ Ajouter mon emploi du temps</button><input id="pchr" type="file" multiple accept=".pdf,.docx,image/*" class="hide"><button class="btn sm" id="padd">+ Ajouter un événement</button></div><input id="ptf" type="file" multiple accept=".pdf,.docx,image/*" class="hide"></div><div id="pev"></div></div></div>
     <div id="pp_files" class="hide"><div id="pfbc"></div><div id="pfl"></div></div>
     <div id="pp_cards" class="hide"></div><div id="pp_grades" class="hide"></div>
   </main>
@@ -225,7 +225,7 @@ main{padding:34px 40px;max-width:1200px;width:100%}
       <div class="row" style="margin-bottom:16px"><button class="btn ghost sm" id="gback">← Mon campus</button></div>
       <div class="card"><div class="cal-h" style="align-items:flex-start"><div><h3 id="gt" style="font-size:32px"></h3><div class="mute" id="gm"></div></div><div class="row" id="gtabs"></div></div><div style="height:12px"></div>
         <div id="gpcal"><div class="cal-h"><h3 id="gmt"></h3><div class="row"><button class="btn ghost sm" id="gprev">←</button><button class="btn ghost sm" id="gtoday">Aujourd’hui</button><button class="btn ghost sm" id="gnext">→</button><button class="btn sm" id="gvm">Mois</button><button class="btn ghost sm" id="gvw">Semaine</button></div></div><div class="cal" id="gcal"></div>
-          <div class="cal-h" style="margin-top:18px"><h3 id="gday" style="font-size:20px"></h3><div class="row"><button class="btn ghost sm" id="gshare">Partager mes examens</button><button class="btn sm" id="gcopy">+ Ajouter à mon espace personnel</button><button class="btn sm" id="gedt">+ Emploi du temps</button><button class="btn sm" id="gchr">+ Chronogramme</button><button class="btn sm" id="gadd">+ Ajouter</button></div></div><div id="gev"></div></div>
+          <div class="cal-h" style="margin-top:18px"><h3 id="gday" style="font-size:20px"></h3><div class="row"><button class="btn ghost sm" id="gshare">Partager mes examens</button><button class="btn sm" id="gcopy">+ Ajouter à mon espace personnel</button><button class="btn sm" id="gedt">+ Emploi du temps</button><button class="btn sm hide" id="galt">+ Calendrier d’alternance</button><button class="btn sm" id="gchr">+ Chronogramme</button><button class="btn sm" id="gadd">+ Ajouter</button></div></div><div id="gev"></div></div>
         <div id="gpchat"><div class="row" style="justify-content:flex-end;margin-bottom:6px"><button class="btn ghost sm" id="gfilesb">📎 Fichiers partagés</button></div><div id="gmsgs"></div><div class="row" style="align-items:center"><label class="btn ghost sm" for="gimg" title="Envoyer un fichier ou une photo">📎</label><input id="gimg" type="file" multiple class="hide"><input id="gin" placeholder="Écris un message…" maxlength="1000"><button class="btn" id="gsend">Envoyer</button></div></div>
         <div id="gpfiles"><div id="fbc"></div><div id="fl"></div></div>
       </div>
@@ -538,8 +538,8 @@ const DEFC={exam:'#7b1e2e',oral:'#c0782f',devoir:'#5a6b2c',perso:'#5e4334'};
 const PASTEL=['#1f3a5f','#b84a62','#c9a227','#2f6b5e','#8e4e8a','#d98c5f','#4a6fa5','#a0522d','#d6b88a','#e3a39d','#7c9a5a','#9c7a54'];
 const typeCol=t=>(S.colors&&S.colors.types&&S.colors.types[t])||DEFC[t]||DEFC.perso;
 const matCol=m=>(S.colors&&S.colors.mats&&S.colors.mats[m])||PASTEL[[...String(m)].reduce((a,c)=>a+c.charCodeAt(0),0)%PASTEL.length];
-function isExam(e){if(!e)return false;if(e.type==='exam')return true;if(e.src==='edt'||String(e.type||'').startsWith('c_'))return false;return /(examen|\bexam\b|partiel|parcial|\bfinals?\b|contr[ôo]le|valuaci[óo]n final|valuation finale|\becoe\b|\becos\b)/i.test(String(e.title||''))}
-const evColor=e=>{if(isExam(e))return typeCol('exam');if(String(e.type||'').startsWith('c_')){const t=(S.ctypes||[]).find(x=>x.id===e.type);return t?t.color:typeCol('perso')}if(['exam','oral','devoir'].includes(e.type))return typeCol(e.type);if(e.m)return matCol(e.m);if(e.src==='edt')return matCol(e.title);return typeCol('perso')};
+function isExam(e){if(!e||e.src==='alt')return false;if(e.type==='exam')return true;if(e.src==='edt'||String(e.type||'').startsWith('c_'))return false;return /(examen|\bexam\b|partiel|parcial|\bfinals?\b|contr[ôo]le|valuaci[óo]n final|valuation finale|\becoe\b|\becos\b)/i.test(String(e.title||''))}
+const evColor=e=>{if(e.src==='alt')return (ALT[e.alt]||ALT.formation).c;if(isExam(e))return typeCol('exam');if(String(e.type||'').startsWith('c_')){const t=(S.ctypes||[]).find(x=>x.id===e.type);return t?t.color:typeCol('perso')}if(['exam','oral','devoir'].includes(e.type))return typeCol(e.type);if(e.m)return matCol(e.m);if(e.src==='edt')return matCol(e.title);return typeCol('perso')};
 const ink=c=>{const m=String(c).match(/^#?([0-9a-f]{6})$/i);if(!m)return '#fff';const n=parseInt(m[1],16),r=n>>16,g=n>>8&255,b=n&255;return (0.299*r+0.587*g+0.114*b)>165?'#3b2f26':'#fff'};
 function applyColors(){['exam','oral','devoir','perso'].forEach(t=>document.documentElement.style.setProperty('--'+t,typeCol(t)))}
 const loadLib=u=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=ko;document.head.append(s)});
@@ -1185,9 +1185,35 @@ function evDetail(e){const m=$('#modal');m.classList.remove('hide');m.innerHTML=
   $('#evx').onclick=()=>m.classList.add('hide');$('#eve').onclick=()=>edit(e)}
 initWelcome();
 
+/* BTS en alternance : jours de formation / entreprise */
+const ALT={formation:{t:'🎓 Formation',c:'#6e9468'},entreprise:{t:'🏢 Entreprise',c:'#c9a227'},bts_blanc:{t:'📝 BTS blanc',c:'#4a6fa5'},examen:{t:'🎯 Examens officiels',c:'#1f3a5f'},ferie:{t:'🌿 Férié',c:'#b84a62'}};
+function altVis(){try{const p=ep();$('#paltb').classList.toggle('hide',!(p&&p.filiere==='gpme'));const g=curG&&G[curG];$('#galt').classList.toggle('hide',!(g&&g.fil==='gpme'))}catch(e){}}
+{const _rc=renderComm;renderComm=function(){_rc.apply(this,arguments);altVis()};const _dp=drawPerso;drawPerso=function(){_dp.apply(this,arguments);altVis()}}
+const altIn=el('input');altIn.type='file';altIn.multiple=true;altIn.accept='.pdf,image/*';altIn.className='hide';document.body.append(altIn);
+$('#paltb').onclick=()=>{EDT_TARGET=null;altIn.click()};$('#galt').onclick=()=>{if(!curG)return;EDT_TARGET=curG;altIn.click()};
+altIn.onchange=async()=>{const fs=[...altIn.files];altIn.value='';if(!fs.length)return;const m=$('#modal');m.classList.remove('hide');
+ m.innerHTML='<div class="card"><h3>Lecture de ton calendrier d’alternance…</h3><div class="mute">Cela peut prendre une minute.</div></div>';
+ try{const imgs=[];for(const f of fs){const n=f.name.toLowerCase();if(n.endsWith('.pdf'))imgs.push(...await pdfToImgs(f));else if(f.type.startsWith('image/'))imgs.push(await toBlob(f));else throw new Error('format')}
+  if(!sample)throw {code:'not_granted'};
+  const prompt='Tu lis le calendrier d’alternance d’un étudiant de BTS (une grille de jours colorés par mois, avec une légende). Pour CHAQUE jour du lundi au vendredi de tous les mois affichés, détermine sa catégorie d’après la couleur et la légende : "formation" (jours à l’école / centre de formation), "entreprise" (jours en entreprise), "bts_blanc" (examen blanc / BTS blanc), "examen" (période d’examens officiels), "ferie" (jour férié). Ignore les samedis et dimanches. Regroupe les jours ouvrés consécutifs de même catégorie en périodes (une période peut enjamber un week-end). Utilise la bonne année pour chaque mois (ex. septembre 2026 → 2026, janvier 2027 → 2027). Sois très précis, jour par jour, et n’invente rien. Réponds par un JSON strict : {"periods":[{"start":"YYYY-MM-DD","end":"YYYY-MM-DD","type":"formation"|"entreprise"|"bts_blanc"|"examen"|"ferie"}]}.';
+  const r=await sample.json(prompt,{images:imgs,cache:false});
+  altModal((r.periods||[]).filter(x=>x&&ALT[x.type]&&/^\d{4}-\d\d-\d\d$/.test(x.start||'')&&/^\d{4}-\d\d-\d\d$/.test(x.end||'')).map(x=>({start:x.start,end:x.end<x.start?x.start:x.end,type:x.type})))}
+ catch(err){m.innerHTML='<div class="card"><h3>Lecture impossible</h3><div class="mute">'+chrErr(err)+' Essaie avec une photo nette ou un PDF.</div><button class="btn" id="cx4">Fermer</button></div>';$('#cx4').onclick=()=>m.classList.add('hide')}};
+function altModal(P){const m=$('#modal');m.classList.remove('hide');
+ m.innerHTML='<div class="card" style="max-height:88vh;overflow:auto;display:block;width:min(560px,100%)"><h3>Vérifie ton calendrier d’alternance</h3><div class="mute" id="alh"></div><div id="all"></div><div class="row" style="justify-content:space-between;margin-top:14px"><button class="btn ghost" id="alc">Annuler</button><button class="btn" id="alv">Ajouter au calendrier</button></div></div>';
+ $('#alh').textContent=P.length?P.length+' période(s) trouvée(s). Corrige ce qui est faux avant de valider.':'Rien trouvé dans ce document.';
+ const rows=P.map(x=>{const c=el('div','card');c.style.cssText='padding:10px;margin:8px 0;display:grid;grid-template-columns:1fr 1fr;gap:8px';const ty=el('select');Object.entries(ALT).forEach(([k,v])=>ty.append(new Option(v.t,k)));ty.value=x.type;ty.style.gridColumn='span 2';
+  const a=el('input');a.type='date';a.value=x.start;const b=el('input');b.type='date';b.value=x.end;const rm=el('button','btn ghost sm','Supprimer');rm.style.gridColumn='span 2';const r={ty,a,b,del:false};rm.onclick=()=>{r.del=true;c.remove()};c.append(ty,a,b,rm);$('#all').append(c);return r});
+ $('#alc').onclick=()=>m.classList.add('hide');
+ $('#alv').onclick=()=>{const add=[];let k=0;rows.filter(r=>!r.del&&r.a.value).forEach(r=>{const d=parse(r.a.value),end=parse(r.b.value||r.a.value);while(d<=end){const wd=d.getDay();if(wd!==0&&wd!==6){const ds=iso(d);add.push({id:'al'+Date.now()+'_'+(k++),title:ALT[r.ty.value].t,type:'perso',date:ds,time:'',m:'',desc:'',src:'alt',alt:r.ty.value})}d.setDate(d.getDate()+1)}});
+  const dates=new Set(add.map(e=>e.date));
+  if(EDT_TARGET&&G[EDT_TARGET]){const g=EDT_TARGET,me=S.profile.username;saveG(g,(G[g].events||[]).filter(e=>!(e.src==='alt'&&dates.has(e.date))).concat(add.map(e=>({...e,id:'g'+e.id,by:me}))))}
+  else{S.events=S.events.filter(e=>!(e.src==='alt'&&dates.has(e.date))).concat(add);store()}
+  m.classList.add('hide');note(add.length+' jour(s) ajouté(s) à ton calendrier ✓')}}
+
 /* calendrier de classe → mon espace personnel */
 const inMine=e=>S.events.some(x=>x.from===e.id||(x.date===e.date&&(x.time||'')===(e.time||'')&&nz(x.title)===nz(e.title)));
-function copyToMine(list){const add=list.filter(e=>!inMine(e)).map((e,i)=>({id:'cp'+Date.now()+'_'+i,title:e.title,type:e.type,date:e.date,time:e.time||'',m:e.m||'',desc:e.desc||'',src:e.src==='edt'?'edt':'classe',from:e.id}));
+function copyToMine(list){const add=list.filter(e=>!inMine(e)).map((e,i)=>({id:'cp'+Date.now()+'_'+i,title:e.title,type:e.type,date:e.date,time:e.time||'',m:e.m||'',desc:e.desc||'',src:(e.src==='edt'||e.src==='alt')?e.src:'classe',alt:e.alt||null,from:e.id}));
  if(!add.length){note('Tout est déjà dans ton calendrier ✓');return 0}S.events=S.events.concat(add);store();note(add.length+' événement(s) ajouté(s) à ton calendrier ✓');return add.length}
 $('#gcopy').onclick=()=>{const g=curG&&G[curG];if(!g)return;const ev=g.events||[],cours=ev.filter(e=>e.src==='edt'),autres=ev.filter(e=>e.src!=='edt'),miss=L=>L.filter(e=>!inMine(e)).length;
  dlgBox((c,end)=>{c.append(el('h3','serif','Ajouter à mon espace personnel'));c.append(el('p','mute','Copie le calendrier de la classe dans ton calendrier personnel. Ce que tu as déjà n’est pas ajouté deux fois.'));
@@ -1346,7 +1372,7 @@ document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closes
 /* flamme + aujourd'hui */
 
 function renderToday(){const l=$('#todayl');if(!l)return;const t=iso(new Date()),d=new Date();$('#todayd').textContent=['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'][d.getDay()]+' '+fmt(t);l.innerHTML='';
- const L=S.events.filter(e=>e.date===t).sort((a,b)=>(a.time||'99').localeCompare(b.time||'99'));
+ const L=S.events.filter(e=>e.date===t).sort((a,b)=>(a.src==='alt'?'00':(a.time||'99')).localeCompare(b.src==='alt'?'00':(b.time||'99')));
  if(!L.length)l.append(el('div','mute','Rien de prévu aujourd’hui 🌿'));
  L.forEach(e=>{const r=el('div','evl');r.style.cursor='pointer';const dot=el('span','dot');dot.style.background=evColor(e);const c=el('span','c');const tt=el('b','',(e.time?e.time+' · ':'')+e.title);c.append(tt);const sub=[e.m,e.desc&&e.desc.replace(/^\d\d:\d\d(–\d\d:\d\d)?\s*·?\s*/,'')].filter(Boolean).join(' · ');if(sub)c.append(el('div','mute',sub));r.append(dot,c);r.onclick=()=>evDetail(e);l.append(r)});
  const nx=S.events.filter(e=>isExam(e)&&e.date>t).sort((a,b)=>a.date.localeCompare(b.date))[0];
