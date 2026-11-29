@@ -363,7 +363,8 @@ const G={},unsub={};let curG=null,tab='home',ptab='cal',cu=null,fu=null,MS=[],FD
 const ANL=a=>String(a)==='0'?'Année 0':AN[a-1];
 const K0G='CLS-KINE-A0-K0',K0MN=['Processus biologique','Structure et fonction'];
 const normGid=id=>{const m=String(id||'').match(/^(CLS-[A-Z]+-A\d+-)(.+)$/);return m?m[1]+ckey(m[2]):id};
-function gitems(g){let L=GALL.filter(x=>x.gid===g||normGid(x.gid)===g);if(g===K0G)L=L.concat(GALL.filter(x=>/^(FIL-KINE-A1|CLS-KINE-A1-)/.test(x.gid)&&K0MN.includes(x.mat)));return L}
+function gitems(g){let L0=gitems0(g);const y=yearOfCls(g);if(y){const A=new Set(L0.map(x=>x.asset));GALL.filter(x=>x.gid===y&&isCh(x)&&x.asset&&!A.has(x.asset)).forEach(x=>{A.add(x.asset);L0.push(x)})}return L0}
+function gitems0(g){let L=GALL.filter(x=>x.gid===g||normGid(x.gid)===g);if(g===K0G)L=L.concat(GALL.filter(x=>/^(FIL-KINE-A1|CLS-KINE-A1-)/.test(x.gid)&&K0MN.includes(x.mat)));return L}
 const K0M=()=>({1:['Processus biologique','Structure et fonction'],2:['Processus biologique','Structure et fonction']});
 const FIL={kine:'Kinésithérapie',dentaire:'Dentaire',prothese:'Prothésiste dentaire',medecine:'Médecine',osteo:'Ostéopathie'};const PFX={kine:'K',dentaire:'D',prothese:'P',medecine:'M',osteo:'O'};const MATFIRST={prothese:1};
 const AN=['1re année','2e année','3e année','4e année','5e année','6e année'];const CLASS_ALIAS={N26:'N25'};const ckey=c=>{const k=String(c||'').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Z0-9]/g,'').slice(0,20),m=k.match(/^([A-Z]+\d{2,})[A-Z]$/),r=m?m[1]:k;return CLASS_ALIAS[r]||r};
@@ -377,7 +378,7 @@ function norm(id,x){const m=id.match(/^(?:FIL|CLS)-([A-Z]+)(?:-A(\d))?/);if(m){x
 const gtitle=x=>x.type==='classe'?'Ma classe · '+x.cls:(PFX[x.fil]&&x.an?PFX[x.fil]+x.an:'Groupe étudiant · '+FIL[x.fil]);
 let OWNER='__none__';const VA_USERS=['sophia'];const canVA=()=>!!(uid&&(uid===OWNER||(S.profile&&VA_USERS.includes(String(S.profile.username||'').toLowerCase()))));const ep=()=>S.profile&&S.viewAs&&canVA()?{...S.profile,annee:S.viewAs.annee,classe:S.viewAs.classe||''}:S.profile;
 const myIds=()=>{const p=ep();if(!p||!FIL[p.filiere]||!p.annee)return[];const a=(String(p.annee)==='0'||isCustomCls(p.filiere,p.classe))?[]:[gid(p.filiere,p.annee)];if(p.annee&&ckey(p.classe))a.push(gid(p.filiere,p.annee,p.classe));return a};
-function subGroups(){if(!healed&&S.profile&&ep().annee&&FIL[S.profile.filiere]){healed=1;joinGroups().then(()=>S.viewAs?0:migrateOldClass()).catch(()=>{})}if(!fsub.all){fsub.all=1;db.collection('fcm').onSnapshot(s=>{FLK={};s.docs.forEach(d=>{const L=(d.data()||{}).likes;if(L&&L.length)FLK[d.id]=L});if(curG)drawFiles();drawLib()},()=>{});db.collection('gfu').onSnapshot(s=>{GALL=s.docs.flatMap(d=>d.data().items||[]);drawLib();myIds().forEach(id=>{FA[id]=gitems(id)});if(curG){FD={items:gitems(curG)};drawFiles()}},()=>{})}myIds().forEach(id=>{FA[id]=gitems(id);if(unsub[id])return;unsub[id]=db.doc('groups/'+id).onSnapshot(s=>{if(s.exists)G[id]=norm(id,s.data());else delete G[id];renderComm()},()=>{})})}
+function subGroups(){if(!healed&&S.profile&&ep().annee&&FIL[S.profile.filiere]){healed=1;joinGroups().then(()=>S.viewAs?0:migrateOldClass()).catch(()=>{})}if(!fsub.all){fsub.all=1;db.collection('fcm').onSnapshot(s=>{FLK={};s.docs.forEach(d=>{const L=(d.data()||{}).likes;if(L&&L.length)FLK[d.id]=L});if(curG)drawFiles();drawLib()},()=>{});db.collection('gfu').onSnapshot(s=>{GALL=s.docs.flatMap(d=>d.data().items||[]);drawLib();try{if(tab==='perso'&&ptab2==='files')drawPFiles()}catch(e){}myIds().forEach(id=>{FA[id]=gitems(id)});if(curG){FD={items:gitems(curG)};drawFiles()}},()=>{})}myIds().forEach(id=>{FA[id]=gitems(id);if(unsub[id])return;unsub[id]=db.doc('groups/'+id).onSnapshot(s=>{if(s.exists)G[id]=norm(id,s.data());else delete G[id];renderComm()},()=>{})})}
 function saveG(id,events){db.doc('groups/'+id).set({...G[id],events}).catch(()=>note('Impossible d’enregistrer pour l’instant.'))}
 async function ensure(id,data){const r=db.doc('groups/'+id),s=await r.get(),me={uid,username:S.profile.username};
   if(!s.exists)await r.set({...data,auto:true,members:[me],events:[]});
@@ -666,11 +667,11 @@ function drawPFiles(){const k=S.profile.filiere,box=$('#pfl'),bc=$('#pfbc');box.
   if(!inC&&FIL[k]&&PMF){const SPp=SP(),U=[...new Set([...(SPp[1]||[]),...(SPp[2]||[])])];
     if(!pfm)U.forEach(m=>{const t=tileEl(m,()=>{pfm=m;drawPFiles()},S.pfiles.filter(x=>x.mat===m).length+' fichier(s)');if(!cust){gr.append(t);return}const w=el('div','');w.append(t);const x=el('button','btn ghost sm','Supprimer');x.style.cssText='display:block;margin:6px auto 0';x.onclick=async()=>{if(S.pfiles.some(y=>y.mat===m)){note('Cette matière contient des fichiers : on ne peut pas la supprimer.');return}if(await ask('Supprimer la matière « '+m+' » ?')){const R=U.filter(y=>y!==m);S.pmats={1:R.slice(),2:R.slice()};store()}};w.append(x);gr.append(w)});
     else if(!pfs)[1,2].forEach(n=>gr.append(tileEl('Semestre '+n,()=>{pfs=n;drawPFiles()},S.pfiles.filter(x=>x.mat===pfm&&x.sem===n).length+' fichier(s)')));
-    else if(!pfc)CATS.forEach(c=>gr.append(tileEl(c,()=>{pfc=c;drawPFiles()},mine.filter(x=>x.cat===c).length+' fichier(s)')))}
+    else if(!pfc)CATS.forEach(c=>gr.append(tileEl(c,()=>{pfc=c;drawPFiles()},(mine.filter(x=>x.cat===c).length+(c==='Chapitres'?sharedCh(pfs,pfm).length:0))+' fichier(s)')))}
   else if(!inC&&FIL[k]){const SPp=SP();
     if(!pfs)[1,2].forEach(n=>gr.append(tileEl('Semestre '+n,()=>{pfs=n;drawPFiles()},(SPp[n]||[]).length?SPp[n].length+' matières':(cust?'À remplir':'Bientôt'))));
     else if(!pfm)(SPp[pfs]||[]).forEach(m=>{const t=tileEl(m,()=>{pfm=m;drawPFiles()});if(!cust){gr.append(t);return}const w=el('div','');w.append(t);const x=el('button','btn ghost sm','Supprimer');x.style.cssText='display:block;margin:6px auto 0';x.onclick=async()=>{if(S.pfiles.some(y=>y.sem===pfs&&y.mat===m)){note('Cette matière contient des fichiers : on ne peut pas la supprimer.');return}if(await ask('Supprimer la matière « '+m+' » ?')){S.pmats={...S.pmats,[pfs]:(S.pmats[pfs]||[]).filter(y=>y!==m)};store()}};w.append(x);gr.append(w)});
-    else if(!pfc)CATS.forEach(c=>gr.append(tileEl(c,()=>{pfc=c;drawPFiles()},c==='QCM interactifs'?'Généré par l’IA':mine.filter(x=>x.cat===c).length+' fichier(s)')))}
+    else if(!pfc)CATS.forEach(c=>gr.append(tileEl(c,()=>{pfc=c;drawPFiles()},c==='QCM interactifs'?'Généré par l’IA':(mine.filter(x=>x.cat===c).length+(c==='Chapitres'?sharedCh(pfs,pfm).length:0))+' fichier(s)')))}
   S.pfolders.filter(f=>f.loc===key).forEach(f=>{const w=el('div','');const n=S.pfiles.filter(x=>x.loc==='c:'+f.id).length+S.pfolders.filter(y=>y.loc==='c:'+f.id).length;
     w.append(tileEl(f.name,()=>{pcf.push(f.id);drawPFiles()},n+' élément(s)'));
     const r=el('div','row');r.style.cssText='justify-content:center;gap:6px;margin-top:6px';
@@ -682,8 +683,8 @@ function drawPFiles(){const k=S.profile.filiere,box=$('#pfl'),bc=$('#pfbc');box.
   if(!inC&&pfc==='QCM interactifs'){qcmUI(box,mine.filter(x=>x.cat==='Chapitres'&&!x.loc));return}
   if(!canUp)return;
   const L=inC?S.pfiles.filter(x=>x.loc==='c:'+pcf[pcf.length-1]).sort((a,b)=>(a.title||a.name).localeCompare(b.title||b.name,'fr',{numeric:true})):mine.filter(x=>x.cat===pfc&&!x.loc).sort((a,b)=>{const na=chNum(a.title||a.name),nb=chNum(b.title||b.name);if(na!=null&&nb!=null&&na!==nb)return na-nb;if(na!=null&&nb==null)return -1;if(nb!=null&&na==null)return 1;return (a.title||a.name).localeCompare(b.title||b.name,'fr',{numeric:true})});
-  if(!L.length){if(!gr.children.length||!gr.isConnected){const d=el('div','mute','Aucun fichier dans ce dossier.');d.style.marginTop='12px';box.append(d)}return}
-  const g=el('div','dgrid');g.style.marginTop='14px';L.forEach(x=>g.append(docCard(x,inC?null:pfm,inC?'Doc':pfc)));box.append(g)}
+  const SH=(!inC&&pfc==='Chapitres')?sharedCh(pfs,pfm):[];if(!L.length&&!SH.length){if(!gr.children.length||!gr.isConnected){const d=el('div','mute','Aucun fichier dans ce dossier.');d.style.marginTop='12px';box.append(d)}return}
+  const g=el('div','dgrid');g.style.marginTop='14px';const AL=[...L.map(x=>({x,o:1})),...SH.map(x=>({x,o:0}))];if(SH.length)AL.sort((a,b)=>{const na=chNum(a.x.title||a.x.name),nb=chNum(b.x.title||b.x.name);if(na!=null&&nb!=null&&na!==nb)return na-nb;if(na!=null&&nb==null)return -1;if(nb!=null&&na==null)return 1;return String(a.x.title||a.x.name).localeCompare(String(b.x.title||b.x.name),'fr',{numeric:true})});AL.forEach(({x,o})=>g.append(o?docCard(x,inC?null:pfm,inC?'Doc':pfc):gdocCard(x)));box.append(g)}
 async function pupload(fs){fs=[].concat(fs||[]).filter(Boolean);if(!fs.length)return;const A=await claude.use('assets');if(!A){note('L’ajout de fichiers n’est pas disponible pour ton compte.');return}
   const loc=pcf.length?{loc:'c:'+pcf[pcf.length-1]}:{sem:pfs,mat:pfm,cat:pfc},done=[],fail=[],allNew=[];
   for(let i=0;i<fs.length;i++){note('Envoi '+(i+1)+' / '+fs.length+' : '+fs[i].name);try{const r=await upFile(A,fs[i]);done.push({id:'f'+Date.now()+i+Math.random().toString(36).slice(2,5),...(r.wrap?{wrap:1}:{}),...loc,name:niceName(fs[i].name),url:r.url,asset:r.id,date:iso(new Date())});allNew.push(done[done.length-1]);if(done.length%4===0){S.pfiles=S.pfiles.concat(done.splice(0));await store()}}catch(e){fail.push(fs[i].name+' ('+((e&&e.code)||'erreur')+')')}}
@@ -1182,6 +1183,14 @@ function evDetail(e){const m=$('#modal');m.classList.remove('hide');m.innerHTML=
   $('#evx').onclick=()=>m.classList.add('hide');$('#eve').onclick=()=>edit(e)}
 initWelcome();
 
+/* chapitres communs à toute l'année */
+const isCh=x=>(x.cat||'Chapitres')==='Chapitres';
+const yearOfCls=g=>{const m=String(g||'').match(/^CLS-([A-Z]+)-A(\d+)-(.+)$/);if(!m||m[2]==='0')return null;const k=Object.keys(FIL).find(x=>x.toUpperCase()===m[1]);if(!k||isCustomCls(k,m[3]))return null;return 'FIL-'+m[1]+'-A'+m[2]};
+const myYear=()=>{const p=ep();if(!p||!FIL[p.filiere]||!p.annee||String(p.annee)==='0'||isCustomCls(p.filiere,p.classe))return null;return gid(p.filiere,p.annee)};
+function sharedCh(sem,mat){const y=myYear();if(!y)return[];const own=new Set(S.pfiles.map(x=>x.asset)),seen=new Set();return GALL.filter(x=>x.gid===y&&isCh(x)&&x.sem===sem&&x.mat===mat&&x.asset&&!own.has(x.asset)&&!seen.has(x.asset)&&seen.add(x.asset))}
+let BACKFILLED=0;function backfillCh(){if(BACKFILLED||!S.profile||S.viewAs||!GALL.length||!myYear())return;BACKFILLED=1;const it=S.pfiles.filter(x=>x.cat==='Chapitres'&&x.asset&&x.sem&&x.mat&&!x.loc);if(it.length)spreadFiles(it,null).catch(()=>{BACKFILLED=0})}
+setInterval(()=>{try{backfillCh()}catch(e){}},8000);
+
 /* emploi du temps et chronogramme pour le calendrier de la classe */
 let EDT_TARGET=null;
 const tgtEvents=()=>EDT_TARGET&&G[EDT_TARGET]?(G[EDT_TARGET].events||[]):S.events;
@@ -1193,12 +1202,12 @@ function addEvents(add,link){if(EDT_TARGET&&G[EDT_TARGET]){const g=EDT_TARGET,me
  $('#gchr').onclick=()=>{if(!curG)return;EDT_TARGET=curG;_pch()}}
 
 /* un fichier ajouté dans Chapitres / Fiches / Annales va partout : espace personnel, classe et année */
-async function spreadFiles(items,fromGid){items=(items||[]).filter(x=>x&&x.asset&&x.sem&&x.mat&&x.cat);if(!items.length||!S.profile)return;
- const ids=myIds().filter(i=>i!==fromGid&&!/^CLS-/.test(i)),s=await db.doc('gfu/'+uid).get(),cur=s.exists&&s.data().items||[],add=[];
- ids.forEach((g,gi)=>items.forEach((x,i)=>{if(!cur.some(y=>y.gid===g&&y.asset===x.asset))add.push({id:'f'+Date.now()+gi+i+Math.random().toString(36).slice(2,6),gid:g,u:uid,sem:x.sem,mat:x.mat,cat:x.cat,name:x.name,url:x.url,asset:x.asset,by:S.profile.username,date:iso(new Date()),copy:true})}));
+async function spreadFiles(items,fromGid){items=(items||[]).filter(x=>x&&x.asset&&x.sem&&x.mat&&isCh(x));if(!items.length||!S.profile)return;
+ const ids=[myYear()].filter(y=>y&&y!==fromGid),s=await db.doc('gfu/'+uid).get(),cur=s.exists&&s.data().items||[],add=[];
+ ids.forEach((g,gi)=>items.forEach((x,i)=>{if(!cur.some(y=>y.gid===g&&y.asset===x.asset)&&!GALL.some(y=>y.gid===g&&y.asset===x.asset))add.push({id:'f'+Date.now()+gi+i+Math.random().toString(36).slice(2,6),gid:g,u:uid,sem:x.sem,mat:x.mat,cat:x.cat,name:x.name,url:x.url,asset:x.asset,by:S.profile.username,date:iso(new Date()),copy:true})}));
  if(add.length)await db.doc('gfu/'+uid).set({items:cur.concat(add)});
  if(false){const have=new Set(S.pfiles.map(y=>y.asset)),np=items.filter(x=>!have.has(x.asset)).map((x,i)=>({id:'f'+Date.now()+i+Math.random().toString(36).slice(2,6),sem:x.sem,mat:x.mat,cat:x.cat,name:x.name,url:x.url,asset:x.asset,date:iso(new Date()),shared:true}));if(np.length){S.pfiles=S.pfiles.concat(np);await store()}}
- if(ids.length)note('Ajouté aussi dans les dossiers de ton année ✓')}
+ if(ids.length&&add.length)note('Chapitre partagé avec toute ton année ✓')}
 
 /* appui long sur son message → Supprimer */
 function longPress(node,fn){let t=0,sx=0,sy=0;node.style.webkitUserSelect='none';node.style.userSelect='none';node.style.webkitTouchCallout='none';
