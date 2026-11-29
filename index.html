@@ -362,7 +362,8 @@ $('#aib').onclick=()=>{const c=$('#chat');c.classList.toggle('hide');if(!c.class
 const G={},unsub={};let curG=null,tab='home',ptab='cal',cu=null,fu=null,MS=[],FD={items:[]},fsem=null,fmat=null,fcat=null;
 const ANL=a=>String(a)==='0'?'Année 0':AN[a-1];
 const K0G='CLS-KINE-A0-K0',K0MN=['Processus biologique','Structure et fonction'];
-function gitems(g){let L=GALL.filter(x=>x.gid===g);if(g===K0G)L=L.concat(GALL.filter(x=>/^(FIL-KINE-A1|CLS-KINE-A1-)/.test(x.gid)&&K0MN.includes(x.mat)));return L}
+const normGid=id=>{const m=String(id||'').match(/^(CLS-[A-Z]+-A\d+-)(.+)$/);return m?m[1]+ckey(m[2]):id};
+function gitems(g){let L=GALL.filter(x=>x.gid===g||normGid(x.gid)===g);if(g===K0G)L=L.concat(GALL.filter(x=>/^(FIL-KINE-A1|CLS-KINE-A1-)/.test(x.gid)&&K0MN.includes(x.mat)));return L}
 const K0M=()=>({1:['Processus biologique','Structure et fonction'],2:['Processus biologique','Structure et fonction']});
 const FIL={kine:'Kinésithérapie',dentaire:'Dentaire',prothese:'Prothésiste dentaire',medecine:'Médecine',osteo:'Ostéopathie'};const PFX={kine:'K',dentaire:'D',prothese:'P',medecine:'M',osteo:'O'};const MATFIRST={prothese:1};
 const AN=['1re année','2e année','3e année','4e année','5e année','6e année'];const ckey=c=>{const k=String(c||'').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Z0-9]/g,'').slice(0,20),m=k.match(/^([A-Z]+\d{2,})[A-Z]$/);return m?m[1]:k};
@@ -1179,6 +1180,15 @@ function evDetail(e){const m=$('#modal');m.classList.remove('hide');m.innerHTML=
   const d=$('#evd');if(e.desc)d.textContent=e.desc;else{d.className='mute';d.textContent='Aucun détail (salle, remarque…). Tu peux en ajouter avec « Modifier ».'}
   $('#evx').onclick=()=>m.classList.add('hide');$('#eve').onclick=()=>edit(e)}
 initWelcome();
+
+/* créatrice : fusionner les classes du type T22B dans T22 */
+let MERGED=0;async function mergeClasses(){if(MERGED||uid!==OWNER||!db)return;MERGED=1;try{const s=await db.collection('groups').get();
+ for(const d of s.docs){const id=d.id,to=normGid(id);if(to===id)continue;const g=d.data()||{};if(!(g.members||[]).length&&!(g.events||[]).length)continue;
+  const r2=db.doc('groups/'+to),s2=await r2.get();
+  if(s2.exists){const g2=s2.data(),mem=(g2.members||[]).slice();(g.members||[]).forEach(m=>{if(!mem.some(x=>x.uid===m.uid))mem.push(m)});const ev=(g2.events||[]).slice();(g.events||[]).forEach(e=>{if(!ev.some(x=>x.id===e.id))ev.push(e)});await r2.update({members:mem,events:ev})}
+  else await r2.set({...g,cls:to.split('-').pop()});
+  await db.doc('groups/'+id).update({members:[],events:[]})}}catch(e){MERGED=0}}
+{const _r3=render;render=function(){_r3.apply(this,arguments);try{if(S.profile)mergeClasses()}catch(e){}}}
 
 /* choisir les couleurs du calendrier */
 function pickColor(title,cur,onPick){dlgBox((c,end)=>{c.append(el('h3','serif',title));const g=el('div','row');g.style.cssText='flex-wrap:wrap;gap:10px;margin:12px 0';
