@@ -1173,11 +1173,15 @@ function evDetail(e){const m=$('#modal');m.classList.remove('hide');m.innerHTML=
   $('#evx').onclick=()=>m.classList.add('hide');$('#eve').onclick=()=>edit(e)}
 initWelcome();
 
+/* ajouter la salle aux examens déjà dans le calendrier */
+let LINKED=0;function linkAllExams(){if(LINKED||!S.profile||!S.events.some(e=>e.src==='edt'))return;LINKED=1;let ch=0;S.events=S.events.map(e=>{if(e.type==='perso'||e.src==='edt'||!e.m)return e;const n=linkEdt(e);if(n.desc!==e.desc||n.time!==e.time)ch++;return n});if(ch)store()}
+{const _r2=render;render=function(){_r2.apply(this,arguments);try{linkAllExams()}catch(e){}}}
+
 /* relier un examen à la matière de l'emploi du temps (heure + salle) */
 function linkEdt(o){try{if(!o||!o.m||o.type==='perso'||o.src==='edt')return o;const C=S.events.filter(e=>e.src==='edt'&&e.m===o.m&&e.id!==o.id);if(!C.length)return o;
  const roomOf=e=>String(e.desc||'').split(' · ').slice(1).join(' · ').trim();
  let c=C.find(e=>e.date===o.date&&(!o.time||e.time===o.time))||C.find(e=>e.date===o.date),same=!!c;
- if(!c){const wd=parse(o.date).getDay(),t0=parse(o.date).getTime();c=C.filter(e=>parse(e.date).getDay()===wd&&roomOf(e)).sort((a,b)=>Math.abs(parse(a.date)-t0)-Math.abs(parse(b.date)-t0))[0]}
+ if(!c){const wd=parse(o.date).getDay(),t0=parse(o.date).getTime();c=C.filter(e=>parse(e.date).getDay()===wd&&roomOf(e)).sort((a,b)=>Math.abs(parse(a.date)-t0)-Math.abs(parse(b.date)-t0))[0];if(!c){const cnt={};C.forEach(e=>{const r=roomOf(e);if(r)cnt[r]=(cnt[r]||0)+1});const best=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];if(best)c=C.find(e=>roomOf(e)===best)}}
  if(!c)return o;const n={...o},room=roomOf(c);if(same&&!n.time)n.time=c.time;
  if(room&&!String(n.desc||'').includes(room)&&!/\b(salle|aula|room)\b/i.test(n.desc||''))n.desc=[n.desc,room].filter(Boolean).join(' · ');
  return n}catch(e){return o}}
