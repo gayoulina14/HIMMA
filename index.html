@@ -366,9 +366,9 @@ const normGid=id=>{const m=String(id||'').match(/^(CLS-[A-Z]+-A\d+-)(.+)$/);retu
 function gitems(g){let L0=gitems0(g);if(/^FIL-/.test(g)){const A=new Set(L0.map(x=>x.asset));GALL.filter(x=>yearOfCls(normGid(x.gid))===g&&x.asset&&!A.has(x.asset)).forEach(x=>{A.add(x.asset);L0.push(x)})}const y=yearOfCls(g);if(y){const A=new Set(L0.map(x=>x.asset));GALL.filter(x=>x.gid===y&&isCh(x)&&x.asset&&!A.has(x.asset)).forEach(x=>{A.add(x.asset);L0.push(x)})}return L0}
 function gitems0(g){let L=GALL.filter(x=>x.gid===g||normGid(x.gid)===g);if(g===K0G)L=L.concat(GALL.filter(x=>/^(FIL-KINE-A1|CLS-KINE-A1-)/.test(x.gid)&&K0MN.includes(x.mat)));return L}
 const K0M=()=>({1:['Processus biologique','Structure et fonction'],2:['Processus biologique','Structure et fonction']});
-const FIL={kine:'Kinésithérapie',dentaire:'Dentaire',prothese:'Prothésiste dentaire',medecine:'Médecine',osteo:'Ostéopathie'};const PFX={kine:'K',dentaire:'D',prothese:'P',medecine:'M',osteo:'O'};const MATFIRST={prothese:1};
+const FIL={kine:'Kinésithérapie',dentaire:'Dentaire',prothese:'Prothésiste dentaire',gpme:'BTS GPME',medecine:'Médecine',osteo:'Ostéopathie'};const PFX={kine:'K',dentaire:'D',prothese:'P',gpme:'GPME ',medecine:'M',osteo:'O'};const MATFIRST={prothese:1,gpme:1};const NOSEM={gpme:1};
 const AN=['1re année','2e année','3e année','4e année','5e année','6e année'];const CLASS_ALIAS={N26:'N25'};const ckey=c=>{const k=String(c||'').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Z0-9]/g,'').slice(0,20),m=k.match(/^([A-Z]+\d{2,})[A-Z]$/),r=m?m[1]:k;return CLASS_ALIAS[r]||r};
-const SEMY={kine:{0:{1:['Processus biologique','Structure et fonction','Éthique et législation','Idioma','Santé publique','Introduction à la kiné'],2:['Processus biologique','Structure et fonction']},1:{1:['Anatomie','Structure et fonction','Processus biologique','Histoire','Psychologie'],2:['Anatomie','Processus biologique','Structure et fonction','Investigation','Valoration colonne vertébrale','Valoration membre']},2:{1:['Biomécanique','Pathologie','Éthique','Idioma','Procedimientos'],2:[]}},dentaire:{1:{1:['Anatomie','Microbiologie','Biochimie','Introduction à la clinique'],2:['Documentation','Biologie','Anatomie','Épidémiologie']},2:{1:['Anatomie','Pathologie','Sémiologie','Biomatériaux'],2:[]}},prothese:{1:{1:['Anatomie','Microbiologie','Fabrication','Physique-chimie','Culture générale','Anglais','Management'],2:['Anatomie','Microbiologie','Fabrication','Physique-chimie','Culture générale','Anglais','Management']}},medecine:{},osteo:{}};
+const SEMY={kine:{0:{1:['Processus biologique','Structure et fonction','Éthique et législation','Idioma','Santé publique','Introduction à la kiné'],2:['Processus biologique','Structure et fonction']},1:{1:['Anatomie','Structure et fonction','Processus biologique','Histoire','Psychologie'],2:['Anatomie','Processus biologique','Structure et fonction','Investigation','Valoration colonne vertébrale','Valoration membre']},2:{1:['Biomécanique','Pathologie','Éthique','Idioma','Procedimientos'],2:[]}},dentaire:{1:{1:['Anatomie','Microbiologie','Biochimie','Introduction à la clinique'],2:['Documentation','Biologie','Anatomie','Épidémiologie']},2:{1:['Anatomie','Pathologie','Sémiologie','Biomatériaux'],2:[]}},gpme:{1:{1:['GRH','Soutien de la PME','Culture générale','Anglais managérial','CEJM'],2:['GRH','Soutien de la PME','Culture générale','Anglais managérial','CEJM']},2:{1:['GRH','Soutien de la PME','Culture générale','Anglais managérial','CEJM'],2:['GRH','Soutien de la PME','Culture générale','Anglais managérial','CEJM']}},prothese:{1:{1:['Anatomie','Microbiologie','Fabrication','Physique-chimie','Culture générale','Anglais','Management'],2:['Anatomie','Microbiologie','Fabrication','Physique-chimie','Culture générale','Anglais','Management']}},medecine:{},osteo:{}};
 const CUSTOMCLS={kine:['N25']};const isCustomCls=(k,c)=>!!c&&(CUSTOMCLS[k]||[]).includes(ckey(c));const hasPreset=(k,a,c)=>!!(SEMY[k]&&SEMY[k][String(a)])&&!isCustomCls(k,c);
 const SG=g=>hasPreset(g.fil,g.an,g.cls)?SEMY[g.fil][String(g.an)]:{1:[],2:[],...(g.mats||{})};
 const SP=()=>{const p=ep();return p&&hasPreset(p.filiere,p.annee,p.classe)?SEMY[p.filiere][String(p.annee)]:{1:[],2:[],...(S.pmats||{})}};
@@ -432,14 +432,15 @@ function drawChat(){const b=$('#gmsgs');if(!S.profile)return;b.innerHTML='';
   if(!MS.length)b.innerHTML='<div class="mute">Aucun message pour l’instant.</div>';b.scrollTop=1e9}
 function drawFiles(){const g=curG&&G[curG];if(!g)return;const MF=!!MATFIRST[g.fil];const k=g.fil,box=$('#fl'),bc=$('#fbc');box.innerHTML='';bc.innerHTML='';bc.style.cssText='display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap';
   const crumb=(t,f)=>{const b=document.createElement('button');b.className='btn ghost sm';b.textContent=t;b.onclick=f;bc.append(b)};
-  const path=(MF?[fmat,fsem&&'Semestre '+fsem,fcat]:[fsem&&'Semestre '+fsem,fmat,fcat]).filter(Boolean);
-  if(path.length){crumb('← Retour',()=>{if(fcat)fcat=null;else if(MF){if(fsem)fsem=null;else fmat=null}else if(fmat)fmat=null;else fsem=null;drawFiles()});const t=document.createElement('span');t.style.cssText='font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:22px;align-self:center';t.textContent=path.join(' › ');bc.append(t)}
+  const path=(MF?[fmat,fsem&&!NOSEM[g.fil]&&'Semestre '+fsem,fcat]:[fsem&&'Semestre '+fsem,fmat,fcat]).filter(Boolean);
+  if(path.length){crumb('← Retour',()=>{if(fcat)fcat=null;else if(MF){if(fsem&&!NOSEM[g.fil])fsem=null;else{fsem=null;fmat=null}}else if(fmat)fmat=null;else fsem=null;drawFiles()});const t=document.createElement('span');t.style.cssText='font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:22px;align-self:center';t.textContent=path.join(' › ');bc.append(t)}
   const gr=document.createElement('div');gr.className='fgrid';box.append(gr);
   const folder=(t,f,sub)=>{const d=document.createElement('div');d.className='tile';d.innerHTML='<svg viewBox="0 0 96 78" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M6 14a6 6 0 0 1 6-6h22l8 9h42a6 6 0 0 1 6 6v43a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6z" fill="var(--side)"/><path d="M6 28h84"/></svg><b></b><span></span>';d.querySelector('b').textContent=t;d.querySelector('span').textContent=sub||'';d.onclick=f;gr.append(d);return d};
   if(MF&&!fmat){const S2=SG(g),L=[...new Set([...(S2[1]||[]),...(S2[2]||[])])],canE=!hasPreset(g.fil,g.an,g.cls)&&((g.members[0]||{}).uid===uid||uid===OWNER),setM=L2=>db.doc('groups/'+curG).update({mats:{1:L2.slice(),2:L2.slice()}}).catch(()=>note('Modification impossible pour l’instant.'));
     if(canE){const nm=el('button','btn sm','+ Nouvelle matière');nm.style.marginBottom='12px';nm.onclick=async()=>{const v=(await askT('Nom de la matière')||'').trim().slice(0,60);if(!v||L.includes(v))return;setM([...L,v])};box.prepend(nm)}
     if(!L.length)box.append(el('div','mute',canE?'Ajoute les matières de ta classe avec le bouton ci-dessus.':'Les matières de ce groupe arrivent bientôt.'));
     L.forEach(m=>{const t=folder(m,()=>{fmat=m;drawFiles()},FD.items.filter(y=>y.mat===m).length+' fichier(s)');if(canE){const x=el('button','btn ghost sm','Supprimer');x.style.marginTop='6px';x.onclick=async e=>{e.stopPropagation();if(FD.items.some(y=>y.mat===m)){note('Cette matière contient des fichiers : on ne peut pas la supprimer.');return}if(await ask('Supprimer la matière « '+m+' » ?'))setM(L.filter(y=>y!==m))};t.append(x)}});return}
+  if(MF&&!fsem&&NOSEM[g.fil])fsem=1;
   if(MF&&!fsem){[1,2].forEach(n=>folder('Semestre '+n,()=>{fsem=n;drawFiles()},FD.items.filter(y=>y.mat===fmat&&y.sem===n).length+' fichier(s)'));return}
   const SGg=SG(g);if(!fsem){[1,2].forEach(n=>folder('Semestre '+n,()=>{fsem=n;drawFiles()},(SGg[n]||[]).length?SGg[n].length+' matières':'Bientôt'));return}
   if(!fmat){const L=SGg[fsem]||[],canE=!hasPreset(g.fil,g.an,g.cls)&&((g.members[0]||{}).uid===uid||uid===OWNER),setM=L2=>{const mats={1:[],2:[],...(g.mats||{})};mats[fsem]=L2;return db.doc('groups/'+curG).update({mats}).catch(()=>note('Modification impossible pour l’instant.'))};
@@ -646,10 +647,10 @@ function docCard(x,m,cat){const col=mcol(m)||'var(--acc)',name=x.title||cleanNam
   r.append(rn,dl);c.append(r);return c}
 const pkey=()=>pcf.length?'c:'+pcf[pcf.length-1]:pfc?pfs+'|'+pfm+'|'+pfc:pfm?pfs+'|'+pfm:pfs?''+pfs:'root';
 const pfKids=id=>S.pfolders.filter(f=>f.loc==='c:'+id).flatMap(f=>[f.id,...pfKids(f.id)]);
-function drawPFiles(){const k=S.profile.filiere,box=$('#pfl'),bc=$('#pfbc');box.innerHTML='';bc.innerHTML='';
+function drawPFiles(){if(pfm&&!pfs&&!pcf.length&&NOSEM[(ep()||{}).filiere])pfs=1;const k=S.profile.filiere,box=$('#pfl'),bc=$('#pfbc');box.innerHTML='';bc.innerHTML='';
   bc.style.cssText='display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap';const cn=id=>(S.pfolders.find(f=>f.id===id)||{}).name;
-  const PMF=!!(ep()&&MATFIRST[ep().filiere]);const path=(PMF?[pfm,pfs&&'Semestre '+pfs,pfc,...pcf.map(cn)]:[pfs&&'Semestre '+pfs,pfm,pfc,...pcf.map(cn)]).filter(Boolean);
-  if(path.length){const b=document.createElement('button');b.className='btn ghost sm';b.textContent='← Retour';b.onclick=()=>{if(pcf.length)pcf.pop();else if(pfc)pfc=null;else if(PMF){if(pfs)pfs=null;else pfm=null}else if(pfm)pfm=null;else pfs=null;drawPFiles()};bc.append(b);
+  const PMF=!!(ep()&&MATFIRST[ep().filiere]);const path=(PMF?[pfm,pfs&&!NOSEM[(ep()||{}).filiere]&&'Semestre '+pfs,pfc,...pcf.map(cn)]:[pfs&&'Semestre '+pfs,pfm,pfc,...pcf.map(cn)]).filter(Boolean);
+  if(path.length){const b=document.createElement('button');b.className='btn ghost sm';b.textContent='← Retour';b.onclick=()=>{if(pcf.length)pcf.pop();else if(pfc)pfc=null;else if(PMF){if(pfs&&!NOSEM[(ep()||{}).filiere])pfs=null;else{pfs=null;pfm=null}}else if(pfm)pfm=null;else pfs=null;drawPFiles()};bc.append(b);
     const t=document.createElement('span');t.style.cssText='font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:22px;align-self:center';t.textContent=path.join(' › ');bc.append(t)}
   const key=pkey(),inC=pcf.length>0,canUp=inC||(pfc&&pfc!=='QCM interactifs');
   const bar=el('div','row');bar.style.cssText='margin-bottom:14px;flex-wrap:wrap';
@@ -1006,7 +1007,7 @@ $('#gfb').onclick=async()=>{if(S.viewAs)return;const k=$('#gf2').value,c=$('#gc2
 init();
 
 /* inscription par étapes */
-function initWelcome(){const host=$('#wst'),NB={kine:4,dentaire:5,prothese:2,medecine:6,osteo:5};
+function initWelcome(){const host=$('#wst'),NB={kine:4,dentaire:5,prothese:2,gpme:2,medecine:6,osteo:5};
   const step=t=>{const d=el('div','wstep hide');d.append(el('div','wlab',t));return d};
   const s1=step('Ta filière'),s2=step('Ton année'),s3=step('Ta classe');s1.classList.remove('hide');
   const r1=el('div','wpills'),r2=el('div','wpills');s1.append(r1);s2.append(r2);
@@ -1351,7 +1352,7 @@ drawInst();
 function changeParcours(){if(!S.profile||S.viewAs||uid!==OWNER)return;const p=S.profile;dlgBox((c,end)=>{c.append(el('h3','serif','Mon parcours'));
  const f=el('select'),y=el('select'),k=el('input');f.style.cssText=y.style.cssText=k.style.cssText='width:100%;margin-top:8px';
  Object.entries(FIL).forEach(([a,b])=>f.append(new Option(b,a)));f.value=p.filiere||'kine';
- const fillY=()=>{y.innerHTML='';const n={kine:4,dentaire:5,prothese:2,medecine:6,osteo:5}[f.value]||6;for(let i=(f.value==='kine'?0:1);i<=n;i++)y.append(new Option(PFX[f.value]+i,String(i)))};fillY();y.value=String(p.annee||'1');f.onchange=fillY;
+ const fillY=()=>{y.innerHTML='';const n={kine:4,dentaire:5,prothese:2,gpme:2,medecine:6,osteo:5}[f.value]||6;for(let i=(f.value==='kine'?0:1);i<=n;i++)y.append(new Option(PFX[f.value]+i,String(i)))};fillY();y.value=String(p.annee||'1');f.onchange=fillY;
  k.placeholder='Ta classe (ex. T22)';k.maxLength=20;k.value=p.classe||'';const er=el('div','err');c.append(f,y,k,er);
  const r=el('div','row');r.style.cssText='justify-content:flex-end;margin-top:12px';const no=el('button','btn ghost','Annuler'),ok=el('button','btn','Enregistrer');no.onclick=()=>end(0);
  ok.onclick=async()=>{const fil=f.value,yr=y.value;let cls=k.value.trim();if(yr==='0')cls='K0';if(!ckey(cls)){er.textContent='Écris ta classe.';return}ok.disabled=true;
