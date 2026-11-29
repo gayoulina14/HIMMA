@@ -212,6 +212,7 @@ main{padding:34px 40px;max-width:1200px;width:100%}
       <div class="card span2"><h3>Mes publications</h3><div id="myposts"></div></div>
       <div class="card"><h3>Langue</h3><select id="plang" data-nt="1"><option value="fr">Français</option><option value="en">English</option><option value="es">Español</option></select><p class="mute" style="margin:10px 0 0;font-size:13px">Les fiches et les cours restent dans leur langue d’origine.</p></div>
       <div class="card"><h3>Apparence</h3><select id="ptheme"><option value="">Automatique</option><option value="light">Clair</option><option value="dark">Sombre</option></select><div class="mute" style="margin:14px 0 8px">Couleurs</div><div class="pals" id="pals"></div></div>
+      <div class="card"><h3>Couleurs du <em>calendrier</em></h3><p class="mute" style="margin-top:0">Touche une couleur pour la changer. Les cours prennent la couleur de leur matière ; examens, oraux, devoirs et événements personnels ont chacun la leur.</p><div id="colw"></div></div>
     </div>
   </main>
   <main id="comm" class="hide">
@@ -263,7 +264,7 @@ const MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const parse=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
 let db,uid,ref,sample,S={profile:null,events:[],groups:[],goals:[],notes:[],pfiles:[],rev:{},focus:{},cards:[],grades:[],chaps:{},fsess:null,focusCfg:{w:25,b:5},pfolders:[],dmRead:{},viewAs:null,pmats:{1:[],2:[]},tour:false,mgrIdeas:''},sel=iso(new Date()),cur=new Date(),view='month',pend={photo:''};
-const _store=()=>ref.set({profile:S.profile,events:S.events,groups:S.groups,goals:S.goals,notes:S.notes,pfiles:S.pfiles,rev:S.rev,focus:S.focus,cards:S.cards,grades:S.grades,chaps:S.chaps,fsess:S.fsess,focusCfg:S.focusCfg,pfolders:S.pfolders,dmRead:S.dmRead,viewAs:S.viewAs||null,pmats:S.pmats,lang:S.lang||null,tour:!!S.tour,mgrIdeas:S.mgrIdeas||'',ctypes:S.ctypes||[]}).catch(()=>note("Impossible d’enregistrer pour l’instant."));
+const _store=()=>ref.set({profile:S.profile,events:S.events,groups:S.groups,goals:S.goals,notes:S.notes,pfiles:S.pfiles,rev:S.rev,focus:S.focus,cards:S.cards,grades:S.grades,chaps:S.chaps,fsess:S.fsess,focusCfg:S.focusCfg,pfolders:S.pfolders,dmRead:S.dmRead,viewAs:S.viewAs||null,pmats:S.pmats,lang:S.lang||null,tour:!!S.tour,mgrIdeas:S.mgrIdeas||'',ctypes:S.ctypes||[],colors:S.colors||{}}).catch(()=>note("Impossible d’enregistrer pour l’instant."));
 const fmt=s=>{const d=parse(s);return d.getDate()+' '+MOIS[d.getMonth()]};
 
 async function init(){
@@ -271,7 +272,7 @@ async function init(){
   const user=await claude.use('user');db=await claude.use('db');sample=await claude.use('sample');
   if(!user||!db){return}if(!sample){$('#aib').style.display='none';$('#orgc').style.display='none'}
   uid=await user.id();OWNER=window.HIMMA_OWNER_UID||'__none__';ref=db.doc('data/users/'+uid+'/main');
-  ref.onSnapshot(s=>{clearTimeout(t);const d=s.exists?s.data():{};S.profile=d.profile||null;S.events=d.events||[];S.groups=d.groups||[];S.goals=d.goals||[];S.notes=d.notes||[];S.pfiles=d.pfiles||[];S.rev=d.rev||{};S.focus=d.focus||{};S.cards=d.cards||[];S.grades=d.grades||[];S.chaps=d.chaps||{};S.fsess=d.fsess||null;S.focusCfg=d.focusCfg||{w:25,b:5};S.pfolders=d.pfolders||[];S.dmRead=d.dmRead||{};S.viewAs=d.viewAs||null;S.pmats=d.pmats||{1:[],2:[]};S.lang=d.lang||null;S.tour=!!d.tour;S.mgrIdeas=d.mgrIdeas||'';S.ctypes=d.ctypes||[];applyCT();if(d.lang&&d.lang!==LANG&&typeof setLang==='function')setLang(d.lang,true);if(S.profile){subGroups();subSocial()}$('#boot').classList.add('hide');render()});
+  ref.onSnapshot(s=>{clearTimeout(t);const d=s.exists?s.data():{};S.profile=d.profile||null;S.events=d.events||[];S.groups=d.groups||[];S.goals=d.goals||[];S.notes=d.notes||[];S.pfiles=d.pfiles||[];S.rev=d.rev||{};S.focus=d.focus||{};S.cards=d.cards||[];S.grades=d.grades||[];S.chaps=d.chaps||{};S.fsess=d.fsess||null;S.focusCfg=d.focusCfg||{w:25,b:5};S.pfolders=d.pfolders||[];S.dmRead=d.dmRead||{};S.viewAs=d.viewAs||null;S.pmats=d.pmats||{1:[],2:[]};S.lang=d.lang||null;S.tour=!!d.tour;S.mgrIdeas=d.mgrIdeas||'';S.ctypes=d.ctypes||[];S.colors=d.colors||{};applyCT();applyColors();if(d.lang&&d.lang!==LANG&&typeof setLang==='function')setLang(d.lang,true);if(S.profile){subGroups();subSocial()}$('#boot').classList.add('hide');render()});
 }
 function render(){
   if(!S.profile){$('#welcome').classList.remove('hide');$('#app').classList.add('hide');return}
@@ -298,7 +299,7 @@ function renderCal(){
   for(let i=0;i<days;i++){const d=new Date(start);d.setDate(start.getDate()+i);const k=iso(d);const el=document.createElement('div');
     el.className='d'+(view==='month'&&d.getMonth()!==cur.getMonth()?' o':'')+(k===iso(new Date())?' t':'')+(k===sel?' s':'');
     el.textContent=d.getDate();
-    S.events.filter(e=>e.date===k).slice(0,view==='week'?8:3).forEach(e=>{const p=document.createElement('span');p.className='pill';p.style.background=evColor(e);p.textContent=(e.type==='exam'?'📌 ':'')+(e.time&&view==='week'&&bdayName(e.title)==null?e.time+' ':'')+pillT(e);if(e.type==='exam')p.classList.add('pex');p.onclick=ev=>{ev.stopPropagation();sel=k;renderCal();renderDay();evDetail(e)};el.append(p)});const tot=S.events.filter(e=>e.date===k).length;if(view==='month'&&tot>3){const p=document.createElement('span');p.className='mute';p.style.fontSize='10px';p.textContent='+'+(tot-3);el.append(p)}
+    S.events.filter(e=>e.date===k).slice(0,view==='week'?8:3).forEach(e=>{const p=document.createElement('span');p.className='pill';p.style.background=evColor(e);p.style.color=ink(evColor(e));p.textContent=(e.type==='exam'?'📌 ':'')+(e.time&&view==='week'&&bdayName(e.title)==null?e.time+' ':'')+pillT(e);if(e.type==='exam')p.classList.add('pex');p.onclick=ev=>{ev.stopPropagation();sel=k;renderCal();renderDay();evDetail(e)};el.append(p)});const tot=S.events.filter(e=>e.date===k).length;if(view==='month'&&tot>3){const p=document.createElement('span');p.className='mute';p.style.fontSize='10px';p.textContent='+'+(tot-3);el.append(p)}
     el.onclick=()=>{sel=k;renderCal();renderDay()};c.append(el)}
 }
 function renderDay(){$('#seld').textContent=fmt(sel)+' '+parse(sel).getFullYear();const box=$('#dayev');box.innerHTML='';
@@ -412,7 +413,7 @@ function drawGCal(g){const c=$('#gcal');c.innerHTML='';c.className='cal'+(gview=
   $('#gvm').className='btn sm'+(gview==='month'?'':' ghost');$('#gvw').className='btn sm'+(gview==='week'?'':' ghost');
   for(let i=0;i<days;i++){const d=new Date(start);d.setDate(start.getDate()+i);const k=iso(d),el=document.createElement('div');
     el.className='d'+(gview==='month'&&d.getMonth()!==gcur.getMonth()?' o':'')+(k===iso(new Date())?' t':'')+(k===gsel?' s':'');el.textContent=d.getDate();
-    g.events.filter(e=>e.date===k).slice(0,gview==='week'?8:2).forEach(e=>{const p=document.createElement('span');p.className='pill'+(e.type==='exam'?' pex':'');p.style.background=`var(${TYPES[e.type][1]})`;p.textContent=(e.type==='exam'?'📌 ':'')+pillT(e);el.append(p)});
+    g.events.filter(e=>e.date===k).slice(0,gview==='week'?8:2).forEach(e=>{const p=document.createElement('span');p.className='pill'+(e.type==='exam'?' pex':'');p.style.background=evColor(e);p.style.color=ink(evColor(e));p.textContent=(e.type==='exam'?'📌 ':'')+pillT(e);el.append(p)});
     el.onclick=()=>{gsel=k;drawGCal(g)};c.append(el)}
   $('#gday').textContent=fmt(gsel)+' '+parse(gsel).getFullYear();const box=$('#gev');box.innerHTML='';
   const L=g.events.filter(e=>e.date===gsel).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
@@ -515,7 +516,7 @@ function drawPCal(){const c=$('#pcal');c.innerHTML='';c.className='cal'+(pview==
   $('#pvm').className='btn sm'+(pview==='month'?'':' ghost');$('#pvw').className='btn sm'+(pview==='week'?'':' ghost');
   for(let i=0;i<days;i++){const d=new Date(start);d.setDate(start.getDate()+i);const k=iso(d),el=document.createElement('div');
     el.className='d'+(pview==='month'&&d.getMonth()!==pcur.getMonth()?' o':'')+(k===iso(new Date())?' t':'')+(k===psel?' s':'');el.textContent=d.getDate();
-    S.events.filter(e=>e.date===k).slice(0,pview==='week'?8:2).forEach(e=>{const p=document.createElement('span');p.className='pill'+(e.type==='exam'?' pex':'');p.style.background=evColor(e);p.textContent=(e.type==='exam'?'📌 ':'')+pillT(e);p.onclick=ev=>{ev.stopPropagation();psel=k;drawPCal();evDetail(e)};el.append(p)});
+    S.events.filter(e=>e.date===k).slice(0,pview==='week'?8:2).forEach(e=>{const p=document.createElement('span');p.className='pill'+(e.type==='exam'?' pex':'');p.style.background=evColor(e);p.style.color=ink(evColor(e));p.textContent=(e.type==='exam'?'📌 ':'')+pillT(e);p.onclick=ev=>{ev.stopPropagation();psel=k;drawPCal();evDetail(e)};el.append(p)});
     el.onclick=()=>{psel=k;drawPCal()};c.append(el)}
   $('#pday').textContent=fmt(psel)+' '+parse(psel).getFullYear();const box=$('#pev');box.innerHTML='';
   const L=S.events.filter(e=>e.date===psel).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
@@ -530,7 +531,13 @@ $('#ptoday').onclick=()=>{pcur=new Date();psel=iso(pcur);drawPCal()};$('#pvm').o
 /* chronogramme */
 const MC={'Structure et fonction':'#a07a62','Processus biologique':'#7f9a8a','Histoire':'#b58a6a','Psychologie':'#c48a9a','Investigation':'#8a7f5a','Valoration colonne vertébrale':'#b3794f','Valoration membre':'#9a8a4f','Pathologie':'#c98f86','Biomécanique':'#a8805a','Anatomie':'#8fa583','Éthique':'#9a9186','Procedimientos':'#c0694a','Idioma':'#b8a35a'};
 const PAL=['#c98f86','#a8805a','#8fa583','#b8a35a','#c0694a','#9a8a4f','#b58a6a','#a07a62','#7f9a8a','#c48a9a'];const mcol=m=>MC[m]||(m?PAL[[...m].reduce((a,c)=>a+c.charCodeAt(0),0)%PAL.length]:null);
-const evColor=e=>(e.m&&mcol(e.m))||`var(${TYPES[e.type][1]})`;
+const DEFC={exam:'#e05252',oral:'#f08c2e',devoir:'#3aa06a',perso:'#7d8ca3'};
+const PASTEL=['#9cc3ea','#f4b3c8','#c3b1e1','#f6c6a0','#f3dc8a','#a8dcc8','#a6dcef','#d7b4e8','#e3cfa8','#8fcfcf','#f5b39a','#b9c98a'];
+const typeCol=t=>(S.colors&&S.colors.types&&S.colors.types[t])||DEFC[t]||DEFC.perso;
+const matCol=m=>(S.colors&&S.colors.mats&&S.colors.mats[m])||PASTEL[[...String(m)].reduce((a,c)=>a+c.charCodeAt(0),0)%PASTEL.length];
+const evColor=e=>{if(String(e.type||'').startsWith('c_')){const t=(S.ctypes||[]).find(x=>x.id===e.type);return t?t.color:typeCol('perso')}if(['exam','oral','devoir'].includes(e.type))return typeCol(e.type);if(e.m)return matCol(e.m);return typeCol('perso')};
+const ink=c=>{const m=String(c).match(/^#?([0-9a-f]{6})$/i);if(!m)return '#fff';const n=parseInt(m[1],16),r=n>>16,g=n>>8&255,b=n&255;return (0.299*r+0.587*g+0.114*b)>165?'#3b2f26':'#fff'};
+function applyColors(){['exam','oral','devoir','perso'].forEach(t=>document.documentElement.style.setProperty('--'+t,typeCol(t)))}
 const loadLib=u=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=ko;document.head.append(s)});
 const toBlob=f=>new Promise(ok=>{const i=new Image();i.onload=()=>{const k=Math.min(1,1800/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);c.toBlob(ok,'image/jpeg',.82)};i.src=URL.createObjectURL(f)});
 async function pdfToImgs(f){if(!window.pdfjsLib)await loadLib('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
@@ -1172,6 +1179,19 @@ function evDetail(e){const m=$('#modal');m.classList.remove('hide');m.innerHTML=
   const d=$('#evd');if(e.desc)d.textContent=e.desc;else{d.className='mute';d.textContent='Aucun détail (salle, remarque…). Tu peux en ajouter avec « Modifier ».'}
   $('#evx').onclick=()=>m.classList.add('hide');$('#eve').onclick=()=>edit(e)}
 initWelcome();
+
+/* choisir les couleurs du calendrier */
+function pickColor(title,cur,onPick){dlgBox((c,end)=>{c.append(el('h3','serif',title));const g=el('div','row');g.style.cssText='flex-wrap:wrap;gap:10px;margin:12px 0';
+ [...PASTEL,'#e05252','#f08c2e','#3aa06a','#7d8ca3','#5b8def','#9b6fb5','#d6609a','#3b2f26'].forEach(cc=>{const b=el('button','');b.type='button';b.style.cssText='width:38px;height:38px;border-radius:50%;border:0;cursor:pointer;outline-offset:2px;background:'+cc+(cc.toLowerCase()===String(cur).toLowerCase()?';outline:2px solid var(--txt)':'');b.onclick=()=>end(cc);g.append(b)});c.append(g);
+ const r=el('div','row');r.style.cssText='align-items:center;gap:10px;flex-wrap:wrap';const inp=el('input');inp.type='color';inp.value=/^#[0-9a-f]{6}$/i.test(cur)?cur:'#9cc3ea';inp.style.cssText='width:54px;height:38px;padding:2px';const ok=el('button','btn ghost sm','Cette couleur');ok.onclick=()=>end(inp.value);const df=el('button','btn ghost sm','Par défaut');df.onclick=()=>end('__def');r.append(el('span','mute','Autre :'),inp,ok,df);c.append(r);
+ const x=el('button','btn ghost','Annuler');x.style.marginTop='12px';x.onclick=()=>end(null);c.append(x)}).then(v=>{if(v)onPick(v)})}
+function setCol(kind,key,v){const C=JSON.parse(JSON.stringify(S.colors||{}));C[kind]=C[kind]||{};if(v==='__def')delete C[kind][key];else C[kind][key]=v;S.colors=C;applyColors();store();render()}
+function drawColors(){const w=$('#colw');if(!w||!S.profile)return;w.innerHTML='';
+ const row=(label,col,fn)=>{const r=el('div','evl');const b=el('button','');b.type='button';b.style.cssText='width:30px;height:30px;border-radius:50%;border:1px solid var(--line);cursor:pointer;flex:none;background:'+col;b.onclick=fn;r.append(b,el('span','c',label));r.style.cursor='pointer';r.onclick=e=>{if(e.target!==b)fn()};w.append(r)};
+ const sec=t=>{const s=el('div','mute',t);s.style.cssText='margin:12px 0 2px;font-weight:600';w.append(s)};
+ sec('Types');[['exam','Examen 📌'],['oral','Oral'],['devoir','Devoir'],['perso','Personnel']].forEach(([k,l])=>row(l,typeCol(k),()=>pickColor(l,typeCol(k),v=>setCol('types',k,v))));
+ const ms=matList();if(ms.length){sec('Matières (cours de l’emploi du temps)');ms.forEach(m=>row(m,matCol(m),()=>pickColor(m,matCol(m),v=>setCol('mats',m,v))))}}
+{const _rp=renderProf;renderProf=function(){_rp.apply(this,arguments);try{if(tab==='prof')drawColors()}catch(e){}}}
 
 /* anniversaires : « 🎂 Prénom » dans le calendrier */
 function bdayName(t){const s=String(t||'');if(!/(anniv|birthday|cumple|🎂)/i.test(s))return null;let n=s.replace(/🎂/g,' ').replace(/(joyeux\s+)?(anniversaire|anniv|birthday|cumpleaños|cumple)/ig,' ').replace(/^\s*(?:(?:de|du|of)\s+|d['’]\s*|[:\-–]\s*)/i,'').replace(/\s+/g,' ').trim();return n||'Anniversaire'}
