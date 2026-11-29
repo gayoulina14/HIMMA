@@ -1184,11 +1184,11 @@ initWelcome();
 
 /* un fichier ajouté dans Chapitres / Fiches / Annales va partout : espace personnel, classe et année */
 async function spreadFiles(items,fromGid){items=(items||[]).filter(x=>x&&x.asset&&x.sem&&x.mat&&x.cat);if(!items.length||!S.profile)return;
- const ids=myIds().filter(i=>i!==fromGid),s=await db.doc('gfu/'+uid).get(),cur=s.exists&&s.data().items||[],add=[];
+ const ids=myIds().filter(i=>i!==fromGid&&!/^CLS-/.test(i)),s=await db.doc('gfu/'+uid).get(),cur=s.exists&&s.data().items||[],add=[];
  ids.forEach((g,gi)=>items.forEach((x,i)=>{if(!cur.some(y=>y.gid===g&&y.asset===x.asset))add.push({id:'f'+Date.now()+gi+i+Math.random().toString(36).slice(2,6),gid:g,u:uid,sem:x.sem,mat:x.mat,cat:x.cat,name:x.name,url:x.url,asset:x.asset,by:S.profile.username,date:iso(new Date()),copy:true})}));
  if(add.length)await db.doc('gfu/'+uid).set({items:cur.concat(add)});
- if(fromGid&&!S.viewAs){const have=new Set(S.pfiles.map(y=>y.asset)),np=items.filter(x=>!have.has(x.asset)).map((x,i)=>({id:'f'+Date.now()+i+Math.random().toString(36).slice(2,6),sem:x.sem,mat:x.mat,cat:x.cat,name:x.name,url:x.url,asset:x.asset,date:iso(new Date()),shared:true}));if(np.length){S.pfiles=S.pfiles.concat(np);await store()}}
- const where=[...(fromGid&&!S.viewAs?['ton espace personnel']:[]),...ids.map(i=>/^CLS-/.test(i)?'ta classe':'ton année')];if(where.length)note('Ajouté aussi dans '+where.join(', ')+' ✓')}
+ if(false){const have=new Set(S.pfiles.map(y=>y.asset)),np=items.filter(x=>!have.has(x.asset)).map((x,i)=>({id:'f'+Date.now()+i+Math.random().toString(36).slice(2,6),sem:x.sem,mat:x.mat,cat:x.cat,name:x.name,url:x.url,asset:x.asset,date:iso(new Date()),shared:true}));if(np.length){S.pfiles=S.pfiles.concat(np);await store()}}
+ if(ids.length)note('Ajouté aussi dans les dossiers de ton année ✓')}
 
 /* appui long sur son message → Supprimer */
 function longPress(node,fn){let t=0,sx=0,sy=0;node.style.webkitUserSelect='none';node.style.userSelect='none';node.style.webkitTouchCallout='none';
