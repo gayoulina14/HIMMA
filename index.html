@@ -189,7 +189,7 @@ main{padding:34px 40px;max-width:1200px;width:100%}
   </main>
   <main id="lib" class="hide">
     <div class="top"><h2>La <em>bibliothèque</em></h2></div>
-    <div class="card" style="margin-bottom:18px"><input id="lq" placeholder="Cherche par mot-clé : matière, chapitre, filière, année…" autocomplete="off" style="width:100%;font-size:17px;padding:14px"><div class="row" style="margin-top:10px;flex-wrap:wrap"><select id="lfil" style="width:auto"></select><select id="lyr" style="width:auto"></select><select id="lcat" style="width:auto"></select></div></div>
+    <div class="card" style="margin-bottom:18px"><input id="lq" placeholder="Cherche par mot-clé : matière, chapitre, filière, année…" autocomplete="off" style="width:100%;font-size:17px;padding:14px"><div class="row" style="margin-top:10px;flex-wrap:wrap"><select id="lfil" style="width:auto"></select><select id="lyr" style="width:auto"></select><select id="lcat" style="width:auto"></select></div><button class="btn" id="ladd" style="margin-top:12px">+ Ajouter un fichier</button></div>
     <div class="mute" id="lcount"></div><div id="lres" class="dgrid" style="margin-top:12px"></div><div style="text-align:center;margin-top:16px"><button class="btn ghost hide" id="lmore">Voir plus</button></div>
   </main>
   <main id="mgr" class="hide">
@@ -475,8 +475,8 @@ const niceName=n=>{n=String(n||'fichier');try{if(/%[0-9A-F]{2}/i.test(n))n=decod
 async function wrapUp(A,f,k){const d=await b64(f),pdf=k==='pdf',t=new Blob([pdf?'%PDF-1.4\n%HIMMAWRAP2\n'+d+'\n%%EOF\n':'HIMMAWRAP1\n'+d],{type:pdf?'application/pdf':'text/plain'});const r=await upRetry(A,t,pdf?'application/pdf':'text/plain');return {...r,wrap:pdf?2:1}}
 async function upFile(A,f){if(!f.size)throw {code:'fichier vide ou dossier'};return upRetry(A,f,f.type||undefined)}
 const errTx=e=>{const c=String((e&&(e.code||e.message))||'erreur');const M={unsupported_type:'type de fichier refusé',too_large:'trop lourd',quota_or_state:'stockage plein',rate_limited:'trop d’envois, attends un peu',upstream_auth:'recharge la page et reconnecte-toi',not_granted:'accès refusé',invalid_request:'fichier illisible',store_unavailable:'serveur indisponible, réessaie'};return (M[c]?M[c]+' · ':'')+c.slice(0,50)};
-async function upload(fs){fs=[].concat(fs||[]).filter(Boolean);if(!fs.length)return;const A=await claude.use('assets');if(!A){dlgBox((c,end)=>{c.append(el('p','','Ton accès ne permet pas encore d’ajouter des fichiers. Demande à Linoush de te donner le droit de participer à l’app (pas seulement de la voir), puis recharge la page.'));const b=el('button','btn','OK');b.onclick=()=>end(1);c.append(b)});return}
-  const g=curG,sem=fsem,mat=fmat,cat=fcat,st=$('#fl'),msg=el('div','mute');msg.style.margin='8px 0';st.prepend(msg);const done=[],fail=[];
+async function upload(fs,dest){fs=[].concat(fs||[]).filter(Boolean);if(!fs.length)return;const A=await claude.use('assets');if(!A){dlgBox((c,end)=>{c.append(el('p','','Ton accès ne permet pas encore d’ajouter des fichiers. Demande à Linoush de te donner le droit de participer à l’app (pas seulement de la voir), puis recharge la page.'));const b=el('button','btn','OK');b.onclick=()=>end(1);c.append(b)});return}
+  const g=dest?dest.g:curG,sem=dest?dest.s:fsem,mat=dest?dest.m:fmat,cat=dest?dest.c:fcat,st=$('#fl'),msg=el('div','mute');msg.style.margin='8px 0';st.prepend(msg);const done=[],fail=[];
   for(let i=0;i<fs.length;i++){msg.textContent='Envoi '+(i+1)+' / '+fs.length+' : '+fs[i].name;try{const r=await upFile(A,fs[i]);done.push({id:'f'+Date.now()+i+Math.random().toString(36).slice(2,5),...(r.wrap?{wrap:1}:{}),gid:g,u:uid,sem,mat,cat,name:niceName(fs[i].name),url:r.url,asset:r.id,by:S.profile.username,date:iso(new Date()),copy:true})}catch(e){fail.push(fs[i].name+' ('+errTx(e)+')')}}
   try{if(done.length){const s=await db.doc('gfu/'+uid).get(),cur=s.exists&&s.data().items||[];await db.doc('gfu/'+uid).set({items:cur.concat(done)});await spreadFiles(done,g)}}catch(e){note('Fichiers envoyés mais non enregistrés, réessaie.');return}
   msg.remove();if(fail.length){if(fail.some(t=>/unsupported/.test(t)))dlgBox((c,end)=>{c.append(el('p','','Ton compte ne peut pas envoyer de fichiers dans cette app (règle de Claude pour les comptes invités). Solution : mets ton fichier sur Google Drive, iCloud ou OneDrive, copie le lien de partage, puis touche « + Ajouter un lien » dans ce dossier.'));const b=el('button','btn','OK');b.onclick=()=>end(1);c.append(b)});else note(fail.length+' fichier(s) non ajouté(s) : '+fail.join(', ')+'. Réessaie avec ceux-là.')}else note(done.length+' fichier(s) ajouté(s).')}
@@ -1182,6 +1182,23 @@ function evDetail(e){const m=$('#modal');m.classList.remove('hide');m.innerHTML=
   const d=$('#evd');if(e.desc)d.textContent=e.desc;else{d.className='mute';d.textContent='Aucun détail (salle, remarque…). Tu peux en ajouter avec « Modifier ».'}
   $('#evx').onclick=()=>m.classList.add('hide');$('#eve').onclick=()=>edit(e)}
 initWelcome();
+
+/* bibliothèque : ajouter un fichier sans passer par Campus */
+$('#ladd').onclick=()=>{const ids=myIds().filter(i=>G[i]);if(!ids.length){note('Choisis d’abord ta filière et ta classe dans Campus.');return}
+ dlgBox((c,end)=>{c.append(el('h3','serif','Ajouter un fichier'));
+  const lab=t=>{const d=el('div','mute',t);d.style.cssText='margin:10px 0 4px';c.append(d)};
+  const sg=el('select'),ss=el('select'),sm=el('select'),sc=el('select');[sg,ss,sm,sc].forEach(s=>s.style.width='100%');
+  ids.forEach(i=>sg.append(new Option(/^CLS-/.test(i)?'Ma classe · '+(G[i].cls||''):'Toute mon année · '+gtitle(G[i]),i)));
+  [1,2].forEach(n=>ss.append(new Option('Semestre '+n,String(n))));CATS.forEach(k=>sc.append(new Option(k,k)));sc.value='Chapitres';
+  const fillM=()=>{const g=G[sg.value],S2=SG(g),L=MATFIRST[g.fil]?[...new Set([...(S2[1]||[]),...(S2[2]||[])])]:(S2[+ss.value]||[]);const cur=sm.value;sm.innerHTML='';L.forEach(m=>sm.append(new Option(m,m)));if(L.includes(cur))sm.value=cur};
+  sg.onchange=fillM;ss.onchange=fillM;fillM();
+  lab('Où ?');c.append(sg);lab('Semestre');c.append(ss);lab('Matière');c.append(sm);lab('Dossier');c.append(sc);
+  const er=el('div','err');c.append(er);
+  const r=el('div','row');r.style.cssText='justify-content:flex-end;gap:8px;margin-top:14px;flex-wrap:wrap';const no=el('button','btn ghost','Annuler');no.onclick=()=>end(null);
+  const pick=el('label','btn','Choisir les fichiers'),inp=el('input');inp.type='file';inp.multiple=true;inp.className='hide';pick.append(inp);
+  pick.onclick=e=>{if(!sm.value){e.preventDefault();er.textContent='Cette matière n’existe pas encore pour ce groupe.'}};
+  inp.onchange=()=>{const fs=[...inp.files];if(!fs.length)return;const p=upload(fs,{g:sg.value,s:+ss.value,m:sm.value,c:sc.value});end(1);p.then(()=>{libLim=48;drawLib()})};
+  r.append(no,pick);c.append(r)})};
 
 /* nettoyage : retirer de Campus/Bibliothèque les fiches et annales personnelles copiées automatiquement le 29/11 */
 let CLEANED=0;async function cleanAutoCopies(){if(CLEANED||!S.profile||!db)return;CLEANED=1;try{const own=new Set(S.pfiles.map(x=>x.asset));const r=db.doc('gfu/'+uid),s=await r.get(),it=s.exists&&s.data().items||[];
