@@ -1183,6 +1183,11 @@ function evDetail(e){const m=$('#modal');m.classList.remove('hide');m.innerHTML=
   $('#evx').onclick=()=>m.classList.add('hide');$('#eve').onclick=()=>edit(e)}
 initWelcome();
 
+/* nettoyage : retirer de Campus/Bibliothèque les fiches et annales personnelles copiées automatiquement le 29/11 */
+let CLEANED=0;async function cleanAutoCopies(){if(CLEANED||!S.profile||!db)return;CLEANED=1;try{const own=new Set(S.pfiles.map(x=>x.asset));const r=db.doc('gfu/'+uid),s=await r.get(),it=s.exists&&s.data().items||[];
+ const keep=it.filter(x=>!(x.copy&&x.u===uid&&x.date==='2026-11-29'&&['Fiches','Annales'].includes(x.cat)&&own.has(x.asset)));if(keep.length!==it.length)await r.set({items:keep})}catch(e){CLEANED=0}}
+setTimeout(function t(){if(S.profile)cleanAutoCopies();else setTimeout(t,3000)},4000);
+
 /* chapitres communs à toute l'année */
 const isCh=x=>(x.cat||'Chapitres')==='Chapitres';
 const yearOfCls=g=>{const m=String(g||'').match(/^CLS-([A-Z]+)-A(\d+)-(.+)$/);if(!m||m[2]==='0')return null;const k=Object.keys(FIL).find(x=>x.toUpperCase()===m[1]);if(!k||isCustomCls(k,m[3]))return null;return 'FIL-'+m[1]+'-A'+m[2]};
