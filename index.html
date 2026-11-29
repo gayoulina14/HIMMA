@@ -1179,7 +1179,7 @@ function linkEdt(o){try{if(!o||!o.m||o.type==='perso'||o.src==='edt')return o;co
  let c=C.find(e=>e.date===o.date&&(!o.time||e.time===o.time))||C.find(e=>e.date===o.date),same=!!c;
  if(!c){const wd=parse(o.date).getDay(),t0=parse(o.date).getTime();c=C.filter(e=>parse(e.date).getDay()===wd&&roomOf(e)).sort((a,b)=>Math.abs(parse(a.date)-t0)-Math.abs(parse(b.date)-t0))[0]}
  if(!c)return o;const n={...o},room=roomOf(c);if(same&&!n.time)n.time=c.time;
- if(room&&!String(n.desc||'').includes(room)&&!/\b(salle|aula|room)\b/i.test(n.desc||''))n.desc=[n.desc,(same?'':'salle habituelle : ')+room.replace(/^salle\s+/i,same?'salle ':'')].filter(Boolean).join(' · ');
+ if(room&&!String(n.desc||'').includes(room)&&!/\b(salle|aula|room)\b/i.test(n.desc||''))n.desc=[n.desc,room].filter(Boolean).join(' · ');
  return n}catch(e){return o}}
 
 /* empêcher d'enregistrer les photos de profil */
