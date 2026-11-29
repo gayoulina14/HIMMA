@@ -896,12 +896,12 @@ function drawSocial(){if(tab!=='soc'||!S.profile)return;
   const sr2=$('#sres2');if(sr2&&SRL.length){sr2.innerHTML='';SRL.forEach(u=>sr2.append(personRow(u)))}}
 $('#navf').onclick=()=>go('soc');
 /* bibliothèque */
-let libLim=48;const gmeta=id=>{const m=String(id).match(/^(?:FIL|CLS)-([A-Z]+)-A(\d)(?:-(.+))?/);if(!m)return{};return{fil:Object.keys(FIL).find(k=>k.toUpperCase()===m[1]),an:m[2],cls:m[3]||''}};
+let libLim=48;const gmeta=id=>{const lb=String(id).match(/^LIB-([A-Z]+)$/);if(lb)return{fil:Object.keys(FIL).find(k=>k.toUpperCase()===lb[1]),an:'',cls:'',lib:1};const m=String(id).match(/^(?:FIL|CLS)-([A-Z]+)-A(\d)(?:-(.+))?/);if(!m)return{};return{fil:Object.keys(FIL).find(k=>k.toUpperCase()===m[1]),an:m[2],cls:m[3]||''}};
 function initLib(){const f=$('#lfil'),y=$('#lyr'),c=$('#lcat');f.append(new Option('Toutes les filières',''));Object.entries(FIL).forEach(([k,v])=>f.append(new Option(v,k)));
   y.append(new Option('Toutes les années',''));y.append(new Option('Année 0','0'));for(let i=1;i<=6;i++)y.append(new Option('Année '+i,String(i)));c.append(new Option('Toutes les catégories',''));CATS.filter(x=>x!=='QCM interactifs').forEach(x=>c.append(new Option(x,x)));
   let t=null;$('#lq').oninput=()=>{clearTimeout(t);t=setTimeout(()=>{libLim=48;drawLib()},200)};[f,y,c].forEach(s=>s.onchange=()=>{libLim=48;drawLib()});$('#lmore').onclick=()=>{libLim+=48;drawLib()}}
 function drawLib(){if(tab!=='lib')return;const T=nz($('#lq').value).split(/\s+/).filter(Boolean),ff=$('#lfil').value,fy=$('#lyr').value,fc=$('#lcat').value;
-  const all=GALL.map(x=>{const g=gmeta(x.gid);return{...x,_fil:g.fil,_an:g.an,_cls:g.cls,_lab:(PFX[g.fil]||'')+(g.an||''),_h:nz([x.name,x.mat,x.cat,FIL[g.fil],(PFX[g.fil]||'')+(g.an||''),g.cls,x.by].join(' '))}})
+  const all=GALL.map(x=>{const g=gmeta(x.gid);return{...x,_fil:g.fil,_an:g.an,_cls:g.cls,_lab:g.lib?(FIL[g.fil]||''):(PFX[g.fil]||'')+(g.an||''),_h:nz([x.name,x.mat,x.cat,FIL[g.fil],(PFX[g.fil]||'')+(g.an||''),g.cls,x.by].join(' '))}})
     .filter(x=>(!ff||x._fil===ff)&&(!fy||x._an===fy)&&(!fc||(x.cat||'Chapitres')===fc)&&T.every(t=>x._h.includes(t))).sort((a,b)=>String(b.date).localeCompare(String(a.date))||a.name.localeCompare(b.name,'fr',{numeric:true}));
   const box=$('#lres');box.innerHTML='';$('#lcount').textContent=all.length?all.length+' document'+(all.length>1?'s':''):'Aucun document trouvé.';
   all.slice(0,libLim).forEach(x=>box.append(gdocCard(x,true)));$('#lmore').classList.toggle('hide',all.length<=libLim)}
@@ -1184,21 +1184,20 @@ function evDetail(e){const m=$('#modal');m.classList.remove('hide');m.innerHTML=
 initWelcome();
 
 /* bibliothèque : ajouter un fichier sans passer par Campus */
-$('#ladd').onclick=()=>{const ids=myIds().filter(i=>G[i]);if(!ids.length){note('Choisis d’abord ta filière et ta classe dans Campus.');return}
- dlgBox((c,end)=>{c.append(el('h3','serif','Ajouter un fichier'));
+$('#ladd').onclick=()=>dlgBox((c,end)=>{c.append(el('h3','serif','Ajouter à la bibliothèque'));c.append(el('p','mute','Une fiche ou un document utile trouvé ailleurs ? Ajoute-le pour tout le monde.'));
   const lab=t=>{const d=el('div','mute',t);d.style.cssText='margin:10px 0 4px';c.append(d)};
-  const sg=el('select'),ss=el('select'),sm=el('select'),sc=el('select');[sg,ss,sm,sc].forEach(s=>s.style.width='100%');
-  ids.forEach(i=>sg.append(new Option(/^CLS-/.test(i)?'Ma classe · '+(G[i].cls||''):'Toute mon année · '+gtitle(G[i]),i)));
-  [1,2].forEach(n=>ss.append(new Option('Semestre '+n,String(n))));CATS.forEach(k=>sc.append(new Option(k,k)));sc.value='Chapitres';
-  const fillM=()=>{const g=G[sg.value],S2=SG(g),L=MATFIRST[g.fil]?[...new Set([...(S2[1]||[]),...(S2[2]||[])])]:(S2[+ss.value]||[]);const cur=sm.value;sm.innerHTML='';L.forEach(m=>sm.append(new Option(m,m)));if(L.includes(cur))sm.value=cur};
-  sg.onchange=fillM;ss.onchange=fillM;fillM();
-  lab('Où ?');c.append(sg);lab('Semestre');c.append(ss);lab('Matière');c.append(sm);lab('Dossier');c.append(sc);
+  const nm=el('input');nm.placeholder='Nom du fichier (ex. Fiche microbiologie – bactéries)';nm.maxLength=110;nm.style.width='100%';
+  const sf=el('select');sf.style.width='100%';Object.entries(FIL).forEach(([k,v])=>sf.append(new Option(v,k)));if(S.profile&&FIL[S.profile.filiere])sf.value=S.profile.filiere;
+  const mt=el('input');mt.placeholder='Matière (facultatif, ex. Microbiologie)';mt.maxLength=60;mt.style.width='100%';
+  lab('Nom');c.append(nm);lab('Pour quelle filière ?');c.append(sf);lab('Matière');c.append(mt);
   const er=el('div','err');c.append(er);
   const r=el('div','row');r.style.cssText='justify-content:flex-end;gap:8px;margin-top:14px;flex-wrap:wrap';const no=el('button','btn ghost','Annuler');no.onclick=()=>end(null);
-  const pick=el('label','btn','Choisir les fichiers'),inp=el('input');inp.type='file';inp.multiple=true;inp.className='hide';pick.append(inp);
-  pick.onclick=e=>{if(!sm.value){e.preventDefault();er.textContent='Cette matière n’existe pas encore pour ce groupe.'}};
-  inp.onchange=()=>{const fs=[...inp.files];if(!fs.length)return;const p=upload(fs,{g:sg.value,s:+ss.value,m:sm.value,c:sc.value});end(1);p.then(()=>{libLim=48;drawLib()})};
-  r.append(no,pick);c.append(r)})};
+  const pick=el('label','btn','Choisir le fichier'),inp=el('input');inp.type='file';inp.className='hide';pick.append(inp);
+  inp.onchange=async()=>{const f=inp.files[0];if(!f)return;const A=await claude.use('assets');if(!A){er.textContent='Ajout impossible pour ton compte.';return}pick.textContent='Envoi…';
+   try{const rr=await upRetry(A,f,f.type||undefined),ext=(String(f.name).match(/\.[a-z0-9]{1,6}$/i)||[''])[0];let n=(nm.value.trim()||cleanName(niceName(f.name))).slice(0,110);if(ext&&!n.toLowerCase().endsWith(ext.toLowerCase()))n+=ext;
+    const s=await db.doc('gfu/'+uid).get(),cur=s.exists&&s.data().items||[];await db.doc('gfu/'+uid).set({items:cur.concat({id:'f'+Date.now()+Math.random().toString(36).slice(2,6),gid:'LIB-'+sf.value.toUpperCase(),u:uid,sem:0,mat:mt.value.trim().slice(0,60),cat:'Fiches',name:n,url:rr.url,asset:rr.id,by:S.profile.username,date:iso(new Date())})});
+    end(1);note('Ajouté à la bibliothèque ✓');libLim=48;drawLib()}catch(e2){pick.textContent='Choisir le fichier';pick.append(inp);er.textContent='Envoi impossible ('+errTx(e2)+'), réessaie.'}};
+  r.append(no,pick);c.append(r);setTimeout(()=>nm.focus(),30)});
 
 /* nettoyage : retirer de Campus/Bibliothèque les fiches et annales personnelles copiées automatiquement le 29/11 */
 let CLEANED=0;async function cleanAutoCopies(){if(CLEANED||!S.profile||!db)return;CLEANED=1;try{const own=new Set(S.pfiles.map(x=>x.asset));const r=db.doc('gfu/'+uid),s=await r.get(),it=s.exists&&s.data().items||[];
