@@ -145,6 +145,13 @@ module.exports = async (req, res) => {
       const body = d.text ? short(d.text, 140) : d.file ? (d.file.img ? '📷 Photo' : '📎 ' + short(d.file.name, 60)) : d.sticker ? String(d.sticker).slice(0, 8) : d.voice ? '🎤 Message vocal' : 'Nouveau message';
       sent = await sendTo(sk, keys, [other], 'dm', { title: 'Himma', body: d.story ? '💬 ' + name + ' a répondu à ta story : ' + body : '💬 ' + name + ' : ' + body, url: '/#dm=' + me, tag: 'dm-' + me, icon });
     }
+    else if (b.kind === 'realreact') {
+      const m = path.match(/^sr\/([^/]+)\/(real-\d{4}-\d{2}-\d{2})_([^/]+)$/);
+      if (!m || m[3] !== me) return res.status(400).json({ error: 'bad' });
+      const d = await getDoc(sk, path);
+      if (!d || d.viewer !== me || !d.react || !(await firstTime(sk, path + '|' + d.react))) return res.json({ sent: 0 });
+      sent = await sendTo(sk, keys, [m[1]], 'real', { title: 'Himma', body: d.react + ' ' + name + ' a réagi à ton Real', url: '/#real', tag: 'rr-' + me, icon });
+    }
     else if (b.kind === 'mention') {
       const m = path.match(/^groups\/([^/]+)\/msgs\/([^/]+)$/);
       const d = m && await getDoc(sk, path);

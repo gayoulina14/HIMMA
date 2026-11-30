@@ -160,6 +160,7 @@ main{overflow-x:hidden}
 @media(max-width:700px){#smsg.inconv #dml{display:none}#smsg:not(.inconv) #dmt{display:none}#smsg.inconv #dmt{position:fixed;inset:0;z-index:60;border-radius:0;border:0;height:auto!important;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body.dmfull #bnav,body.dmfull #aib{display:none!important}#smsg.inconv .dmi{padding-bottom:10px}.dmback{background:none;border:0;font-size:34px;line-height:1;color:var(--txt);padding:0 8px 4px 0;cursor:pointer}#dml{border:0;background:none;padding:0}}
 .dmback{display:none}@media(max-width:700px){.dmback{display:block}}
 @media(max-width:700px){#dmi label[for=dmf]{font-size:0!important;padding:6px 10px!important}#dmi label[for=dmf]::before{content:'📎';font-size:16px}#dmi{gap:6px!important;flex-wrap:nowrap!important}#dmi #dmin{min-width:0;flex:1}#dmi #dmsend{padding-left:14px;padding-right:14px}}
+.rrbar{display:flex;justify-content:space-between;margin-top:8px}.rrb{background:none;border:0;font-size:22px;padding:4px;border-radius:10px;cursor:pointer;transition:transform .1s}.rrb:active{transform:scale(1.3)}.rrb.on{background:var(--side);box-shadow:inset 0 0 0 1.5px #7b1e2e}.rrlist{margin-top:8px;display:flex;flex-direction:column;gap:5px}.rrrow{display:flex;align-items:center;gap:8px;font-size:14px}.rre{font-size:18px;width:24px;text-align:center}
 </style></head><body>
 <div id="boot" style="padding:40px;text-align:center" class="serif"><em>Chargement…</em></div>
 
@@ -1273,7 +1274,12 @@ function drawReal(){const box=$('#realb');if(!box||tab!=='real')return;box.inner
  const t=el('h3','serif',R.open?'Les Real de tes amis aujourd’hui':'');if(R.open)box.append(t);
  if(R.open&&!L.filter(x=>x[0]!==uid).length)box.append(el('p','mute','Aucun ami n’a encore posté son Real.'));
  const gr=el('div','realgrid');L.forEach(([u,x])=>{const p=u===uid?S.profile:pub(u),c=el('div','card realc');const hd=el('div','row');hd.style.cssText='gap:8px;align-items:center;margin-bottom:8px';hd.append(avEl(p,30),el('b','',u===uid?'Toi':(p.first||'@'+p.username)));const tm=new Date(x.t);hd.append(el('span','mute',String(tm.getHours()).padStart(2,'0')+'h'+String(tm.getMinutes()).padStart(2,'0')+(x.late?' · ⏰ en retard':'')));c.append(hd);
-  const im=new Image();im.src=x.url;im.className='realimg'+(!R.mine&&u!==uid?' blur':'');c.append(im);if(!R.mine&&u!==uid){const o=el('div','realhide','🙈 Poste ton Real pour voir');c.append(o)}gr.append(c)});box.append(gr)}
+  const im=new Image();im.src=x.url;im.className='realimg'+(!R.mine&&u!==uid?' blur':'');c.append(im);if(!R.mine&&u!==uid){const o=el('div','realhide','🙈 Poste ton Real pour voir');c.append(o)}
+  try{if(u===uid)realReacts(c,x);else if(R.mine)realReactBar(c,u,x)}catch(e){}gr.append(c)});box.append(gr)}
+const RREA=['👍','😂','😍','🔥','😢','👎','😡'];
+function realReactBar(c,u,x){const sid=x.id,mine=(SRX[u]||[]).find(r=>r.viewer===uid&&r.sid===sid),cur=mine&&mine.react;const w=el('div','rrbar');RREA.forEach(e=>{const b=el('button','rrb'+(cur===e?' on':''),e);b.onclick=async()=>{const nv=cur===e?'':e;try{await db.doc('sr/'+u+'/'+sid+'_'+uid).set({...(mine||{}),sid,viewer:uid,t:(mine&&mine.t)||Date.now(),react:nv});if(nv)pushSend({kind:'realreact',path:'sr/'+u+'/'+sid+'_'+uid})}catch(err){note('Impossible pour l’instant.')}};w.append(b)});c.append(w)}
+function realReacts(c,x){const L=(SRX[uid]||[]).filter(r=>r.sid===x.id&&r.react);const w=el('div','rrlist');if(!L.length){w.append(el('div','mute','Pas encore de réaction'));c.append(w);return}
+ L.sort((a,b)=>b.t-a.t).forEach(r=>{const p=pub(r.viewer),row=el('div','rrrow');row.append(el('span','rre',r.react),avEl(p,24),el('span','',p.first||'@'+p.username));w.append(row)});c.append(w)}
 {const _go=go;go=function(t){if(t==='real'){_go.call(this,'__');tab='real';$('#real').classList.remove('hide');$('#navr').classList.add('on');try{bnavUpd()}catch(e){}drawReal();return}$('#real').classList.add('hide');$('#navr').classList.remove('on');return _go.apply(this,arguments)}}
 $('#navr').onclick=()=>go('real');
 function realBanner(){const b=$('#realban');if(!b)return;const R=S.profile?realState():null;const show=R&&R.open&&!R.mine&&R.N-R.M<120;b.classList.toggle('hide',!show);if(show)b.textContent=(R.N-R.M<2?'📸 C’est l’heure du Real ! Montre où tu révises →':'⏰ Tu n’as pas encore posté ton Real d’aujourd’hui →')}
@@ -1457,7 +1463,7 @@ const stActive=u=>(STO[u]||[]).filter(s=>!s.real&&!s.note&&s.exp>Date.now()&&s.u
 const stSeen=u=>{const L=stActive(u);if(!L.length)return true;const me=(SRX[u]||[]).filter(r=>r.viewer===uid).map(r=>r.sid);return L.every(s=>me.includes(s.id))};
 function storyWatch(){if(!S.profile||!db)return;[uid,...friends()].forEach(u=>{if(STW[u])return;STW[u]=1;
  db.collection('st/'+u).onSnapshot(s=>{STO[u]=s.docs.map(d=>({...d.data(),id:d.id}));drawStories();if(u===uid)stClean()},()=>{});
- db.collection('sr/'+u).onSnapshot(s=>{SRX[u]=s.docs.map(d=>d.data());drawStories();if(STV&&STV.u===u)stInfo()},()=>{})})}
+ db.collection('sr/'+u).onSnapshot(s=>{SRX[u]=s.docs.map(d=>d.data());drawStories();try{if(tab==='real')drawReal()}catch(e){}if(STV&&STV.u===u)stInfo()},()=>{})})}
 let STCLEAN=0;async function stClean(){if(STCLEAN)return;STCLEAN=1;const old=(STO[uid]||[]).filter(s=>s.exp<=Date.now());for(const s of old){try{await db.doc('st/'+uid+'/'+s.id).delete();const A=await claude.use('assets');A&&s.asset&&A.delete(s.asset)}catch(e){}}}
 function storyBar(){const w=el('div','stories');if(!S.profile)return w;
  const mine=stActive(uid),me=el('div','story');me.style.position='relative';const a=avEl(S.profile,62);a.classList.add(mine.length?'sseen':'snone');me.append(a);
