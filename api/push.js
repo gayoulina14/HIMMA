@@ -136,7 +136,19 @@ module.exports = async (req, res) => {
       const body = evs.length === 1 ? short(evs[0].title, 80) + (dmy(evs[0].date) ? ' · ' + dmy(evs[0].date) : '')
         : evs.slice(0, 3).map(e => short(e.title, 30) + (dmy(e.date) ? ' (' + dmy(e.date) + ')' : '')).join(', ') + (evs.length > 3 ? '…' : '');
       const title = 'Himma';
-      sent = await sendTo(sk, keys, (g.members || []).map(x => x.uid).filter(u => u !== me), 'exam', { title, body: '📌 ' + (evs.length === 1 ? 'Nouvel examen' : evs.length + ' nouveaux examens') + ' en ' + gname + ' : ' + body, url: '/#g=' + gid, tag: 'ex-' + gid, icon });
+      let to = (g.members || []).map(x => x.uid).filter(u => u !== me);
+      // élèves « plusieurs classes » : seulement les examens de leurs matières dans cette classe
+      try {
+        const ck = c => String(c || '').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Z0-9]/g, '');
+        const pr = (await rest(sk, 'docs?select=path,profile:data->profile&path=in.(' + enc(to.map(u => '"data/users/' + u + '/main"').join(',')) + ')')) || [];
+        const P = {}; pr.forEach(r => { P[r.path.split('/')[2]] = r.profile || {}; });
+        to = to.filter(u => {
+          const p = P[u]; if (!p || !p.multi || !p.multi.mats) return true;
+          const mine = [...(p.multi.mats[1] || []), ...(p.multi.mats[2] || [])].filter(o => ck(o.c) === ck(g.cls));
+          return evs.some(e => !e.m || mine.some(o => o.m === e.m));
+        });
+      } catch (e) {}
+      sent = await sendTo(sk, keys, to, 'exam', { title, body: '📌 ' + (evs.length === 1 ? 'Nouvel examen' : evs.length + ' nouveaux examens') + ' en ' + gname + ' : ' + body, url: '/#g=' + gid, tag: 'ex-' + gid, icon });
     }
     else return res.status(400).json({ error: 'kind' });
 
