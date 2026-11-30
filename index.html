@@ -135,7 +135,7 @@ main{overflow-x:hidden}
 #home #calcard #today,#home #calcard #vm,#home #calcard #vw{display:none}#home #calcard .cal-h .row{gap:2px;flex-wrap:nowrap;margin-left:auto}#home #calcard .cal-h .btn{padding:3px 8px;min-width:0}
 #home #cal{gap:2px!important}#home #cal .dn{font-size:9px;padding:0}#home #cal .d{min-height:0!important;height:auto!important;aspect-ratio:1.7/1;padding:2px 0 0!important;font-size:11px;text-align:center;border-radius:7px;display:flex;flex-direction:column;align-items:center;gap:1px;overflow:hidden}
 #home #cal .d{position:relative}#home #cal .d .pill{font-size:0!important;width:6px!important;height:6px!important;min-width:6px;max-width:6px;padding:0!important;border-radius:50%;display:block!important;margin:0!important;line-height:0;position:absolute;bottom:2px;left:50%;transform:translateX(-50%);box-shadow:none!important}#home #cal .d .pill:not(:first-of-type){display:none}#home #cal .d .more,#home #cal .d small{display:none}
-#home #dayinfo{display:none}
+#home #dayinfo{display:none}#home #cal .d.hasex .pill{display:none!important}#home #cal .d.hasex::after{content:'📌';position:absolute;bottom:0;left:50%;transform:translateX(-50%);font-size:10px;line-height:1}
 #home #todayc h3{font-size:18px}#home #todayl .evl{padding:5px 0;font-size:13px}#home #todayl .mute{font-size:12px}
 #sfeed>.card:first-child{display:none}#sfeed.pubon>.card:first-child{display:block}
 #mpub{display:flex!important}
@@ -327,7 +327,7 @@ function renderCal(){
     el.className='d'+(view==='month'&&d.getMonth()!==cur.getMonth()?' o':'')+(k===iso(new Date())?' t':'')+(k===sel?' s':'');
     el.textContent=d.getDate();
     S.events.filter(e=>e.date===k).slice(0,view==='week'?8:3).forEach(e=>{const p=document.createElement('span');p.className='pill';p.style.background=evColor(e);p.style.color=ink(evColor(e));p.textContent=(isExam(e)?'📌 ':'')+(e.time&&view==='week'&&bdayName(e.title)==null?e.time+' ':'')+pillT(e);if(isExam(e))p.classList.add('pex');p.onclick=ev=>{ev.stopPropagation();sel=k;renderCal();renderDay();evDetail(e)};el.append(p)});const tot=S.events.filter(e=>e.date===k).length;if(view==='month'&&tot>3){const p=document.createElement('span');p.className='mute';p.style.fontSize='10px';p.textContent='+'+(tot-3);el.append(p)}
-    el.onclick=()=>{sel=k;renderCal();renderDay();try{renderToday()}catch(e){}};c.append(el)}
+    if(S.events.some(e=>e.date===k&&isExam(e)))el.classList.add('hasex');el.onclick=()=>{sel=k;renderCal();renderDay();try{renderToday()}catch(e){}};c.append(el)}
 }
 function renderDay(){$('#seld').textContent=fmt(sel)+' '+parse(sel).getFullYear();const box=$('#dayev');box.innerHTML='';
   const L=S.events.filter(e=>e.date===sel).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
