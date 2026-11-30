@@ -1242,6 +1242,17 @@ function evDetail(e){const m=$('#modal');m.classList.remove('hide');m.innerHTML=
   $('#evx').onclick=()=>m.classList.add('hide');$('#eve').onclick=()=>edit(e)}
 initWelcome();
 
+/* ===== Ouvrir une conversation : toujours en bas ===== */
+function stickBottom(sel){const m=$(sel);if(!m)return null;const st={on:true};const near=()=>m.scrollHeight-m.scrollTop-m.clientHeight<120;let prog=false;
+ const go=()=>{if(st.on){prog=true;m.scrollTop=m.scrollHeight;setTimeout(()=>prog=false,60)}};
+ m.addEventListener('scroll',()=>{if(!prog)st.on=near()},{passive:true});m.addEventListener('load',go,true);m.addEventListener('loadedmetadata',go,true);
+ st.go=()=>{go();requestAnimationFrame(go);setTimeout(go,250);setTimeout(go,800)};return st}
+const DMSB=stickBottom('#dmm'),GMSB=stickBottom('#gmsgs');
+{const _od=openDM;openDM=function(){if(DMSB)DMSB.on=true;const r=_od.apply(this,arguments);DMSB&&DMSB.go();return r}}
+{const _dd3=drawDM;drawDM=function(){_dd3.apply(this,arguments);if(DMSB&&DMSB.on)DMSB.go()}}
+{const _dc=drawChat;drawChat=function(){_dc.apply(this,arguments);if(GMSB&&GMSB.on)GMSB.go()}}
+{const _og=openG;openG=function(){if(GMSB)GMSB.on=true;return _og.apply(this,arguments)}}
+
 /* ===== Téléphone : conversations plein écran comme Snapchat ===== */
 const MQ7=window.matchMedia('(max-width:700px)');
 function dmMode(){const s=$('#smsg');if(!s)return;s.classList.toggle('inconv',!!DMU&&MQ7.matches&&tab==='soc'&&stab==='msg');document.body.classList.toggle('dmfull',s.classList.contains('inconv'))}
