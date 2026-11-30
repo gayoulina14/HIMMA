@@ -149,7 +149,7 @@ main{overflow-x:hidden}
 .men{color:#7b1e2e;font-weight:600}.msug{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:6px;overflow:hidden}.msi{display:flex;align-items:center;gap:8px;padding:7px 10px;background:none;border:0;border-bottom:1px solid var(--line);font:inherit;color:var(--txt);cursor:pointer;text-align:left}
 .dmseen{align-self:flex-end;font-size:11px;color:var(--mute);margin-top:-4px}.dmtyp{display:flex;gap:3px;padding:10px 12px!important}.dmtyp span{width:6px;height:6px;border-radius:50%;background:var(--mute);font-size:0;animation:tyb 1s infinite}.dmtyp span:nth-child(2){animation-delay:.15s}.dmtyp span:nth-child(3){animation-delay:.3s}@keyframes tyb{0%,60%,100%{opacity:.3;transform:none}30%{opacity:1;transform:translateY(-3px)}}
 #dmm .dmb,#dmm .dmb *,#gmsgs .cmc,#gmsgs .cmc *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}.msel{transform:scale(1.04);box-shadow:0 6px 24px rgba(0,0,0,.25);position:relative;z-index:131;transition:transform .15s}#dlg .card.mmenu{align-self:end;margin-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
-@media(max-width:700px){#pcal .d .pill.pex,#gcal .d .pill.pex{font-size:0!important;background:none!important;box-shadow:none!important;padding:0!important;text-align:center;overflow:visible}#pcal .d .pill.pex::before,#gcal .d .pill.pex::before{content:'📌';font-size:13px;line-height:1.1}}
+@media(max-width:700px){#pcal:not(.w) .d,#gcal:not(.w) .d{display:flex;flex-wrap:wrap;align-content:flex-start;justify-content:center;gap:3px;text-align:center}#pcal:not(.w) .d .pill,#gcal:not(.w) .d .pill{font-size:0!important;width:7px;height:7px;min-width:7px;padding:0!important;margin:0!important;border-radius:50%;display:inline-block;box-shadow:none!important;flex:none}#pcal:not(.w) .d>*:not(.pill):not(.dnum),#gcal:not(.w) .d>*:not(.pill):not(.dnum){display:none}#pcal:not(.w) .d .dnum,#gcal:not(.w) .d .dnum{flex-basis:100%;display:block;order:-2}#pcal:not(.w) .d .pill.pex,#gcal:not(.w) .d .pill.pex{background:none!important;width:auto;height:auto;border-radius:0;overflow:visible;order:-1}#pcal:not(.w) .d .pill.pex::before,#gcal:not(.w) .d .pill.pex::before{content:'📌';font-size:13px;line-height:1.1}}
 </style></head><body>
 <div id="boot" style="padding:40px;text-align:center" class="serif"><em>Chargement…</em></div>
 
@@ -1222,6 +1222,9 @@ function evDetail(e){const m=$('#modal');m.classList.remove('hide');m.innerHTML=
   const d=$('#evd');if(e.desc)d.textContent=e.desc;else{d.className='mute';d.textContent='Aucun détail (salle, remarque…). Tu peux en ajouter avec « Modifier ».'}
   $('#evx').onclick=()=>m.classList.add('hide');$('#eve').onclick=()=>edit(e)}
 initWelcome();
+
+function wrapDayNums(){['#pcal','#gcal'].forEach(s=>{const c=$(s);if(!c)return;c.querySelectorAll('.d').forEach(d=>{const f=d.firstChild;if(f&&f.nodeType===3&&f.textContent.trim()){const sp=document.createElement('span');sp.className='dnum';sp.textContent=f.textContent;d.replaceChild(sp,f)}})})}
+{const mo=new MutationObserver(()=>{try{wrapDayNums()}catch(e){}});['#pcal','#gcal'].forEach(s=>{const c=$(s);c&&mo.observe(c,{childList:true})})}
 /* ===== Messages : réactions, épingle, vu / écrit, mentions, vocaux ===== */
 const REMO=['👍','❤️','😂'],REMO2=['😍','🥰','😘','🥹','😭','😢','😮','😱','🤯','😅','🤣','😎','🥳','🤔','🙄','😴','🙏','👏','💪','🔥','💯','✅','🎉','🤝','🫶','💔','👀','😬','🤗','😡','🤡','💀'];
 async function toggleRe(path,e){try{const r=db.doc(path),s=await r.get();if(!s.exists)return;const d=s.data(),re={...(d.re||{})};if(re[uid]===e)delete re[uid];else re[uid]=e;await r.set({...d,re})}catch(x){note('Impossible pour l’instant.')}}
