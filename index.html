@@ -206,7 +206,7 @@ main{overflow-x:hidden}
     <div class="top"><h2>Mon espace <em>personnel</em></h2></div>
     <div class="row" id="ptabs" style="margin-bottom:18px;flex-wrap:wrap"></div>
     <div id="pp_cal"><div class="card"><div class="cal-h"><h3 id="pmt"></h3><div class="row"><button class="btn ghost sm" id="pprev">←</button><button class="btn ghost sm" id="ptoday">Aujourd’hui</button><button class="btn ghost sm" id="pnext">→</button><button class="btn sm" id="pvm">Mois</button><button class="btn ghost sm" id="pvw">Semaine</button></div></div><div class="cal" id="pcal"></div>
-      <div class="mute" style="margin-top:10px"><span class="dot" style="background:var(--exam)"></span>Examen <span class="dot" style="background:var(--oral)"></span>Oral <span class="dot" style="background:var(--devoir)"></span>Devoir <span class="dot" style="background:var(--perso)"></span>Personnel<span id="ctleg"></span></div></div>
+      <div class="mute" style="margin-top:10px"><span class="dot" style="background:var(--exam)"></span>Examen <span class="dot" style="background:var(--oral)"></span>Oral <span class="dot" style="background:var(--devoir)"></span>Devoir <span class="dot" style="background:var(--perso)"></span>Personnel<span id="ctleg"></span><div id="matleg" style="margin-top:6px"></div></div></div>
       <div class="card" style="margin-top:18px"><div class="cal-h"><h3 id="pday" style="font-size:22px"></h3><div class="row"><button class="btn sm hide" id="paltb">+ Calendrier d’alternance</button><button class="btn sm" id="pchrb">+ Ajouter mon chronogramme</button><button class="btn sm" id="ptb">+ Ajouter mon emploi du temps</button><input id="pchr" type="file" multiple accept=".pdf,.docx,image/*" class="hide"><button class="btn sm" id="padd">+ Ajouter un événement</button></div><input id="ptf" type="file" multiple accept=".pdf,.docx,image/*" class="hide"></div><div id="pev"></div></div></div>
     <div id="pp_files" class="hide"><div id="pfbc"></div><div id="pfl"></div></div>
     <div id="pp_cards" class="hide"></div><div id="pp_grades" class="hide"></div>
@@ -332,8 +332,8 @@ function renderCal(){
   $('#vm').className='btn sm'+(view==='month'?'':' ghost');$('#vw').className='btn sm'+(view==='week'?'':' ghost');
   for(let i=0;i<days;i++){const d=new Date(start);d.setDate(start.getDate()+i);const k=iso(d);const el=document.createElement('div');
     el.className='d'+(view==='month'&&d.getMonth()!==cur.getMonth()?' o':'')+(k===iso(new Date())?' t':'')+(k===sel?' s':'');
-    el.textContent=d.getDate();
-    S.events.filter(e=>e.date===k).slice(0,view==='week'?8:3).forEach(e=>{const p=document.createElement('span');p.className='pill';p.style.background=evColor(e);p.style.color=ink(evColor(e));p.textContent=(isExam(e)?'📌 ':'')+(e.time&&view==='week'&&bdayName(e.title)==null?e.time+' ':'')+pillT(e);if(isExam(e))p.classList.add('pex');p.onclick=ev=>{ev.stopPropagation();sel=k;renderCal();renderDay();evDetail(e)};el.append(p)});const tot=S.events.filter(e=>e.date===k).length;if(view==='month'&&tot>3){const p=document.createElement('span');p.className='mute';p.style.fontSize='10px';p.textContent='+'+(tot-3);el.append(p)}
+    el.textContent=d.getDate()+(!window.matchMedia('(max-width:700px)').matches&&S.events.some(e=>e.date===k&&isExam(e))?' 📌':'');
+    S.events.filter(e=>e.date===k).sort((a,b)=>isExam(b)-isExam(a)).slice(0,view==='week'?8:3).forEach(e=>{const p=document.createElement('span');p.className='pill';p.style.background=evColor(e);p.style.color=ink(evColor(e));p.textContent=(isExam(e)?'📌 ':'')+(e.time&&view==='week'&&bdayName(e.title)==null?e.time+' ':'')+pillT(e);if(isExam(e))p.classList.add('pex');p.onclick=ev=>{ev.stopPropagation();sel=k;renderCal();renderDay();evDetail(e)};el.append(p)});const tot=S.events.filter(e=>e.date===k).length;if(view==='month'&&tot>3){const p=document.createElement('span');p.className='mute';p.style.fontSize='10px';p.textContent='+'+(tot-3);el.append(p)}
     if(S.events.some(e=>e.date===k&&isExam(e)))el.classList.add('hasex');el.onclick=()=>{sel=k;renderCal();renderDay();try{renderToday()}catch(e){}};c.append(el)}
 }
 function renderDay(){$('#seld').textContent=fmt(sel)+' '+parse(sel).getFullYear();const box=$('#dayev');box.innerHTML='';
@@ -449,8 +449,8 @@ function drawGCal(g){const c=$('#gcal');c.innerHTML='';c.className='cal'+(gview=
   else{start=new Date(gcur);start.setDate(gcur.getDate()-((gcur.getDay()+6)%7));days=7;$('#gmt').textContent='Semaine du '+start.getDate()+' '+MOIS[start.getMonth()]}
   $('#gvm').className='btn sm'+(gview==='month'?'':' ghost');$('#gvw').className='btn sm'+(gview==='week'?'':' ghost');
   for(let i=0;i<days;i++){const d=new Date(start);d.setDate(start.getDate()+i);const k=iso(d),el=document.createElement('div');
-    el.className='d'+(gview==='month'&&d.getMonth()!==gcur.getMonth()?' o':'')+(k===iso(new Date())?' t':'')+(k===gsel?' s':'');el.textContent=d.getDate();
-    g.events.filter(e=>e.date===k).slice(0,gview==='week'?8:2).forEach(e=>{const p=document.createElement('span');p.className='pill'+(isExam(e)?' pex':'');p.style.background=evColor(e);p.style.color=ink(evColor(e));p.textContent=(isExam(e)?'📌 ':'')+pillT(e);el.append(p)});
+    el.className='d'+(gview==='month'&&d.getMonth()!==gcur.getMonth()?' o':'')+(k===iso(new Date())?' t':'')+(k===gsel?' s':'');el.textContent=d.getDate()+(!window.matchMedia('(max-width:700px)').matches&&g.events.some(e=>e.date===k&&isExam(e))?' 📌':'');
+    g.events.filter(e=>e.date===k).sort((a,b)=>isExam(b)-isExam(a)).slice(0,gview==='week'?8:2).forEach(e=>{const p=document.createElement('span');p.className='pill'+(isExam(e)?' pex':'');p.style.background=evColor(e);p.style.color=ink(evColor(e));p.textContent=(isExam(e)?'📌 ':'')+pillT(e);el.append(p)});
     el.onclick=()=>{gsel=k;drawGCal(g)};c.append(el)}
   $('#gday').textContent=fmt(gsel)+' '+parse(gsel).getFullYear();const box=$('#gev');box.innerHTML='';
   const L=g.events.filter(e=>e.date===gsel).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
@@ -553,14 +553,14 @@ function drawPCal(){const c=$('#pcal');c.innerHTML='';c.className='cal'+(pview==
   else{start=new Date(pcur);start.setDate(pcur.getDate()-((pcur.getDay()+6)%7));days=7;$('#pmt').textContent='Semaine du '+start.getDate()+' '+MOIS[start.getMonth()]}
   $('#pvm').className='btn sm'+(pview==='month'?'':' ghost');$('#pvw').className='btn sm'+(pview==='week'?'':' ghost');
   for(let i=0;i<days;i++){const d=new Date(start);d.setDate(start.getDate()+i);const k=iso(d),el=document.createElement('div');
-    el.className='d'+(pview==='month'&&d.getMonth()!==pcur.getMonth()?' o':'')+(k===iso(new Date())?' t':'')+(k===psel?' s':'');el.textContent=d.getDate();
-    S.events.filter(e=>e.date===k).slice(0,pview==='week'?8:2).forEach(e=>{const p=document.createElement('span');p.className='pill'+(isExam(e)?' pex':'');p.style.background=evColor(e);p.style.color=ink(evColor(e));p.textContent=(isExam(e)?'📌 ':'')+pillT(e);p.onclick=ev=>{ev.stopPropagation();psel=k;drawPCal();evDetail(e)};el.append(p)});
+    el.className='d'+(pview==='month'&&d.getMonth()!==pcur.getMonth()?' o':'')+(k===iso(new Date())?' t':'')+(k===psel?' s':'');el.textContent=d.getDate()+(!window.matchMedia('(max-width:700px)').matches&&S.events.some(e=>e.date===k&&isExam(e))?' 📌':'');
+    S.events.filter(e=>e.date===k).sort((a,b)=>isExam(b)-isExam(a)).slice(0,pview==='week'?8:2).forEach(e=>{const p=document.createElement('span');p.className='pill'+(isExam(e)?' pex':'');p.style.background=evColor(e);p.style.color=ink(evColor(e));p.textContent=(isExam(e)?'📌 ':'')+pillT(e);p.onclick=ev=>{ev.stopPropagation();psel=k;drawPCal();evDetail(e)};el.append(p)});
     el.onclick=()=>{psel=k;drawPCal()};c.append(el)}
   $('#pday').textContent=fmt(psel)+' '+parse(psel).getFullYear();const box=$('#pev');box.innerHTML='';
   const L=S.events.filter(e=>e.date===psel).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
   if(!L.length)box.innerHTML='<div class="mute">Rien de prévu ce jour-là. Utilise le bouton pour ajouter un examen, un oral, un devoir ou un événement.</div>';
   L.forEach(e=>{const r=document.createElement('div');r.className='evl';r.innerHTML='<span class="dot"></span><span class="c"><span></span><div class="mute"></div></span><button class="btn ghost sm">Modifier</button>';
-    r.querySelector('.dot').style.background=evColor(e);r.querySelector('.c span').textContent=(e.time?e.time+' · ':'')+e.title+(e.m?' · '+e.m:'')+' ('+TYPES[e.type][0]+')';
+    r.querySelector('.dot').style.background=evColor(e);r.querySelector('.c span').textContent=(e.time?e.time+' · ':'')+e.title+(e.m?' · '+e.m:'')+(e.type==='perso'&&(e.m||e.src==='edt')?'':' ('+TYPES[e.type][0]+')');
     const ds=r.querySelector('.mute');if(e.desc)ds.textContent=e.desc;else ds.remove();r.querySelector('button').onclick=ev=>{ev.stopPropagation();edit(e)};r.style.cursor='pointer';r.onclick=()=>evDetail(e);box.append(r)})}
 $('#padd').onclick=()=>{sel=psel;edit(null,'exam')};
 $('#pprev').onclick=()=>{pview==='month'?pcur.setMonth(pcur.getMonth()-1):pcur.setDate(pcur.getDate()-7);drawPCal()};
@@ -572,7 +572,7 @@ const PAL=['#c98f86','#a8805a','#8fa583','#b8a35a','#c0694a','#9a8a4f','#b58a6a'
 const DEFC={exam:'#7b1e2e',oral:'#c0782f',devoir:'#5a6b2c',perso:'#5e4334'};
 const PASTEL=['#1f3a5f','#b84a62','#c9a227','#2f6b5e','#8e4e8a','#d98c5f','#4a6fa5','#a0522d','#d6b88a','#e3a39d','#7c9a5a','#9c7a54'];
 const typeCol=t=>(S.colors&&S.colors.types&&S.colors.types[t])||DEFC[t]||DEFC.perso;
-const matCol=m=>(S.colors&&S.colors.mats&&S.colors.mats[m])||PASTEL[[...String(m)].reduce((a,c)=>a+c.charCodeAt(0),0)%PASTEL.length];
+let MCK='',MCM={};const matCol=m=>{if(S.colors&&S.colors.mats&&S.colors.mats[m])return S.colors.mats[m];const ev=S.events||[],k=ev.length+'|'+((S.profile&&S.profile.username)||'');if(k!==MCK){MCK=k;MCM={};const L=[];const add=x=>{if(x&&!L.includes(x))L.push(x)};try{(typeof matList==='function'?matList():[]).forEach(add)}catch(e){}ev.forEach(e=>add(e.m));const used=new Set(Object.values((S.colors&&S.colors.mats)||{}));const pal=PASTEL.filter(c=>!used.has(c)).concat(PASTEL);L.forEach((x,i)=>{MCM[x]=pal[i%pal.length]})}return MCM[m]||PASTEL[[...String(m)].reduce((a,c)=>a+c.charCodeAt(0),0)%PASTEL.length]};
 function isExam(e){if(!e||e.src==='alt')return false;if(e.type==='exam')return true;if(e.src==='edt'||String(e.type||'').startsWith('c_'))return false;return /(examen|\bexam\b|partiel|parcial|\bfinals?\b|contr[ôo]le|valuaci[óo]n final|valuation finale|\becoe\b|\becos\b)/i.test(String(e.title||''))}
 const evColor=e=>{if(e.src==='alt')return (ALT[e.alt]||ALT.formation).c;if(isExam(e))return typeCol('exam');if(String(e.type||'').startsWith('c_')){const t=(S.ctypes||[]).find(x=>x.id===e.type);return t?t.color:typeCol('perso')}if(['exam','oral','devoir'].includes(e.type))return typeCol(e.type);if(e.m)return matCol(e.m);if(e.src==='edt')return matCol(e.title);return typeCol('perso')};
 const ink=c=>{const m=String(c).match(/^#?([0-9a-f]{6})$/i);if(!m)return '#fff';const n=parseInt(m[1],16),r=n>>16,g=n>>8&255,b=n&255;return (0.299*r+0.587*g+0.114*b)>165?'#3b2f26':'#fff'};
@@ -1218,10 +1218,14 @@ function qcmUI(box,files){const w=el('div','');box.append(w);const asked={};
 
 /* détail d'un événement */
 function evDetail(e){const m=$('#modal');m.classList.remove('hide');m.innerHTML='<div class="card"><h3></h3><div class="mute" id="evt"></div><div id="evd" style="margin-top:10px;font-size:18px;line-height:1.5"></div><div class="row" style="justify-content:space-between;margin-top:14px"><button class="btn ghost" id="evx">Fermer</button><button class="btn" id="eve">Modifier</button></div></div>';
-  m.querySelector('h3').textContent=e.title;const dt=parse(e.date);$('#evt').textContent=TYPES[e.type][0]+' · '+fmt(e.date)+' '+dt.getFullYear()+(e.time?' · '+e.time:'')+(e.m?' · '+e.m:'');
+  m.querySelector('h3').textContent=e.title;const dt=parse(e.date);$('#evt').textContent=(e.type==='perso'&&(e.m||e.src==='edt')?(e.m||'Cours'):TYPES[e.type][0])+' · '+fmt(e.date)+' '+dt.getFullYear()+(e.time?' · '+e.time:'')+(e.m?' · '+e.m:'');
   const d=$('#evd');if(e.desc)d.textContent=e.desc;else{d.className='mute';d.textContent='Aucun détail (salle, remarque…). Tu peux en ajouter avec « Modifier ».'}
   $('#evx').onclick=()=>m.classList.add('hide');$('#eve').onclick=()=>edit(e)}
 initWelcome();
+
+function drawMatLeg(){const lg=$('#matleg');if(!lg)return;lg.innerHTML='';const seen={};S.events.forEach(e=>{if(e.type!=='perso'||e.src==='alt'||bdayName(e.title)!=null)return;const n=e.m||(e.src==='edt'?e.title:'');if(!n||seen[n])return;seen[n]=evColor(e)});
+ Object.keys(seen).sort((a,b)=>a.localeCompare(b)).forEach(n=>{const s=el('span','');s.style.cssText='display:inline-flex;align-items:center;margin:2px 12px 2px 0';const d=el('span','dot');d.style.background=seen[n];s.append(d,document.createTextNode(n));lg.append(s)})}
+{const _dp=drawPCal;drawPCal=function(){_dp.apply(this,arguments);try{drawMatLeg()}catch(e){}}}
 
 function wrapDayNums(){['#pcal','#gcal'].forEach(s=>{const c=$(s);if(!c)return;c.querySelectorAll('.d').forEach(d=>{const f=d.firstChild;if(f&&f.nodeType===3&&f.textContent.trim()){const sp=document.createElement('span');sp.className='dnum';sp.textContent=f.textContent;d.replaceChild(sp,f)}})})}
 {const mo=new MutationObserver(()=>{try{wrapDayNums()}catch(e){}});['#pcal','#gcal'].forEach(s=>{const c=$(s);c&&mo.observe(c,{childList:true})})}
