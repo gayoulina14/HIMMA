@@ -84,6 +84,27 @@ module.exports = async (req, res) => {
   if (req.method === 'GET') return res.status(200).json({ key: keys.publicKey });
   if (req.method !== 'POST') return res.status(405).json({ error: 'method' });
 
+  // Real de révision : appelé toutes les 5 minutes par Supabase (pg_cron)
+  {
+    let b0 = req.body || {};
+    if (typeof b0 === 'string') { try { b0 = JSON.parse(b0); } catch (e) { b0 = {}; } }
+    if (b0.kind === 'realtick') {
+      try {
+        const f = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date());
+        const g = t => (f.find(x => x.type === t) || {}).value;
+        const d = g('year') + '-' + g('month') + '-' + g('day'), N = (+g('hour') % 24) * 60 + (+g('minute'));
+        let x = 0; const sd = 'himma-real-' + d; for (let i = 0; i < sd.length; i++) x = (x * 31 + sd.charCodeAt(i)) | 0; x >>>= 0;
+        const M = 600 + (x % 144) * 5;
+        if (N < M || N > M + 20) return res.json({ wait: true });
+        if (!(await firstTime(sk, 'real-' + d))) return res.json({ sent: 0 });
+        const rows = (await rest(sk, 'docs?select=coll&coll=like.' + enc('data/users/*/push'))) || [];
+        const uids = [...new Set(rows.map(r => r.coll.split('/')[2]))];
+        const sent = await sendTo(sk, keys, uids, 'real', { title: 'Himma', body: '📸 C’est l’heure du Real ! Tu as 2 minutes pour montrer où tu révises', url: '/#real', tag: 'real', icon: '/icons/icon-192.png' });
+        return res.json({ sent });
+      } catch (e) { return res.status(500).json({ error: 'server' }); }
+    }
+  }
+
   const who = await fetch(SB_URL + '/auth/v1/user', { headers: { Authorization: req.headers.authorization || '', apikey: SB_ANON } }).catch(() => null);
   if (!who || !who.ok) return res.status(401).json({ error: 'not_granted' });
   const me = (await who.json()).id;
