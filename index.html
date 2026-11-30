@@ -1064,7 +1064,7 @@ function initWelcome(){const host=$('#wst'),NB={kine:4,dentaire:5,prothese:2,gpm
   const mark=(r,v)=>[...r.children].forEach(b=>b.classList.toggle('on',b.dataset.v===v));
   Object.entries(FIL).forEach(([k,l])=>{const b=el('button','wp',l);b.type='button';b.dataset.v=k;b.onclick=()=>{$('#wfil').value=k;$('#wyr').value='';ci.value='';ci.placeholder=k==='osteo'?'Ton école et ta classe (ex. ISO groupe A)':'Écris ta classe (ex. T22)';mark(r1,k);
     r2.innerHTML='';for(let i=(k==='kine'?0:1);i<=NB[k];i++){const y=el('button','wp',k==='gpme'?AN[i-1]:PFX[k]+i);y.type='button';y.dataset.v=String(i);y.onclick=()=>{$('#wyr').value=String(i);mark(r2,String(i));wPick(k,String(i),null,ci,wmx,s3);if(i===0){ci.value='K0';s3.classList.add('hide')}else{if(ci.value==='K0')ci.value='';s3.classList.remove('hide');setTimeout(()=>ci.focus(),50)}$('#create').classList.remove('hide')};r2.append(y);
-      if(i>=1&&i<NB[k]){const cy=el('button','wp wmix',k==='gpme'?'BTS 1/BTS 2':PFX[k]+i+'/'+PFX[k]+(i+1));cy.type='button';cy.dataset.v='c'+i;cy.onclick=()=>{$('#wyr').value=String(i+1);mark(r2,'c'+i);s3.classList.remove('hide');wPick(k,String(i+1),[String(i),String(i+1)],ci,wmx,s3);$('#create').classList.remove('hide')};r2.append(cy)}}
+      if(i>=1&&i<NB[k]&&k!=='gpme'){const cy=el('button','wp wmix',PFX[k]+i+'/'+PFX[k]+(i+1));cy.type='button';cy.dataset.v='c'+i;cy.onclick=()=>{$('#wyr').value=String(i+1);mark(r2,'c'+i);s3.classList.remove('hide');wPick(k,String(i+1),[String(i),String(i+1)],ci,wmx,s3);$('#create').classList.remove('hide')};r2.append(cy)}}
     s2.classList.remove('hide');s3.classList.add('hide');$('#create').classList.add('hide')};r1.append(b)});
 }
 /* ===== v63 : barre mobile, to-do, commentaires fichiers, assistant, thèmes, tour, manager ===== */
