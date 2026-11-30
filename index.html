@@ -1226,7 +1226,7 @@ function multiDlg(){const p=S.profile;if(!p||!FIL[p.filiere]||String(p.annee)===
   r.append(no,ok);c.append(r);
   const ys=p.multi?(p.multi.years||[String(a)]):null;const k=ys?opts.findIndex(o=>o[0].join()===ys.join()):-1;if(k>=0)pick(opts[k][0],pills.children[k])})}
 {const _rp5=renderProf;renderProf=function(){_rp5.apply(this,arguments);try{const host=$('#pparct');if(!host||!S.profile)return;let b=$('#pmulti');if(!b){b=el('button','btn ghost','');b.id='pmulti';b.style.cssText='margin-top:12px;margin-right:8px';b.onclick=multiDlg;host.after(b)}
- b.textContent=S.profile.multi?'Mes matières et mes classes':'J’ai plusieurs classes ou deux années';b.classList.toggle('hide',String(S.profile.annee)==='0'||!FIL[S.profile.filiere])}catch(e){}}}
+ b.textContent=S.profile.multi?'Mes matières et mes classes':'J’ai plusieurs classes ou deux années';b.classList.toggle('hide',uid!==OWNER||String(S.profile.annee)==='0'||!FIL[S.profile.filiere])}catch(e){}}}
 
 function storyRef(x,me){const s=x.story,w=el('div','dmst');w.append(el('div','mute',me?'Tu as répondu à sa story':'A répondu à ta story'));
  const alive=s.exp>Date.now()&&String(s.url||'').startsWith('/_blob/');
