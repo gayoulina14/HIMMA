@@ -121,8 +121,18 @@ module.exports = async (req, res) => {
       const d = await getDoc(sk, path);
       if (!d || d.u !== me || !recent(d.t) || !(await firstTime(sk, path))) return res.json({ sent: 0 });
       const other = pair.find(x => x !== me);
-      const body = d.text ? short(d.text, 140) : d.file ? (d.file.img ? '📷 Photo' : '📎 ' + short(d.file.name, 60)) : d.sticker ? String(d.sticker).slice(0, 8) : 'Nouveau message';
+      const body = d.text ? short(d.text, 140) : d.file ? (d.file.img ? '📷 Photo' : '📎 ' + short(d.file.name, 60)) : d.sticker ? String(d.sticker).slice(0, 8) : d.voice ? '🎤 Message vocal' : 'Nouveau message';
       sent = await sendTo(sk, keys, [other], 'dm', { title: 'Himma', body: d.story ? '💬 ' + name + ' a répondu à ta story : ' + body : '💬 ' + name + ' : ' + body, url: '/#dm=' + me, tag: 'dm-' + me, icon });
+    }
+    else if (b.kind === 'mention') {
+      const m = path.match(/^groups\/([^/]+)\/msgs\/([^/]+)$/);
+      const d = m && await getDoc(sk, path);
+      if (!d || d.u !== me || !recent(d.t) || !(await firstTime(sk, path))) return res.json({ sent: 0 });
+      const g = await getDoc(sk, 'groups/' + m[1]);
+      if (!g || !(g.members || []).some(x => x.uid === me)) return res.status(400).json({ error: 'bad' });
+      const names = new Set((String(d.text || '').match(/@([a-z0-9._]{3,24})/gi) || []).map(x => x.slice(1).toLowerCase()));
+      const to = (g.members || []).filter(x => x.uid !== me && names.has(String(x.username || '').toLowerCase())).map(x => x.uid);
+      sent = await sendTo(sk, keys, to, 'mention', { title: 'Himma', body: '💬 ' + name + ' t’a mentionné dans ' + (g.name || 'ta classe') + ' : ' + short(d.text, 110), url: '/#gc=' + m[1], tag: 'men-' + m[1], icon });
     }
     else if (b.kind === 'exam') {
       const gid = String(b.gid || '');
