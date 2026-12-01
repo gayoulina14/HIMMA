@@ -166,6 +166,8 @@ main{overflow-x:hidden}
 .story{position:relative}@media(max-width:700px){#home #cal .d>*:not(.pill){display:none!important}}
 #dmm .dmnote{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 12px;font-style:italic;color:var(--mute);max-width:240px}
 .pbanner{height:120px;border-radius:14px;background:var(--side) center/cover no-repeat;display:flex;align-items:center;justify-content:center}.pbanner.pbv{height:130px;margin:-6px -6px 12px}.pextra{display:flex;flex-direction:column;gap:4px;margin-top:12px;font-size:14px;color:var(--txt)}
+.pcard{width:min(560px,100%)!important;padding:0 0 16px!important;overflow:auto}.pcard>#mb,.pcard>#mx{margin-left:16px;margin-right:16px}.phead{display:flex;flex-direction:column;align-items:center;text-align:center;padding-bottom:6px}.pbn{width:100%;height:170px;background:linear-gradient(135deg,var(--side),var(--line)) center/cover no-repeat;border-radius:18px 18px 0 0}.pav{margin-top:-52px;border:4px solid var(--card)!important;box-shadow:0 4px 14px rgba(0,0,0,.18)}.pname{font-family:'Cormorant Garamond',Georgia,serif;font-size:28px;font-weight:600;margin-top:8px;line-height:1.1}.puser{color:var(--mute);font-size:14px;margin-top:2px}.pinf{font-size:13px;color:var(--mute);margin-top:6px}.pbio{font-size:14px;margin:8px 20px 0;font-style:italic}.pstats{display:flex;gap:34px;justify-content:center;margin:14px 0 4px}.pstats div{display:flex;flex-direction:column;align-items:center}.pstats b{font-size:18px}.pstats span{font-size:12px;color:var(--mute)}.pchips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 16px 0}.pchip{background:var(--side);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px}.pacts{justify-content:center;margin:14px 0 4px!important}.ptitle{font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:16px 0 8px;border-top:1px solid var(--line);padding-top:14px}
+.pcard #mb .card img:not(.av img){max-height:340px;width:100%;object-fit:cover;border-radius:12px}
 </style></head><body>
 <div id="boot" style="padding:40px;text-align:center" class="serif"><em>Chargement…</em></div>
 
@@ -1256,9 +1258,13 @@ function drawPPerso(){const b=$('#pperso');if(!b||!S.profile)return;b.innerHTML=
  const l2=el('div','mute','🎵 Ma chanson du moment');l2.style.cssText='margin-top:10px;font-size:13px';const so=el('input');so.placeholder='Ex. : Aya Nakamura – Djadja';so.maxLength=80;so.value=p.song||'';so.onchange=async()=>{S.profile={...S.profile,song:so.value.trim()};await store()};
  b.append(l1,sel,l2,so)}
 {const _rp6=renderProf;renderProf=function(){_rp6.apply(this,arguments);try{drawPPerso()}catch(e){}}}
-{const _op=openProfile;openProfile=function(u){if(u===uid&&S.profile)PUB[uid]={...(PUB[uid]||{}),...S.profile,uid};_op.apply(this,arguments);try{const p=u===uid?{...(PUB[uid]||{}),...S.profile}:pub(u),card=$('#modal .card');if(!card)return;
- if(p.banner){const bn=el('div','pbanner pbv');bn.style.backgroundImage='url("'+p.banner+'")';card.prepend(bn)}
- const extra=el('div','pextra');if(p.fav)extra.append(el('div','','📚 Matière préférée : '+p.fav));if(p.song)extra.append(el('div','','🎵 En boucle : '+p.song));if(p.streak)extra.append(el('div','','🔥 Flamme : '+p.streak+' jour'+(p.streak>1?'s':'')));if(extra.children.length){const mh=$('#mh');mh&&mh.after(extra)}}catch(e){}}}
+{const _op=openProfile;openProfile=function(u){if(u===uid&&S.profile)PUB[uid]={...(PUB[uid]||{}),...S.profile,uid};_op.apply(this,arguments);try{const p=u===uid?{...(PUB[uid]||{}),...S.profile}:pub(u),card=$('#modal .card'),mh=$('#mh');if(!card||!mh)return;card.classList.add('pcard');mh.style.display='none';
+ const hd=el('div','phead');const bn=el('div','pbn');if(p.banner)bn.style.backgroundImage='url("'+p.banner+'")';hd.append(bn);
+ const av=avEl(p,104);av.classList.add('pav');hd.append(av);hd.append(el('div','pname',p.first||'@'+p.username),el('div','puser','@'+p.username));
+ const inf=[FIL[p.filiere],p.annee!=null&&p.annee!==''?ANL(p.annee):'',p.classe].filter(Boolean).join(' · ');if(inf)hd.append(el('div','pinf',inf));if(p.bio)hd.append(el('div','pbio',p.bio));
+ const st=el('div','pstats');const S1=(n,l)=>{const d=el('div','');d.append(el('b','',String(n)),el('span','',l));st.append(d)};let np=0;try{np=POSTS.filter(x=>x.uid===u).length}catch(e){}S1(np,'Publications');if(u===uid){try{S1(friends().length,'Amis')}catch(e){}}S1('🔥 '+(p.streak||0),'Flamme');hd.append(st);
+ const ch=el('div','pchips');if(p.fav)ch.append(el('span','pchip','📚 '+p.fav));if(p.song)ch.append(el('span','pchip','🎵 '+p.song));if(ch.children.length)hd.append(ch);
+ card.prepend(hd);const mb=$('#mb');if(mb){const ab=mb.firstElementChild;if(ab&&ab.classList.contains('row')&&ab.querySelector('button')){ab.classList.add('pacts');hd.append(ab)}const t=el('div','ptitle','Publications');mb.prepend(t)}}catch(e){}}}
 
 /* ===== Ouvrir une conversation : toujours en bas ===== */
 function stickBottom(sel){const m=$(sel);if(!m)return null;const st={on:true};const near=()=>m.scrollHeight-m.scrollTop-m.clientHeight<120;let prog=false;
