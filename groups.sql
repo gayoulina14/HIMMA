@@ -1,4 +1,5 @@
 -- Himma : groupes de discussion entre amis (à coller dans Supabase > SQL Editor > Run)
+-- Version 2 : corrige la création d'un groupe.
 -- Seuls les membres d'un groupe peuvent lire et écrire ses messages.
 
 create or replace function public.himma_gc_member(g text, u text)
@@ -38,7 +39,7 @@ returns boolean language sql stable as $$
     -- groupes entre amis : gc/<groupe>/meta et gc/<groupe>/msgs/...
     when p ~ '^gc/[^/]+/meta$' then
       public.himma_gc_member(split_part(p, '/', 2), auth.uid()::text)
-      or (w and not public.himma_gc_exists(split_part(p, '/', 2)) and d->'members' ? auth.uid()::text)
+      or ((d->'members') ? auth.uid()::text and ((not w) or not public.himma_gc_exists(split_part(p, '/', 2))))
     when p like 'gc/%' then public.himma_gc_member(split_part(p, '/', 2), auth.uid()::text)
     else false
   end
