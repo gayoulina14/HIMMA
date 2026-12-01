@@ -175,6 +175,7 @@ main{overflow-x:hidden}
 .pthumbs{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.pth{position:relative;width:64px;height:64px;border-radius:10px;background:center/cover}.pth button{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:0;background:#3b2f26;color:#fff;font-size:11px;cursor:pointer}
 .icar{position:relative;margin:8px 0}.ictr{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:12px;scrollbar-width:none}.ictr::-webkit-scrollbar{display:none}.ictr img{flex:none;width:100%;scroll-snap-align:center;aspect-ratio:4/5;object-fit:cover}.icd{display:flex;justify-content:center;gap:5px;margin-top:6px}.icd i{width:6px;height:6px;border-radius:50%;background:var(--line)}.icd i.on{background:var(--txt)}.icn{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;border-radius:999px;padding:2px 8px}
 .dmb:has(>.dmq),.dmb:has(>.dmsn){flex-wrap:wrap}.dmb>.dmq,.dmb>.dmsn{flex-basis:100%}.cmc>.dmq{max-width:100%}
+#dmm .dmb,#gmsgs .cmc{touch-action:pan-y}.dmb.swok::before,.cmc.swok::before{content:'↩︎';position:absolute;left:-26px;top:50%;transform:translateY(-50%);font-size:18px;color:#7b1e2e}#dmm .dmb,#gmsgs .cmc{position:relative}
 </style></head><body>
 <div id="boot" style="padding:40px;text-align:center" class="serif"><em>Chargement…</em></div>
 
@@ -1282,10 +1283,11 @@ function setRpl(m,group){const o={id:m._id,u:m.u,text:String(m.text||(m.voice?'�
 function drawRplBar(sel,o,clear){const inp=$(sel);if(!inp)return;const row=inp.closest('.row')||inp.parentNode;let bar=row.parentNode.querySelector('.rplbar');if(!o){bar&&bar.remove();return}if(!bar){bar=el('div','rplbar');row.parentNode.insertBefore(bar,row)}bar.innerHTML='';const t=el('div','rplt');t.append(el('b','','↩︎ Réponse à '+rplName(o.u)),el('div','',o.text));const x=el('button','','✕');x.onclick=()=>{clear();bar.remove()};bar.append(t,x);inp.focus()}
 function quoteEl(q,list,box){const d=el('div','dmq');d.append(el('b','',rplName(q.u)),el('div','',q.text));d.onclick=ev=>{ev.stopPropagation();const t=box&&box.querySelector('[data-mid="'+q.id+'"]');if(t){t.scrollIntoView({block:'center',behavior:'smooth'});t.classList.add('mflash');setTimeout(()=>t.classList.remove('mflash'),1200)}};return d}
 {const _da=dmAdd;dmAdd=async function(o){if(RPL){o={...o,replyTo:RPL};RPL=null;drawRplBar('#dmin',null)}return _da.call(this,o)}}
-function swipeReply(box,sel,getMsg,group){let x0=0,y0=0,tg=null;box.addEventListener('touchstart',e=>{tg=e.target.closest(sel);if(!tg)return;const p=e.touches[0];x0=p.clientX;y0=p.clientY;if(x0<40)tg=null},{passive:true});
- box.addEventListener('touchmove',e=>{if(!tg)return;const p=e.touches[0],dx=p.clientX-x0,dy=p.clientY-y0;if(Math.abs(dy)>Math.abs(dx)){tg.style.transform='';return}if(dx>0)tg.style.transform='translateX('+Math.min(dx,80)+'px)'},{passive:true});
- box.addEventListener('touchend',e=>{if(!tg)return;const p=e.changedTouches[0],dx=p.clientX-x0,dy=p.clientY-y0;tg.style.transition='transform .15s';tg.style.transform='';setTimeout(()=>{if(tg)tg.style.transition=''},160);if(dx>60&&Math.abs(dy)<50){const m=getMsg(tg.dataset.mid);if(m){try{navigator.vibrate&&navigator.vibrate(10)}catch(_){}setRpl(m,group)}}tg=null},{passive:true})}
-{const gs=$('#gsend');if(gs){const _g=gs.onclick;gs.onclick=function(){const r=_g&&_g.apply(this,arguments);GRPL=null;drawRplBar('#gin',null);return r}}}
+function swipeReply(box,sel,getMsg,group){if(!box)return;let st=null;
+ box.addEventListener('pointerdown',e=>{const tg=e.target.closest(sel);if(!tg||e.button>0)return;if(e.pointerType==='touch'&&e.clientX<30)return;st={tg,x0:e.clientX,y0:e.clientY,id:e.pointerId,on:false}});
+ box.addEventListener('pointermove',e=>{if(!st||e.pointerId!==st.id)return;const dx=e.clientX-st.x0,dy=e.clientY-st.y0;if(!st.on){if(Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)){st=null;return}if(dx>10&&dx>Math.abs(dy)){st.on=true;try{st.tg.setPointerCapture(e.pointerId)}catch(_){}}else return}st.tg.style.transform='translateX('+Math.max(0,Math.min(dx,90))+'px)';st.tg.classList.toggle('swok',dx>60)});
+ const end=e=>{if(!st)return;const s=st;st=null;const dx=e.clientX-s.x0;s.tg.style.transition='transform .18s';s.tg.style.transform='';s.tg.classList.remove('swok');setTimeout(()=>{s.tg.style.transition=''},200);if(s.on&&dx>60){const m=getMsg(s.tg.dataset.mid);if(m){try{navigator.vibrate&&navigator.vibrate(10)}catch(_){}setRpl(m,group)}}};
+ box.addEventListener('pointerup',end);box.addEventListener('pointercancel',e=>{if(st){st.tg.style.transform='';st=null}})}
 swipeReply($('#dmm'),'.dmb',id=>DMM.find(x=>x._id===id),false);
 {const gm=$('#gmsgs');if(gm)swipeReply(gm,'.cmc',id=>(typeof MS!=='undefined'?MS:[]).find(x=>x._id===id),true)}
 /* ===== À la une ===== */
@@ -1346,7 +1348,7 @@ function dmBack(){DMU=null;try{dmoff&&dmoff()}catch(e){}dmoff=null;DMM=[];DSTK='
 {const _dd2=drawDM;drawDM=function(){_dd2.apply(this,arguments);try{dmMode();const h=$('#dmh');if(DMU&&h&&!h.querySelector('.dmback')){const b=el('button','dmback','‹');b.title='Retour';b.onclick=dmBack;h.prepend(b)}}catch(e){}}}
 {const _dsx=drawSocial;drawSocial=function(){const r=_dsx.apply(this,arguments);try{dmMode()}catch(e){}return r}}
 {const _gs=go;go=function(){const r=_gs.apply(this,arguments);try{dmMode()}catch(e){}return r}}
-{const t=$('#dmt');if(t){let x0=0,y0=0,ok=false;t.addEventListener('touchstart',e=>{const p=e.touches[0];x0=p.clientX;y0=p.clientY;ok=x0<60||!e.target.closest('input,textarea,audio')},{passive:true});
+{const t=$('#dmt');if(t){let x0=0,y0=0,ok=false;t.addEventListener('touchstart',e=>{const p=e.touches[0];x0=p.clientX;y0=p.clientY;ok=x0<30||!e.target.closest('input,textarea,audio,.dmb')},{passive:true});
  t.addEventListener('touchend',e=>{if(!ok||!MQ7.matches||!DMU)return;const p=e.changedTouches[0],dx=p.clientX-x0,dy=p.clientY-y0;if(dx>90&&Math.abs(dy)<70)dmBack()},{passive:true})}}
 /* ===== Notes d'humeur ===== */
 const stNote=u=>{const n=(STO[u]||[]).find(s=>s.id==='note');return n&&n.exp>Date.now()&&n.note?n:null};
