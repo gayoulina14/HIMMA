@@ -98,7 +98,7 @@ main{padding:34px 40px;max-width:1200px;width:100%}
 :root[data-pal="sable"]:not([data-theme="dark"]){--bg:#f6efe3;--card:#fffaf0;--side:#ece0c8;--line:#e0d2b6;--txt:#4a3623;--mute:#8d7a62;--acc:#5a432b}
 :root[data-pal="rose"]:not([data-theme="dark"]){--bg:#fbf1ee;--card:#fffaf8;--side:#f4e3df;--line:#ecd5cf;--txt:#4a2f2f;--mute:#9a7f7a;--acc:#8f4a4a}
 :root[data-pal="sauge"]:not([data-theme="dark"]){--bg:#f1f3ea;--card:#fbfcf6;--side:#e5e9d8;--line:#d7dcc4;--txt:#2f3a2c;--mute:#7a8570;--acc:#4f6b45}
-:root[data-pal="cacao"]{--bg:#2b211b;--card:#362a22;--side:#241b16;--line:#4a3b31;--txt:#f3e8da;--mute:#b3a393;--acc:#e8d9c3}
+:root[data-pal="marine"]{--bg:#0f1b2d;--card:#16263d;--side:#0b1523;--line:#26395a;--txt:#f2ece1;--mute:#9cadc4;--acc:#e6d3ae}:root[data-pal="marine"] .btn:not(.ghost){background:#e6d3ae;color:#0f1b2d}:root[data-pal="cacao"]{--bg:#2b211b;--card:#362a22;--side:#241b16;--line:#4a3b31;--txt:#f3e8da;--mute:#b3a393;--acc:#e8d9c3}
 #tour{position:fixed;inset:0;background:#0007;z-index:85;display:grid;place-items:center;padding:20px}#tour .card{width:min(440px,100%);text-align:center;padding:28px 24px}#tour .tic svg{width:46px;height:46px;fill:none;stroke:var(--txt);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}#tour .tic .lg{font-family:'Lora',serif;font-style:italic;font-weight:600;font-size:40px}#tour h3{font-size:28px;margin:10px 0 8px}#tour p{color:var(--mute);margin:0 0 16px}.tdots{display:flex;gap:6px;justify-content:center;margin-bottom:18px}.tdots span{width:7px;height:7px;border-radius:50%;background:var(--line)}.tdots span.on{background:var(--txt)}
 .mgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-bottom:16px}.mgc{text-align:center;padding:18px}.mgn{font-size:40px;line-height:1}#mgrb>.card{margin-bottom:16px}.mgp{background:var(--side);border-radius:999px;padding:4px 12px;font-size:13px}.mgi{padding:8px 0;border-top:1px solid var(--line)}.mgi:first-of-type{border-top:0}
 @media(max-width:820px){
@@ -165,6 +165,7 @@ main{overflow-x:hidden}
 @media(max-width:700px){aside{height:auto!important;min-height:0!important;max-height:none!important;flex:none}#app{grid-template-rows:auto;grid-auto-rows:auto;align-items:start;min-height:0}main .top{margin-top:0}}
 .story{position:relative}@media(max-width:700px){#home #cal .d>*:not(.pill){display:none!important}}
 #dmm .dmnote{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 12px;font-style:italic;color:var(--mute);max-width:240px}
+.pbanner{height:120px;border-radius:14px;background:var(--side) center/cover no-repeat;display:flex;align-items:center;justify-content:center}.pbanner.pbv{height:130px;margin:-6px -6px 12px}.pextra{display:flex;flex-direction:column;gap:4px;margin-top:12px;font-size:14px;color:var(--txt)}
 </style></head><body>
 <div id="boot" style="padding:40px;text-align:center" class="serif"><em>Chargement…</em></div>
 
@@ -262,6 +263,7 @@ main{overflow-x:hidden}
       <div class="card hide" id="vacard"><h3>Aperçu <em>étudiant</em></h3><p class="mute">Réservé à la créatrice et aux responsables : voir Campus comme un étudiant d’une autre année de ta filière, pour y déposer des fiches. Ton compte et ton espace personnel ne changent pas.</p><div style="display:grid;gap:8px"><select id="vaf"></select><select id="vay"></select><select id="vacs"></select><button class="btn" id="vago">Voir comme cet étudiant</button></div></div>
       <div class="card span2"><h3>Mes publications</h3><div id="myposts"></div></div>
       <div class="card"><h3>Langue</h3><select id="plang" data-nt="1"><option value="fr">Français</option><option value="en">English</option><option value="es">Español</option></select><p class="mute" style="margin:10px 0 0;font-size:13px">Les fiches et les cours restent dans leur langue d’origine.</p></div>
+      <div class="card span2" id="ppersoc"><h3>Mon profil <em>perso</em></h3><div id="pperso"></div></div>
       <div class="card"><h3>Apparence</h3><select id="ptheme"><option value="">Automatique</option><option value="light">Clair</option><option value="dark">Sombre</option></select><div class="mute" style="margin:14px 0 8px">Couleurs</div><div class="pals" id="pals"></div></div>
       <div class="card"><h3>Couleurs du <em>calendrier</em></h3><p class="mute" style="margin-top:0">Touche une couleur pour la changer. Les cours prennent la couleur de leur matière ; examens, oraux, devoirs et événements personnels ont chacun la leur.</p><div id="colw"></div></div>
     </div>
@@ -865,7 +867,7 @@ $('#fmini').onclick=()=>{$('#fsc').classList.remove('hide');drawFocus()};$('#bcl
 /* social */
 let sosub=0,lastPub='',POSTS=[],stab='feed',pimg='',SRU=null;const FRA={},FRB={},PUB={};
 let lastEx='';function syncEx(){if(!S.profile)return;const L=S.events.filter(e=>isExam(e)&&e.date>=iso(new Date())).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,6).map(e=>({title:e.title,date:e.date,time:e.time||'',m:e.m||''})),j=JSON.stringify(L);if(j!==lastEx){lastEx=j;db.doc('ex/'+uid).set({uid,list:L}).catch(()=>{})}}
-function syncPub(){syncEx();if(!S.profile)return;const p=S.profile,pb=JSON.stringify({uid,username:p.username,fl:String(p.first||'').toLowerCase(),first:p.first,photo:p.photo||'',filiere:p.filiere||'',annee:p.annee||'',classe:p.classe||'',bio:p.bio||'',streak:streak(),...(p.multi&&p.multi.mats?{myears:p.multi.years||null,mcls:(()=>{const o=[],s=new Set();[1,2].forEach(n=>(p.multi.mats[n]||[]).forEach(x=>{const k=x.y+'|'+x.m+'|'+x.c;if(!s.has(k)){s.add(k);o.push([String(x.y),x.m,String(x.c)])}}));return o})()}:{})});if(pb!==lastPub){lastPub=pb;db.doc('pub/'+uid).set(JSON.parse(pb)).catch(()=>{})}}
+function syncPub(){syncEx();if(!S.profile)return;const p=S.profile,pb=JSON.stringify({uid,username:p.username,fl:String(p.first||'').toLowerCase(),first:p.first,photo:p.photo||'',filiere:p.filiere||'',annee:p.annee||'',classe:p.classe||'',bio:p.bio||'',banner:p.banner||'',fav:p.fav||'',song:p.song||'',streak:streak(),...(p.multi&&p.multi.mats?{myears:p.multi.years||null,mcls:(()=>{const o=[],s=new Set();[1,2].forEach(n=>(p.multi.mats[n]||[]).forEach(x=>{const k=x.y+'|'+x.m+'|'+x.c;if(!s.has(k)){s.add(k);o.push([String(x.y),x.m,String(x.c)])}}));return o})()}:{})});if(pb!==lastPub){lastPub=pb;db.doc('pub/'+uid).set(JSON.parse(pb)).catch(()=>{})}}
 const store=()=>{syncPub();return _store()};
 const FRS=()=>Object.values(FRA).concat(Object.values(FRB)),other=f=>f.a===uid?f.b:f.a;
 const friends=()=>FRS().filter(f=>f.status==='ok').map(other),isFriend=u=>friends().includes(u);
@@ -1087,7 +1089,7 @@ const svgI=k=>'<svg viewBox="0 0 24 24">'+ICO[k]+'</svg>';
  const p=document.createElement('button');p.dataset.t='prof';p.title='Mon profil';p.setAttribute('aria-label','Mon profil');p.innerHTML='<span class="bav" id="bav"></span>';p.onclick=()=>go('prof');n.append(p)})();
 function bnavUpd(){const t=tab==='mgr'?'prof':tab;document.querySelectorAll('#bnav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));const a=$('#bav');if(a&&S.profile){a.innerHTML='';if(S.profile.photo){const i=new Image();i.src=S.profile.photo;a.append(i)}else a.textContent=(S.profile.first||'?')[0].toUpperCase()}}
 /* thèmes de couleur */
-const PALS=[['','Crème','#f3ecde','#3b2f26'],['sable','Sable','#ece0c8','#5a432b'],['rose','Rose','#f4e3df','#8f4a4a'],['sauge','Sauge','#e5e9d8','#4f6b45'],['cacao','Cacao','#2b211b','#e8d9c3']];
+const PALS=[['','Crème','#f3ecde','#3b2f26'],['sable','Sable','#ece0c8','#5a432b'],['rose','Rose','#f4e3df','#8f4a4a'],['sauge','Sauge','#e5e9d8','#4f6b45'],['cacao','Cacao','#2b211b','#e8d9c3'],['marine','Bleu marine','#14233a','#e6d3ae']];
 function drawPals(){const b=$('#pals');if(!b||!S.profile)return;b.innerHTML='';const cur=S.profile.pal||'';PALS.forEach(([k,n,bg,fg])=>{const s=el('button','pal'+(cur===k?' on':''));s.title=n;s.setAttribute('aria-label',n);s.style.background=bg;s.innerHTML='<i style="background:'+fg+'"></i>';s.onclick=()=>{S.profile={...S.profile,pal:k};store();render()};b.append(s)})}
 /* commentaires sous un fichier */
 function vComments(x){const box=$('#vcm');box.innerHTML='<div class="vcw"><div id="vcl"></div><div class="igin" style="margin:14px 0 0;width:100%"><input id="vci" maxlength="300" placeholder="Ajouter un commentaire…"><button class="btn sm" id="vcs" disabled>Envoyer</button></div></div>';
@@ -1242,6 +1244,21 @@ function evDetail(e){const m=$('#modal');m.classList.remove('hide');m.innerHTML=
   const d=$('#evd');if(e.desc)d.textContent=e.desc;else{d.className='mute';d.textContent='Aucun détail (salle, remarque…). Tu peux en ajouter avec « Modifier ».'}
   $('#evx').onclick=()=>m.classList.add('hide');$('#eve').onclick=()=>edit(e)}
 initWelcome();
+
+/* ===== Profil perso : bannière, matière préférée, chanson du moment ===== */
+function drawPPerso(){const b=$('#pperso');if(!b||!S.profile)return;b.innerHTML='';const p=S.profile;
+ const bn=el('div','pbanner');if(p.banner)bn.style.backgroundImage='url("'+p.banner+'")';else bn.append(el('span','mute','Aucune bannière'));b.append(bn);
+ const r=el('div','row');r.style.cssText='gap:8px;flex-wrap:wrap;margin:10px 0';const lab=el('label','btn ghost sm','🖼️ '+(p.banner?'Changer la bannière':'Ajouter une bannière')),inp=el('input');inp.type='file';inp.accept='image/*';inp.className='hide';lab.append(inp);r.append(lab);
+ inp.onchange=async()=>{const f=inp.files[0];if(!f)return;lab.firstChild.textContent='Envoi…';try{const A=await claude.use('assets'),bl=await toBlob(f),x=await A.upload(bl,{type:'image/jpeg'});S.profile={...S.profile,banner:x.url};await store();render();note('Bannière ajoutée ✓')}catch(e){note('Envoi impossible pour l’instant.');drawPPerso()}};
+ if(p.banner){const d=el('button','btn ghost sm','Retirer');d.onclick=async()=>{S.profile={...S.profile,banner:''};await store();render()};r.append(d)}
+ const v=el('button','btn ghost sm','👀 Voir mon profil');v.onclick=()=>{PUB[uid]={...(PUB[uid]||{}),...S.profile,uid};openProfile(uid)};r.append(v);b.append(r);
+ const l1=el('div','mute','📚 Ma matière préférée');l1.style.cssText='margin-top:6px;font-size:13px';const sel=el('select');sel.append(new Option('—',''));let L=[];try{L=matList()}catch(e){}[...new Set(L)].forEach(m=>sel.append(new Option(m,m)));if(p.fav&&!L.includes(p.fav))sel.append(new Option(p.fav,p.fav));sel.value=p.fav||'';sel.onchange=async()=>{S.profile={...S.profile,fav:sel.value};await store()};
+ const l2=el('div','mute','🎵 Ma chanson du moment');l2.style.cssText='margin-top:10px;font-size:13px';const so=el('input');so.placeholder='Ex. : Aya Nakamura – Djadja';so.maxLength=80;so.value=p.song||'';so.onchange=async()=>{S.profile={...S.profile,song:so.value.trim()};await store()};
+ b.append(l1,sel,l2,so)}
+{const _rp6=renderProf;renderProf=function(){_rp6.apply(this,arguments);try{drawPPerso()}catch(e){}}}
+{const _op=openProfile;openProfile=function(u){if(u===uid&&S.profile)PUB[uid]={...(PUB[uid]||{}),...S.profile,uid};_op.apply(this,arguments);try{const p=u===uid?{...(PUB[uid]||{}),...S.profile}:pub(u),card=$('#modal .card');if(!card)return;
+ if(p.banner){const bn=el('div','pbanner pbv');bn.style.backgroundImage='url("'+p.banner+'")';card.prepend(bn)}
+ const extra=el('div','pextra');if(p.fav)extra.append(el('div','','📚 Matière préférée : '+p.fav));if(p.song)extra.append(el('div','','🎵 En boucle : '+p.song));if(p.streak)extra.append(el('div','','🔥 Flamme : '+p.streak+' jour'+(p.streak>1?'s':'')));if(extra.children.length){const mh=$('#mh');mh&&mh.after(extra)}}catch(e){}}}
 
 /* ===== Ouvrir une conversation : toujours en bas ===== */
 function stickBottom(sel){const m=$(sel);if(!m)return null;const st={on:true};const near=()=>m.scrollHeight-m.scrollTop-m.clientHeight<120;let prog=false;
