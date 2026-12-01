@@ -135,6 +135,15 @@ module.exports = async (req, res) => {
       if (!d || d.uid !== me || d.vis === 'private' || !recent(d.t) || !(await firstTime(sk, path))) return res.json({ sent: 0 });
       sent = await sendTo(sk, keys, await friendsOf(sk, me), 'post', { title: 'Himma', body: '📝 ' + name + ' a publié dans le fil' + (d.text ? ' : ' + short(d.text, 110) : d.img ? ' (photo)' : ''), url: '/#feed', tag: 'post', icon });
     }
+    else if (b.kind === 'dm' && /^gc\//.test(path)) {
+      const m = path.match(/^gc\/([^/]+)\/msgs\/([^/]+)$/);
+      const meta = m && await getDoc(sk, 'gc/' + m[1] + '/meta');
+      if (!meta || !(meta.members || []).includes(me)) return res.status(400).json({ error: 'bad' });
+      const d = await getDoc(sk, path);
+      if (!d || d.u !== me || !recent(d.t) || !(await firstTime(sk, path))) return res.json({ sent: 0 });
+      const body = d.text ? short(d.text, 130) : d.file ? (d.file.img ? '📷 Photo' : '📎 ' + short(d.file.name, 60)) : d.voice ? '🎤 Message vocal' : d.sticker ? String(d.sticker).slice(0, 8) : 'Nouveau message';
+      sent = await sendTo(sk, keys, (meta.members || []).filter(u => u !== me), 'dm', { title: 'Himma', body: '💬 ' + name + ' dans ' + short(meta.name, 30) + ' : ' + body, url: '/#dm=g:' + m[1], tag: 'gc-' + m[1], icon });
+    }
     else if (b.kind === 'dm') {
       const m = path.match(/^dm\/([^/]+)\/msgs\/([^/]+)$/);
       const pair = m ? m[1].split('_') : [];
