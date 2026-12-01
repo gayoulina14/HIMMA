@@ -143,7 +143,7 @@ module.exports = async (req, res) => {
       if (!d || d.u !== me || !recent(d.t) || !(await firstTime(sk, path))) return res.json({ sent: 0 });
       const other = pair.find(x => x !== me);
       const body = d.text ? short(d.text, 140) : d.file ? (d.file.img ? '📷 Photo' : '📎 ' + short(d.file.name, 60)) : d.sticker ? String(d.sticker).slice(0, 8) : d.voice ? '🎤 Message vocal' : 'Nouveau message';
-      sent = await sendTo(sk, keys, [other], 'dm', { title: 'Himma', body: d.story ? '💬 ' + name + ' a répondu à ta story : ' + body : '💬 ' + name + ' : ' + body, url: '/#dm=' + me, tag: 'dm-' + me, icon });
+      sent = await sendTo(sk, keys, [other], 'dm', { title: 'Himma', body: d.story ? '💬 ' + name + ' a répondu à ta story : ' + body : d.noteRef ? '💬 ' + name + ' a répondu à ta note : ' + body : '💬 ' + name + ' : ' + body, url: '/#dm=' + me, tag: 'dm-' + me, icon });
     }
     else if (b.kind === 'realreact') {
       const m = path.match(/^sr\/([^/]+)\/(real-\d{4}-\d{2}-\d{2})_([^/]+)$/);
