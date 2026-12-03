@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Himma</title>
 <link rel="icon" type="image/png" href="/icons/icon-192.png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
@@ -183,6 +183,7 @@ main{overflow-x:hidden}
 .faq{border-bottom:1px solid var(--line);padding:10px 0}.faq summary{cursor:pointer;font-weight:600;list-style:none}.faq summary::before{content:'＋ ';color:var(--mute)}.faq[open] summary::before{content:'－ '}.faq p{margin:8px 0 0;color:var(--mute);line-height:1.5}
 .bugr{display:flex;gap:10px;align-items:flex-start;border-top:1px solid var(--line);padding:10px 0}.bugr>div{flex:1;min-width:0}.bugr p{margin:6px 0 0;white-space:pre-wrap}
 .lkc{cursor:pointer;font-weight:600;color:var(--txt)}.lkc:hover{text-decoration:underline}
+html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
 </style></head><body>
 <div id="boot" style="padding:40px;text-align:center" class="serif"><em>Chargement…</em></div>
 
@@ -1261,6 +1262,10 @@ function evDetail(e){const m=$('#modal');m.classList.remove('hide');m.innerHTML=
   const d=$('#evd');if(e.desc)d.textContent=e.desc;else{d.className='mute';d.textContent='Aucun détail (salle, remarque…). Tu peux en ajouter avec « Modifier ».'}
   $('#evx').onclick=()=>m.classList.add('hide');$('#eve').onclick=()=>edit(e)}
 initWelcome();
+
+/* ===== Pas de zoom (double toucher / pincement) ===== */
+document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});document.addEventListener('gesturechange',e=>e.preventDefault(),{passive:false});
+{let last=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-last<320&&!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault();last=n},{passive:false})}
 
 function likersDlg(L){dlgBox((c,end)=>{c.style.maxHeight='80vh';c.style.overflow='auto';c.append(el('h3','serif','♥ '+L.length+' j’aime'));L.slice().reverse().forEach(u=>{const p=u===uid?S.profile:pub(u),r=el('div','evl');r.style.cssText='display:flex;align-items:center;gap:10px;padding:7px 0;cursor:pointer';r.append(avEl(p,36),el('span','',(p.first||'')+(p.username?' · @'+p.username:'')));r.onclick=()=>{end(0);if(u!==uid)openProfile(u)};c.append(r)});const x=el('button','btn ghost','Fermer');x.style.cssText='width:100%;margin-top:10px';x.onclick=()=>end(0);c.append(x)})}
 /* ===== Icônes uniformes ===== */
