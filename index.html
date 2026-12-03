@@ -1283,7 +1283,7 @@ function gsLocal(q){const T=nz(q).split(/\s+/).filter(Boolean),M=s=>{const n=nz(
  (S.events||[]).forEach(e=>{if(M(e.title+' '+(e.m||'')))R.ev.push({label:(isExam(e)?'📌 ':'')+e.title,sub:'Mon calendrier · '+fmt(e.date)+(e.time?' · '+e.time:''),date:e.date,fn:()=>{go('perso');ptab2='cal';psel=e.date;pcur=parse(e.date);drawPerso()}})});
  const today=iso(new Date());R.ev.sort((a,b)=>(a.date<today)-(b.date<today)||(a.date<today?b.date.localeCompare(a.date):a.date.localeCompare(b.date)));
  // publications
- (POSTS||[]).forEach(p=>{if(p.text&&M(p.text)){const a=pub(p.uid);R.posts.push({label:p.text.slice(0,80),sub:'Publication de @'+(a.username||'…'),fn:()=>{go('soc');stab='feed';drawSocial()}})}});
+ (POSTS||[]).forEach(p=>{if(!(p.uid===uid||p.vis==='public'||((p.vis||'friends')==='friends'&&friends().includes(p.uid))))return;if(p.text&&M(p.text)){const a=pub(p.uid);R.posts.push({label:p.text.slice(0,80),sub:'Publication de @'+(a.username||'…'),fn:()=>{go('soc');stab='feed';drawSocial()}})}});
  return R}
 async function gsRemote(q,id){const out={ppl:[],msgs:[]};try{const ql=q.trim().replace(/^@/,'').toLowerCase();if(ql.length>=2){const rs=await db.collection('pub').where('username','>=',ql).where('username','<=',ql+'').orderBy('username').limit(6).get();rs.docs.forEach(d=>{const x=d.data();if(x.uid&&x.uid!==uid&&!friends().includes(x.uid)){PUB[x.uid]=x;out.ppl.push({label:x.first||'@'+x.username,sub:'@'+x.username+(x.school?' · '+x.school:''),av:avEl(x,32),fn:()=>openProfile(x.uid)})}})}}catch(e){}
  try{if(q.trim().length>=3&&window.HIMMA_SB){const sb=window.HIMMA_SB,pat='%'+q.trim().replace(/[%_]/g,'')+'%';const mine=new Set(myIds());
