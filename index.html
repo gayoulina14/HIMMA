@@ -185,6 +185,7 @@ main{overflow-x:hidden}
 .lkc{cursor:pointer;font-weight:600;color:var(--txt)}.lkc:hover{text-decoration:underline}
 html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
 .psch{font-size:14px;font-weight:600;margin-top:6px}
+.gss{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:12px 4px 4px}.gss:first-child{margin-top:2px}.gsr{display:flex;align-items:center;gap:10px;padding:8px 8px;border-radius:10px;cursor:pointer}.gsr:hover{background:var(--side)}.gst{min-width:0;flex:1}.gst b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gst .mute{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gsempty{padding:10px}#sres{max-height:75vh}
 </style></head><body>
 <div id="boot" style="padding:40px;text-align:center" class="serif"><em>Chargement…</em></div>
 
@@ -1264,6 +1265,38 @@ function evDetail(e){const m=$('#modal');m.classList.remove('hide');m.innerHTML=
   const d=$('#evd');if(e.desc)d.textContent=e.desc;else{d.className='mute';d.textContent='Aucun détail (salle, remarque…). Tu peux en ajouter avec « Modifier ».'}
   $('#evx').onclick=()=>m.classList.add('hide');$('#eve').onclick=()=>edit(e)}
 initWelcome();
+/* ===== Recherche globale ===== */
+let GSQ=0,GST=null;
+function gsSec(b,ic,title,L){if(!L.length)return;const h=el('div','gss');h.innerHTML=icon(ic)+' ';h.append(document.createTextNode(title));b.append(h);L.slice(0,6).forEach(r=>{const d=el('div','gsr');if(r.av)d.append(r.av);const t=el('div','gst');t.append(el('b','',r.label));if(r.sub)t.append(el('div','mute',r.sub));d.append(t);d.onmousedown=e=>e.preventDefault();d.onclick=()=>{$('#srch').value='';$('#sres').classList.add('hide');$('#srch').blur();r.fn()};b.append(d)})}
+function gsLocal(q){const T=nz(q).split(/\s+/).filter(Boolean),M=s=>{const n=nz(s);return T.every(t=>n.includes(t))};const R={ppl:[],conv:[],files:[],ev:[],folders:[],posts:[]};
+ // personnes (amis)
+ friends().forEach(u=>{const p=pub(u);if(M((p.first||'')+' '+(p.username||'')))R.ppl.push({label:p.first||'@'+p.username,sub:'@'+(p.username||'')+(p.school?' · '+p.school:''),av:avEl(p,32),fn:()=>openProfile(u)})});
+ // conversations : amis + groupes
+ Object.keys(GCM||{}).forEach(id=>{const g=GCM[id];if(M(g.name||''))R.conv.push({label:g.name,sub:'Groupe · '+(g.members||[]).length+' membres',av:avEl(convPub('g:'+id),32),fn:()=>{go('soc');stab='msg';drawSocial();openDM('g:'+id)}})});
+ // fichiers perso + classes + bibliothèque
+ (S.pfiles||[]).forEach(f=>{if(M(f.name+' '+(f.mat||'')))R.files.push({label:f.name,sub:'Mon espace · '+(f.mat||'')+(f.cat?' › '+f.cat:''),fn:()=>openDoc(f)})});
+ const seen=new Set();myIds().filter(i=>G[i]).forEach(i=>{const g=G[i],sub=gtitle(g);(FA[i]||[]).forEach(f=>{if(seen.has(f.asset||f.url))return;if(M(f.name+' '+(f.mat||''))){seen.add(f.asset||f.url);R.files.push({label:f.name,sub:sub+' · '+(f.mat||'')+' › '+(f.cat||'Chapitres'),fn:()=>openDoc(f)})}});
+  g.events.forEach(e=>{if(M(e.title+' '+(e.m||'')))R.ev.push({label:(isExam(e)?'📌 ':'')+e.title,sub:sub+' · '+fmt(e.date)+(e.time?' · '+e.time:''),date:e.date,fn:()=>jump(i,{ev:e.date})})});
+  const SS=SG(g);[1,2].forEach(n=>(SS[n]||[]).forEach(m=>{if(M(m))R.folders.push({label:m,sub:sub+' · Semestre '+n,fn:()=>jump(i,{sem:n,mat:m})})}))});
+ (GALL||[]).forEach(f=>{if(seen.has(f.asset||f.url))return;if(M(f.name+' '+(f.mat||''))){seen.add(f.asset||f.url);R.files.push({label:f.name,sub:'Bibliothèque'+(f.mat?' · '+f.mat:''),fn:()=>openDoc(f)})}});
+ // mon calendrier
+ (S.events||[]).forEach(e=>{if(M(e.title+' '+(e.m||'')))R.ev.push({label:(isExam(e)?'📌 ':'')+e.title,sub:'Mon calendrier · '+fmt(e.date)+(e.time?' · '+e.time:''),date:e.date,fn:()=>{go('perso');ptab2='cal';psel=e.date;pcur=parse(e.date);drawPerso()}})});
+ const today=iso(new Date());R.ev.sort((a,b)=>(a.date<today)-(b.date<today)||(a.date<today?b.date.localeCompare(a.date):a.date.localeCompare(b.date)));
+ // publications
+ (POSTS||[]).forEach(p=>{if(p.text&&M(p.text)){const a=pub(p.uid);R.posts.push({label:p.text.slice(0,80),sub:'Publication de @'+(a.username||'…'),fn:()=>{go('soc');stab='feed';drawSocial()}})}});
+ return R}
+async function gsRemote(q,id){const out={ppl:[],msgs:[]};try{const ql=q.trim().replace(/^@/,'').toLowerCase();if(ql.length>=2){const rs=await db.collection('pub').where('username','>=',ql).where('username','<=',ql+'').orderBy('username').limit(6).get();rs.docs.forEach(d=>{const x=d.data();if(x.uid&&x.uid!==uid&&!friends().includes(x.uid)){PUB[x.uid]=x;out.ppl.push({label:x.first||'@'+x.username,sub:'@'+x.username+(x.school?' · '+x.school:''),av:avEl(x,32),fn:()=>openProfile(x.uid)})}})}}catch(e){}
+ try{if(q.trim().length>=3&&window.HIMMA_SB){const sb=window.HIMMA_SB,pat='%'+q.trim().replace(/[%_]/g,'')+'%';const mine=new Set(myIds());
+  const qs=[sb.from('docs').select('path,data').like('coll','dm/%/msgs').ilike('data->>text',pat).limit(15),sb.from('docs').select('path,data').like('coll','gc/%/msgs').ilike('data->>text',pat).limit(15),sb.from('docs').select('path,data').like('coll','groups/%/msgs').ilike('data->>text',pat).limit(30)];
+  const rr=await Promise.all(qs);rr.forEach(r=>(r.data||[]).forEach(x=>{const p=x.path.split('/'),d=x.data||{},who=d.u===uid?'Toi':(pub(d.u).first||'@'+(d.by||pub(d.u).username||'…'));
+   if(p[0]==='dm'){const o=p[1].split('_').find(z=>z!==uid);if(!o)return;const op=pub(o);out.msgs.push({t:d.t,label:d.text.slice(0,90),sub:'💬 '+(op.first||'@'+op.username)+' · '+who+' · '+fmtT(d.t),fn:()=>{go('soc');stab='msg';drawSocial();openDM(o)}})}
+   else if(p[0]==='gc'){const g=(GCM||{})[p[1]];if(!g)return;out.msgs.push({t:d.t,label:d.text.slice(0,90),sub:'👥 '+g.name+' · '+who+' · '+fmtT(d.t),fn:()=>{go('soc');stab='msg';drawSocial();openDM('g:'+p[1])}})}
+   else if(p[0]==='groups'&&mine.has(p[1])&&G[p[1]]){out.msgs.push({t:d.t,label:d.text.slice(0,90),sub:'🎓 '+(G[p[1]].name||p[1])+' · '+who+' · '+fmtT(d.t),fn:()=>{go('comm');openG(p[1]);ptab='chat';renderComm()}})}}));out.msgs.sort((a,b)=>b.t-a.t)}}catch(e){}
+ return out}
+function gsDraw(q,R,X){const b=$('#sres');b.innerHTML='';gsSec(b,'users','Personnes',[...R.ppl,...((X&&X.ppl)||[])]);gsSec(b,'chat','Conversations',R.conv);gsSec(b,'clip','Fichiers',R.files);gsSec(b,'pin','Calendrier',R.ev);gsSec(b,'book','Dossiers et matières',R.folders);gsSec(b,'chat','Messages',(X&&X.msgs)||[]);gsSec(b,'spark','Publications',R.posts);
+ if(!b.children.length)b.append(el('div','mute gsempty',X?'Aucun résultat pour « '+q+' ».':'Recherche…'))}
+$('#srch').placeholder='Rechercher dans Himma…';
+$('#srch').oninput=()=>{const q=$('#srch').value,b=$('#sres');b.classList.toggle('hide',!q.trim());if(!q.trim()){b.innerHTML='';return}const id=++GSQ,R=gsLocal(q);gsDraw(q,R,null);clearTimeout(GST);GST=setTimeout(async()=>{const X=await gsRemote(q,id);if(id===GSQ&&$('#srch').value===q)gsDraw(q,R,X)},350)};
 /* ===== Établissement (université / école) ===== */
 const SCHOOLS=['Universidad Europea','Alema'];
 function schoolPicker(cur){const w=el('div','schp'),pills=el('div','wpills'),oth=el('input');oth.placeholder='Écris le nom de ton établissement';oth.maxLength=60;oth.className='hide';oth.style.marginTop='8px';let val=cur||'';
@@ -1300,7 +1333,7 @@ function showTuto(){let i=0;const o=el('div','tuto');document.body.append(o);con
  const r=el('div','row');r.style.cssText='justify-content:space-between;margin-top:18px';const sk=el('button','btn ghost',i<TUTO.length-1?'Passer':'Retour');sk.onclick=()=>{if(i<TUTO.length-1)fin();else{i--;draw()}};const nx=el('button','btn',i<TUTO.length-1?'Suivant':'C’est parti !');nx.onclick=()=>{if(i<TUTO.length-1){i++;draw()}else fin()};r.append(sk,nx);c.append(r);o.append(c)};
  const fin=()=>{o.remove();S.tutoDone=1;store()};draw()}
 /* ===== Nouveautés ===== */
-const CHANGES=[{v:7,d:'Décembre 2026',items:['👥 Groupes de discussion entre amis','↩︎ Répondre à un message précis (glisse-le vers la droite)','⭐ « À la une » : garde tes meilleures stories sur ton profil','📷 Plusieurs photos dans une même publication','💬 Les nouveaux messages de ta classe s’affichent sur l’accueil','👤 Nouveau profil avec bannière, matière préférée et chanson','🎨 Nouveau thème bleu marine','❓ Aide et signalement de bugs dans ton profil']}];
+const CHANGES=[{v:8,d:'3 décembre 2026',items:['🔍 Recherche globale : trouve un ami, un fichier, un examen ou même un message depuis la barre « Rechercher »','🏫 Ton établissement sur ton profil','♥ Sur tes publications, touche les j’aime pour voir qui a aimé','📝 Notes plus longues','🚫 Plus de zoom quand on touche deux fois l’écran']},{v:7,d:'Décembre 2026',items:['👥 Groupes de discussion entre amis','↩︎ Répondre à un message précis (glisse-le vers la droite)','⭐ « À la une » : garde tes meilleures stories sur ton profil','📷 Plusieurs photos dans une même publication','💬 Les nouveaux messages de ta classe s’affichent sur l’accueil','👤 Nouveau profil avec bannière, matière préférée et chanson','🎨 Nouveau thème bleu marine','❓ Aide et signalement de bugs dans ton profil']}];
 function showNews(force){const L=CHANGES.filter(c=>force||c.v>(S.newsSeen||0));if(!L.length)return;dlgBox((c,end)=>{c.style.maxHeight='85vh';c.style.overflow='auto';const h=el('div','newsh');h.innerHTML=icon('spark');h.append(el('h3','serif','Nouveautés'));c.append(h);
  L.forEach(x=>{c.append(el('div','mute',x.d));const ul=el('ul','newsl');x.items.forEach(t=>ul.append(el('li','',t)));c.append(ul)});const ok=el('button','btn','Super !');ok.style.cssText='width:100%;margin-top:10px';ok.onclick=()=>end(1);c.append(ok)}).then(()=>{S.newsSeen=CHANGES[0].v;store()})}
 {let n=0;const w=()=>{if(uid&&S.profile&&db){setTimeout(()=>{if(!S.tutoDone&&!S.newsSeen&&S.profile.t0&&Date.now()-S.profile.t0<36e5){showTuto();S.newsSeen=CHANGES[0].v}else if(!S.tutoDone&&!S.newsSeen){S.tutoDone=1;showNews()}else showNews()},2500)}else if(++n<60)setTimeout(w,500)};w()}
