@@ -184,6 +184,7 @@ main{overflow-x:hidden}
 .bugr{display:flex;gap:10px;align-items:flex-start;border-top:1px solid var(--line);padding:10px 0}.bugr>div{flex:1;min-width:0}.bugr p{margin:6px 0 0;white-space:pre-wrap}
 .lkc{cursor:pointer;font-weight:600;color:var(--txt)}.lkc:hover{text-decoration:underline}
 html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
+.psch{font-size:14px;font-weight:600;margin-top:6px}
 </style></head><body>
 <div id="boot" style="padding:40px;text-align:center" class="serif"><em>Chargement…</em></div>
 
@@ -401,10 +402,11 @@ $('#create').onclick=async()=>{
   if(!f){er.textContent='Indique ton surnom.';return}
   if(!fil){er.textContent='Choisis ta filière.';return}
   if(!yr){er.textContent='Choisis ton année.';return}
+  if(WSCH&&!WSCH.get()){er.textContent='Choisis ton université ou ton école.';return}
   let WMV=null;if(WM){WMV=WM.get();if(WMV.err){er.textContent=WMV.err;return}}else if(!ckey(cls)){er.textContent='Écris ta classe.';return}
   try{const r=db.doc('usernames/'+u),s=await r.get();
     if(s.exists&&s.data().uid!==uid){er.textContent='Ce nom d’utilisateur est déjà pris.';return}
-    await r.set({uid});S.profile={t0:Date.now(),username:u,first:f,photo:pend.photo,filiere:fil,annee:yr,classe:WMV?WMV.cls:cls.trim(),...(WMV?{multi:WMV.val}:{})};if(fil==='kine'&&yr==='0')S.pmats=K0M();await joinGroups();await store();render()}catch(e){const c=String((e&&(e.code||e.message))||'');er.textContent=/permission|denied|not_granted|forbidden|unauthor|not_writer|read.?only/i.test(c)?'Accès refusé : déconnecte-toi, reconnecte-toi puis réessaie.':'Erreur d’enregistrement ('+c.slice(0,60)+'), réessaie.'}
+    await r.set({uid});S.profile={t0:Date.now(),school:WSCH?WSCH.get():'',username:u,first:f,photo:pend.photo,filiere:fil,annee:yr,classe:WMV?WMV.cls:cls.trim(),...(WMV?{multi:WMV.val}:{})};if(fil==='kine'&&yr==='0')S.pmats=K0M();await joinGroups();await store();render()}catch(e){const c=String((e&&(e.code||e.message))||'');er.textContent=/permission|denied|not_granted|forbidden|unauthor|not_writer|read.?only/i.test(c)?'Accès refusé : déconnecte-toi, reconnecte-toi puis réessaie.':'Erreur d’enregistrement ('+c.slice(0,60)+'), réessaie.'}
 };
 /* AI */
 const hist=[];
@@ -885,7 +887,7 @@ $('#fmini').onclick=()=>{$('#fsc').classList.remove('hide');drawFocus()};$('#bcl
 /* social */
 let sosub=0,lastPub='',POSTS=[],stab='feed',pimg='',SRU=null;const FRA={},FRB={},PUB={};
 let lastEx='';function syncEx(){if(!S.profile)return;const L=S.events.filter(e=>isExam(e)&&e.date>=iso(new Date())).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,6).map(e=>({title:e.title,date:e.date,time:e.time||'',m:e.m||''})),j=JSON.stringify(L);if(j!==lastEx){lastEx=j;db.doc('ex/'+uid).set({uid,list:L}).catch(()=>{})}}
-function syncPub(){syncEx();if(!S.profile)return;const p=S.profile,pb=JSON.stringify({uid,username:p.username,fl:String(p.first||'').toLowerCase(),first:p.first,photo:p.photo||'',filiere:p.filiere||'',annee:p.annee||'',classe:p.classe||'',bio:p.bio||'',banner:p.banner||'',fav:p.fav||'',song:p.song||'',streak:streak(),...(p.multi&&p.multi.mats?{myears:p.multi.years||null,mcls:(()=>{const o=[],s=new Set();[1,2].forEach(n=>(p.multi.mats[n]||[]).forEach(x=>{const k=x.y+'|'+x.m+'|'+x.c;if(!s.has(k)){s.add(k);o.push([String(x.y),x.m,String(x.c)])}}));return o})()}:{})});if(pb!==lastPub){lastPub=pb;db.doc('pub/'+uid).set(JSON.parse(pb)).catch(()=>{})}}
+function syncPub(){syncEx();if(!S.profile)return;const p=S.profile,pb=JSON.stringify({uid,username:p.username,fl:String(p.first||'').toLowerCase(),first:p.first,photo:p.photo||'',filiere:p.filiere||'',annee:p.annee||'',classe:p.classe||'',school:p.school||'',bio:p.bio||'',banner:p.banner||'',fav:p.fav||'',song:p.song||'',streak:streak(),...(p.multi&&p.multi.mats?{myears:p.multi.years||null,mcls:(()=>{const o=[],s=new Set();[1,2].forEach(n=>(p.multi.mats[n]||[]).forEach(x=>{const k=x.y+'|'+x.m+'|'+x.c;if(!s.has(k)){s.add(k);o.push([String(x.y),x.m,String(x.c)])}}));return o})()}:{})});if(pb!==lastPub){lastPub=pb;db.doc('pub/'+uid).set(JSON.parse(pb)).catch(()=>{})}}
 const store=()=>{syncPub();return _store()};
 const FRS=()=>Object.values(FRA).concat(Object.values(FRB)),other=f=>f.a===uid?f.b:f.a;
 const friends=()=>FRS().filter(f=>f.status==='ok').map(other),isFriend=u=>friends().includes(u);
@@ -1054,7 +1056,7 @@ function renderProf(){drawVA();if(tab==='prof'){$('#vacard').classList.toggle('h
     c.onchange=()=>{S.goals=S.goals.map(x=>x.id===o.id?{...x,done:c.checked}:x);store()};const t=document.createElement('span');t.className='c';t.textContent=o.text;if(o.done)t.style.cssText='text-decoration:line-through;color:var(--mute)';
     const d=document.createElement('button');d.className='btn ghost sm';d.textContent='×';d.onclick=()=>{S.goals=S.goals.filter(x=>x.id!==o.id);store()};r.append(c,t,d);gl.append(r)});
   const today=iso(new Date()),nx=S.events.filter(e=>isExam(e)&&e.date>=today).sort((a,b)=>a.date.localeCompare(b.date))[0],an=ANL(p.annee);
-  const rows=[['Filière',FIL[p.filiere]||'Non renseignée'],['Année universitaire',p.multi&&p.multi.years?p.multi.years.map(y=>PFX[p.filiere]+y).join('/'):(an?an+(p.filiere==='kine'&&String(p.annee)!=='0'?' · K'+p.annee:''):'Non renseignée')],['Classe',p.multi?mClasses(p).map(x=>x[1]).join(', ')+' (plusieurs classes)':(p.classe||'—')],['Objectifs atteints',S.goals.filter(o=>o.done).length+' / '+S.goals.length],['Prochain examen',nx?nx.title+' · J-'+Math.round((parse(nx.date)-parse(today))/864e5):'Aucun'],['Amis',friends().length],['Publications',POSTS.filter(x=>x.uid===uid).length]];
+  const rows=[['Filière',FIL[p.filiere]||'Non renseignée'],['Année universitaire',p.multi&&p.multi.years?p.multi.years.map(y=>PFX[p.filiere]+y).join('/'):(an?an+(p.filiere==='kine'&&String(p.annee)!=='0'?' · K'+p.annee:''):'Non renseignée')],['Établissement',p.school||'—'],['Classe',p.multi?mClasses(p).map(x=>x[1]).join(', ')+' (plusieurs classes)':(p.classe||'—')],['Objectifs atteints',S.goals.filter(o=>o.done).length+' / '+S.goals.length],['Prochain examen',nx?nx.title+' · J-'+Math.round((parse(nx.date)-parse(today))/864e5):'Aucun'],['Amis',friends().length],['Publications',POSTS.filter(x=>x.uid===uid).length]];
   const pi=$('#pinfo');pi.innerHTML='';rows.forEach(([a,b])=>{const r=document.createElement('div');r.className='ex';r.innerHTML='<span class="mute"></span><span></span>';r.children[0].textContent=a;r.children[1].textContent=b;pi.append(r)});const mp=$('#myposts'),mine=POSTS.filter(x=>x.uid===uid);mp.innerHTML='';if(!mine.length)mp.innerHTML='<div class="mute">Tu n’as encore rien publié.</div>';mine.forEach(x=>mp.append(postCard(x)))}
 $('#navp').onclick=()=>go('prof');
 function closeEdit(){$('#pform').classList.add('hide');$('#pedit').classList.remove('hide');$('#perr').textContent='';renderProf()}
@@ -1165,7 +1167,7 @@ function drawMgr(){if(tab!=='mgr'||uid!==OWNER)return;mgrWatch();const b=$('#mgr
  const files={},posts={};GALL.forEach(x=>{files[x.u||x.by]=(files[x.u||x.by]||0)+1});POSTS.forEach(p=>{posts[p.uid]=(posts[p.uid]||0)+1});
  const lc=el('div','card');lc.append(el('h3','','Inscrits'));U.sort((a,c)=>(pr[c.uid]||0)-(pr[a.uid]||0)).forEach(u=>{const r=el('div','evl'),a=avEl(u,40);r.append(a);const t=el('span','c');const n=el('div','');n.textContent='@'+(u.username||'?')+(u.first?' · '+u.first:'')+(u.uid===uid?' (toi)':'');const s=el('div','mute');s.style.fontSize='12px';
   const MC=Array.isArray(u.mcls)&&u.mcls.length?u.mcls:null,cl=MC?[...new Set(MC.map(x=>(u.myears?PFX[u.filiere]+x[0]+' ':'')+String(x[2]).toUpperCase()))]:null;
-  s.textContent=(FIL[u.filiere]||'—')+(u.myears?' · '+u.myears.map(y=>PFX[u.filiere]+y).join('/'):(u.annee!==''&&u.annee!=null?' · '+ANL(u.annee):''))+(cl?' · Classes : '+cl.join(', '):(u.classe?' · '+u.classe:''))+' · '+(files[u.uid]||0)+' fichier(s) · '+(posts[u.uid]||0)+' publication(s)';t.append(n,s);
+  s.textContent=(u.school?'🏫 '+u.school+' · ':'')+(FIL[u.filiere]||'—')+(u.myears?' · '+u.myears.map(y=>PFX[u.filiere]+y).join('/'):(u.annee!==''&&u.annee!=null?' · '+ANL(u.annee):''))+(cl?' · Classes : '+cl.join(', '):(u.classe?' · '+u.classe:''))+' · '+(files[u.uid]||0)+' fichier(s) · '+(posts[u.uid]||0)+' publication(s)';t.append(n,s);
   if(MC){const d=el('div','mute');d.style.cssText='font-size:11.5px;margin-top:2px';d.textContent=MC.map(x=>x[1]+(u.myears?' ('+PFX[u.filiere]+x[0]+')':'')+' → '+String(x[2]).toUpperCase()).join(' · ');t.append(d)}r.append(t);const v=el('span','mute',now-(pr[u.uid]||0)<150000?'En ligne':(pr[u.uid]?'Vu '+fmtT(pr[u.uid]):'—'));v.style.fontSize='12px';v.style.textAlign='right';r.append(v);if(u.uid!==uid){const x=el('button','btn ghost sm','🗑️');x.title='Supprimer ce compte';x.style.marginLeft='6px';x.onclick=()=>delAccount(u.uid,'@'+(u.username||'?')+(u.first?' · '+u.first:''));r.append(x)}lc.append(r)});b.append(lc);try{b.append(noProfCard(U))}catch(e){}
  const ins=[],noF=U.filter(u=>!files[u.uid]).length;if(noF)ins.push(noF+' inscrit(s) n’ont encore ajouté aucun fichier : pense à leur montrer comment faire.');
  const cl=MGR.grp.filter(g=>g.type==='classe');const empty=cl.filter(g=>!GALL.some(x=>x.gid===g.id)).map(g=>g.name||g.id);if(empty.length)ins.push('Classes sans aucun fichier : '+empty.join(', ')+'.');
@@ -1262,6 +1264,18 @@ function evDetail(e){const m=$('#modal');m.classList.remove('hide');m.innerHTML=
   const d=$('#evd');if(e.desc)d.textContent=e.desc;else{d.className='mute';d.textContent='Aucun détail (salle, remarque…). Tu peux en ajouter avec « Modifier ».'}
   $('#evx').onclick=()=>m.classList.add('hide');$('#eve').onclick=()=>edit(e)}
 initWelcome();
+/* ===== Établissement (université / école) ===== */
+const SCHOOLS=['Universidad Europea','Alema'];
+function schoolPicker(cur){const w=el('div','schp'),pills=el('div','wpills'),oth=el('input');oth.placeholder='Écris le nom de ton établissement';oth.maxLength=60;oth.className='hide';oth.style.marginTop='8px';let val=cur||'';
+ const opts=[...SCHOOLS,'Autre'];const mark=()=>[...pills.children].forEach(b=>b.classList.toggle('on',b.dataset.v===(SCHOOLS.includes(val)?val:(val||oth.classList.contains('hide')?'':'Autre'))||(b.dataset.v==='Autre'&&!oth.classList.contains('hide'))));
+ opts.forEach(o=>{const b=el('button','wp',o==='Autre'?'Autre…':o);b.type='button';b.dataset.v=o;b.onclick=()=>{if(o==='Autre'){oth.classList.remove('hide');val=oth.value.trim();setTimeout(()=>oth.focus(),30)}else{oth.classList.add('hide');val=o}mark()};pills.append(b)});
+ oth.oninput=()=>{val=oth.value.trim()};if(cur&&!SCHOOLS.includes(cur)){oth.classList.remove('hide');oth.value=cur}w.append(pills,oth);mark();return {el:w,get:()=>val.trim()}}
+let WSCH=null;
+{const host=$('#wst');if(host){const d=el('div','wstep');d.append(el('div','wlab','Ton université ou ton école'));WSCH=schoolPicker('');d.append(WSCH.el);host.prepend(d)}}
+function schoolAsk(){if(!S.profile||S.profile.school||S.viewAs)return;dlgBox((c,end)=>{c.append(el('div','tutoe','🏫'),el('h3','serif','Nouveau : ton établissement'));c.append(el('p','mute','Indique ton université ou ton école : elle s’affichera sur ton profil.'));const P=schoolPicker('');c.append(P.el);const er=el('div','err');c.append(er);
+ const ok=el('button','btn','Enregistrer');ok.style.cssText='width:100%;margin-top:14px';ok.onclick=async()=>{const v=P.get();if(!v){er.textContent='Choisis ton établissement.';return}S.profile={...S.profile,school:v};await store();render();end(1);note('Enregistré ✓')};c.append(ok)})}
+{let n=0;const w=()=>{if(uid&&S.profile&&db)setTimeout(function tA(){if(document.querySelector('#dlg:not(.hide)')||document.querySelector('.tuto')||document.querySelector('#stv'))setTimeout(tA,3000);else schoolAsk()},4500);else if(++n<60)setTimeout(w,500)};w()}
+function schoolEdit(){dlgBox((c,end)=>{c.append(el('h3','serif','Mon établissement'));const P=schoolPicker(S.profile.school||'');c.append(P.el);const ok=el('button','btn','Enregistrer');ok.style.cssText='width:100%;margin-top:14px';ok.onclick=async()=>{const v=P.get();if(!v)return;S.profile={...S.profile,school:v};await store();render();end(1)};c.append(ok)})}
 
 /* ===== Pas de zoom (double toucher / pincement) ===== */
 document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});document.addEventListener('gesturechange',e=>e.preventDefault(),{passive:false});
@@ -1392,7 +1406,7 @@ function drawPPerso(){const b=$('#pperso');if(!b||!S.profile)return;b.innerHTML=
  const r=el('div','row');r.style.cssText='gap:8px;flex-wrap:wrap;margin:10px 0';const lab=el('label','btn ghost sm','🖼️ '+(p.banner?'Changer la bannière':'Ajouter une bannière')),inp=el('input');inp.type='file';inp.accept='image/*';inp.className='hide';lab.append(inp);r.append(lab);
  inp.onchange=async()=>{const f=inp.files[0];if(!f)return;lab.firstChild.textContent='Envoi…';try{const A=await claude.use('assets'),bl=await toBlob(f),x=await A.upload(bl,{type:'image/jpeg'});S.profile={...S.profile,banner:x.url};await store();render();note('Bannière ajoutée ✓')}catch(e){note('Envoi impossible pour l’instant.');drawPPerso()}};
  if(p.banner){const d=el('button','btn ghost sm','Retirer');d.onclick=async()=>{S.profile={...S.profile,banner:''};await store();render()};r.append(d)}
- const v=el('button','btn ghost sm','👀 Voir mon profil');v.onclick=()=>{PUB[uid]={...(PUB[uid]||{}),...S.profile,uid};openProfile(uid)};r.append(v);b.append(r);
+ {const sb=el('button','btn ghost sm','🏫 '+(p.school||'Mon établissement'));sb.onclick=schoolEdit;r.append(sb)}const v=el('button','btn ghost sm','👀 Voir mon profil');v.onclick=()=>{PUB[uid]={...(PUB[uid]||{}),...S.profile,uid};openProfile(uid)};r.append(v);b.append(r);
  const l1=el('div','mute','📚 Ma matière préférée');l1.style.cssText='margin-top:6px;font-size:13px';const sel=el('select');sel.append(new Option('—',''));let L=[];try{L=matList()}catch(e){}[...new Set(L)].forEach(m=>sel.append(new Option(m,m)));if(p.fav&&!L.includes(p.fav))sel.append(new Option(p.fav,p.fav));sel.value=p.fav||'';sel.onchange=async()=>{S.profile={...S.profile,fav:sel.value};await store()};
  const l2=el('div','mute','🎵 Ma chanson du moment');l2.style.cssText='margin-top:10px;font-size:13px';const so=el('input');so.placeholder='Ex. : Aya Nakamura – Djadja';so.maxLength=80;so.value=p.song||'';so.onchange=async()=>{S.profile={...S.profile,song:so.value.trim()};await store()};
  b.append(l1,sel,l2,so)}
@@ -1400,7 +1414,7 @@ function drawPPerso(){const b=$('#pperso');if(!b||!S.profile)return;b.innerHTML=
 {const _op=openProfile;openProfile=function(u){if(u===uid&&S.profile)PUB[uid]={...(PUB[uid]||{}),...S.profile,uid};_op.apply(this,arguments);try{const p=u===uid?{...(PUB[uid]||{}),...S.profile}:pub(u),card=$('#modal .card'),mh=$('#mh');if(!card||!mh)return;card.classList.add('pcard');mh.style.display='none';
  const hd=el('div','phead');const bn=el('div','pbn');if(p.banner)bn.style.backgroundImage='url("'+p.banner+'")';hd.append(bn);
  const av=avEl(p,104);av.classList.add('pav');hd.append(av);hd.append(el('div','pname',p.first||'@'+p.username),el('div','puser','@'+p.username));
- const inf=[FIL[p.filiere],p.annee!=null&&p.annee!==''?ANL(p.annee):'',p.classe].filter(Boolean).join(' · ');if(inf)hd.append(el('div','pinf',inf));if(p.bio)hd.append(el('div','pbio',p.bio));
+ if(p.school)hd.append(el('div','psch','🏫 '+p.school));const inf=[FIL[p.filiere],p.annee!=null&&p.annee!==''?ANL(p.annee):'',p.classe].filter(Boolean).join(' · ');if(inf)hd.append(el('div','pinf',inf));if(p.bio)hd.append(el('div','pbio',p.bio));
  const st=el('div','pstats');const S1=(n,l)=>{const d=el('div','');d.append(el('b','',String(n)),el('span','',l));st.append(d)};let np=0;try{np=POSTS.filter(x=>x.uid===u).length}catch(e){}S1(np,'Publications');if(u===uid){try{S1(friends().length,'Amis')}catch(e){}}S1('🔥 '+(p.streak||0),'Flamme');hd.append(st);
  {const hr=hlRow(u);if(hr)hd.append(hr)}const ch=el('div','pchips');if(p.fav)ch.append(el('span','pchip','📚 '+p.fav));if(p.song)ch.append(el('span','pchip','🎵 '+p.song));if(ch.children.length)hd.append(ch);
  card.prepend(hd);const mb=$('#mb');if(mb){const ab=mb.firstElementChild;if(ab&&ab.classList.contains('row')&&ab.querySelector('button')){ab.classList.add('pacts');hd.append(ab)}const t=el('div','ptitle','Publications');mb.prepend(t)}}catch(e){}}}
