@@ -176,6 +176,7 @@ main{overflow-x:hidden}
 .icar{position:relative;margin:8px 0}.ictr{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:12px;scrollbar-width:none}.ictr::-webkit-scrollbar{display:none}.ictr img{flex:none;width:100%;scroll-snap-align:center;aspect-ratio:4/5;object-fit:cover}.icd{display:flex;justify-content:center;gap:5px;margin-top:6px}.icd i{width:6px;height:6px;border-radius:50%;background:var(--line)}.icd i.on{background:var(--txt)}.icn{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;border-radius:999px;padding:2px 8px}
 .dmb:has(>.dmq),.dmb:has(>.dmsn){flex-wrap:wrap}.dmb>.dmq,.dmb>.dmsn{flex-basis:100%}.cmc>.dmq{max-width:100%}
 #dmm .dmb,#gmsgs .cmc{touch-action:pan-y}.dmb.swok::before,.cmc.swok::before{content:'↩︎';position:absolute;left:-26px;top:50%;transform:translateY(-50%);font-size:18px;color:#7b1e2e}#dmm .dmb,#gmsgs .cmc{position:relative}
+#gnew{background:var(--card);border:1px solid var(--line);border-left:4px solid #7b1e2e;border-radius:16px;padding:10px 14px;margin:0 0 14px}.gnh{font-weight:600;font-size:14px;margin-bottom:4px}.gnr{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);cursor:pointer}.gnr:first-of-type{border-top:0}.gnt{flex:1;min-width:0}.gnt .mute{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gnc{background:#7b1e2e;color:#fff;border-radius:999px;min-width:22px;height:22px;padding:0 7px;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}#bnav button.hasnew,#navc.hasnew{position:relative}#bnav button.hasnew::after{content:'';position:absolute;top:6px;right:calc(50% - 16px);width:9px;height:9px;border-radius:50%;background:#c0392b;border:2px solid var(--bg)}#navc.hasnew::after{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#c0392b;margin-left:8px;vertical-align:middle}
 </style></head><body>
 <div id="boot" style="padding:40px;text-align:center" class="serif"><em>Chargement…</em></div>
 
@@ -209,7 +210,7 @@ main{overflow-x:hidden}
   <main id="home">
     <div class="top"><h2 id="hello"></h2>
       <div class="card" id="fmini" title="Ouvrir le Focus" style="padding:10px 18px;margin-left:auto;cursor:pointer"><div class="mute" style="font-size:11px">Focus · <span id="fmode"></span> · <span id="flamen" title="Ma flamme : jours d’affilée avec au moins un Focus"></span></div><div class="quote" id="ftime" style="font-size:28px;line-height:1"></div></div><button id="mflame" title="Mon Focus" aria-label="Mon Focus"><span>🔥</span><b id="mflamen">0</b></button><div class="me"><span id="uname"></span><div class="av" id="mav"></div></div></div>
-    <div id="realban" class="hide" onclick="go('real')"></div><div id="strow"></div><div id="onl" class="hide"></div>
+    <div id="realban" class="hide" onclick="go('real')"></div><div id="strow"></div><div id="gnew" class="hide"></div><div id="onl" class="hide"></div>
     <div class="grid">
       <div class="card hide"><h3>Ton assistant IA</h3><p class="mute"><em>Une question sur ton cours ? Je suis là pour t’aider.</em></p>
         <div class="row"><input id="q" placeholder="Écris ta question…"><button class="btn" id="ask">Envoyer</button></div></div>
@@ -1254,6 +1255,20 @@ function evDetail(e){const m=$('#modal');m.classList.remove('hide');m.innerHTML=
   const d=$('#evd');if(e.desc)d.textContent=e.desc;else{d.className='mute';d.textContent='Aucun détail (salle, remarque…). Tu peux en ajouter avec « Modifier ».'}
   $('#evx').onclick=()=>m.classList.add('hide');$('#eve').onclick=()=>edit(e)}
 initWelcome();
+/* ===== Nouveaux messages des chats de classe sur l'accueil ===== */
+let GNEW={};
+async function gnewCheck(){try{if(!uid||!S.profile||!window.HIMMA_SB)return;const sb=window.HIMMA_SB,ids=myIds().filter(g=>G[g]);const R=S.gread||{},init={};const N={};
+ for(const g of ids){const {data}=await sb.from('docs').select('data').eq('coll','groups/'+g+'/msgs').order('data->t',{ascending:false}).limit(1);const last=data&&data[0]&&data[0].data;if(!last)continue;
+  if(R[g]==null){init[g]=last.t||Date.now();continue}if(!(last.t>R[g])||last.u===uid&&last.t>R[g]-1&&false)continue;
+  const {count}=await sb.from('docs').select('path',{count:'exact',head:true}).eq('coll','groups/'+g+'/msgs').gt('data->>t',String(R[g])).neq('data->>u',uid);if(count>0)N[g]={n:count,last}}
+ if(Object.keys(init).length){S.gread={...R,...init};store()}GNEW=N;drawGnew()}catch(e){}}
+function gnewOpen(g){go('comm');openG(g);ptab='chat';renderComm()}
+function drawGnew(){const box=$('#gnew');if(!box)return;box.innerHTML='';const ks=Object.keys(GNEW).filter(g=>!(tab==='comm'&&curG===g&&ptab==='chat'));box.classList.toggle('hide',!ks.length);
+ document.querySelectorAll('#bnav button[data-t="comm"],#navc').forEach(b=>b.classList.toggle('hasnew',!!ks.length));if(!ks.length)return;
+ box.append(el('div','gnh','💬 Nouveaux messages de ta classe'));ks.forEach(g=>{const x=GNEW[g],r=el('div','gnr');const t=el('div','gnt');t.append(el('b','',(G[g]&&G[g].name)||g),el('div','mute',(x.last.by?'@'+x.last.by+' : ':'')+(x.last.text||(x.last.voice?'🎤 Message vocal':x.last.file?'📎 Fichier':'…'))));r.append(t,el('span','gnc',x.n>99?'99+':String(x.n)));r.onclick=()=>gnewOpen(g);box.append(r)})}
+{const _dc2=drawChat;drawChat=function(){_dc2.apply(this,arguments);try{if(curG&&tab==='comm'&&ptab==='chat'){const t=Date.now(),R=S.gread||{};if(!R[curG]||t-R[curG]>4000){S.gread={...R,[curG]:t};store()}if(GNEW[curG]){delete GNEW[curG];drawGnew()}}}catch(e){}}}
+setInterval(()=>{if(!document.hidden)gnewCheck()},45000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)gnewCheck()});{let n=0;const w=()=>{if(uid&&S.profile&&Object.keys(G).length)setTimeout(gnewCheck,1500);else if(++n<40)setTimeout(w,500)};w()}
+{const _r9=render;render=function(){_r9.apply(this,arguments);try{drawGnew()}catch(e){}}}
 /* ===== Groupes entre amis ===== */
 const isG=u=>typeof u==='string'&&u.startsWith('g:');
 const convBase=u=>isG(u)?'gc/'+u.slice(2):'dm/'+dmKey(u);
