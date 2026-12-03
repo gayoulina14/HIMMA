@@ -28,6 +28,18 @@ module.exports = async (req, res) => {
   const who = await fetch(SB_URL + '/auth/v1/user', { headers: { Authorization: req.headers.authorization || '', apikey: SB_ANON } }).catch(() => null);
   if (!who || !who.ok) return res.status(401).json({ error: 'not_granted' });
   const me = await who.json();
+  let b0 = req.body || {};
+  if (typeof b0 === 'string') { try { b0 = JSON.parse(b0); } catch (e) { b0 = {}; } }
+  // tout le monde peut signaler un bug / poser une question
+  if (b0.action === 'report') {
+    try {
+      const txt = String(b0.text || '').trim().slice(0, 3000);
+      if (!txt) return res.status(400).json({ error: 'empty' });
+      const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      await call(sk, '/rest/v1/docs', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ path: 'bugs/' + id, coll: 'bugs', data: { uid: me.id, email: me.email, user: String(b0.user || '').slice(0, 40), kind: b0.kind === 'idea' ? 'idea' : 'bug', text: txt, page: String(b0.page || '').slice(0, 40), ua: String(req.headers['user-agent'] || '').slice(0, 160), t: Date.now() }, updated_at: new Date().toISOString() }) });
+      return res.json({ ok: true });
+    } catch (e) { return res.status(500).json({ error: 'server' }); }
+  }
   if (String(me.email || '').toLowerCase() !== OWNER_EMAIL) return res.status(403).json({ error: 'owner_only' });
 
   let b = req.body || {};
@@ -40,6 +52,15 @@ module.exports = async (req, res) => {
       return res.json({ users });
     }
 
+    if (b.action === 'bugs') {
+      const L = (await call(sk, '/rest/v1/docs?select=path,data&coll=eq.bugs&order=updated_at.desc&limit=200')) || [];
+      return res.json({ bugs: L.map(r => ({ id: r.path.split('/')[1], ...r.data })) });
+    }
+    if (b.action === 'bugdel') {
+      const id = String(b.id || '').replace(/[^a-z0-9]/gi, '');
+      if (id) await call(sk, '/rest/v1/docs?path=eq.' + enc('bugs/' + id), { method: 'DELETE' });
+      return res.json({ ok: true });
+    }
     if (b.action === 'delete') {
       const u = String(b.uid || '');
       if (!UUID.test(u)) return res.status(400).json({ error: 'bad' });
