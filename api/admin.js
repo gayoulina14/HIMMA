@@ -30,6 +30,21 @@ module.exports = async (req, res) => {
   const me = await who.json();
   let b0 = req.body || {};
   if (typeof b0 === 'string') { try { b0 = JSON.parse(b0); } catch (e) { b0 = {}; } }
+  // amis en commun + suggestions (calculés ici pour ne jamais exposer la liste d'amis des autres)
+  if (b0.action === 'social') {
+    try {
+      const rows = (await call(sk, '/rest/v1/docs?select=path,data&coll=eq.fr&data->>status=eq.ok')) || [];
+      const F = {};
+      rows.forEach(r => { const [a, c] = r.path.slice(3).split('_'); if (!a || !c) return; (F[a] = F[a] || new Set()).add(c); (F[c] = F[c] || new Set()).add(a); });
+      const mine = F[me.id] || new Set();
+      const mutual = {};
+      (Array.isArray(b0.targets) ? b0.targets : []).slice(0, 60).forEach(t => { const T = F[String(t)] || new Set(); mutual[t] = [...T].filter(x => mine.has(x)); });
+      const cnt = {};
+      mine.forEach(f => (F[f] || new Set()).forEach(x => { if (x !== me.id && !mine.has(x)) cnt[x] = (cnt[x] || 0) + 1; }));
+      const suggest = Object.entries(cnt).sort((a, c) => c[1] - a[1]).slice(0, 20).map(([u, n]) => ({ uid: u, n }));
+      return res.json({ mutual, suggest });
+    } catch (e) { return res.status(500).json({ error: 'server' }); }
+  }
   // tout le monde peut signaler un bug / poser une question
   if (b0.action === 'report') {
     try {

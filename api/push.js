@@ -55,7 +55,7 @@ const short = (s, n) => { s = String(s || '').replace(/\s+/g, ' ').trim(); retur
 const dmy = d => { const m = String(d || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? m[3] + '/' + m[2] : ''; };
 const recent = t => typeof t === 'number' && Date.now() - t < 15 * 60 * 1000;
 
-async function sendTo(sk, keys, uids, pref, payload) {
+async function sendTo(sk, keys, uids, pref, payload, muteKey) {
   uids = [...new Set(uids)].filter(Boolean).slice(0, 500);
   if (!uids.length) return 0;
   const colls = uids.map(u => '"data/users/' + u + '/push"').join(',');
@@ -63,7 +63,8 @@ async function sendTo(sk, keys, uids, pref, payload) {
   const prefs = {};
   rows.filter(r => r.path.endsWith('/prefs')).forEach(r => { prefs[r.coll] = r.data || {}; });
   const subs = rows.filter(r => !r.path.endsWith('/prefs') && r.data && r.data.sub && r.data.sub.endpoint)
-    .filter(r => !pref || (prefs[r.coll] || {})[pref] !== false);
+    .filter(r => !pref || (prefs[r.coll] || {})[pref] !== false)
+    .filter(r => !muteKey || !(((prefs[r.coll] || {}).mute) || []).includes(muteKey));
   webpush.setVapidDetails('mailto:gayoulina14@gmail.com', keys.publicKey, keys.privateKey);
   let n = 0;
   await Promise.all(subs.map(async r => {
@@ -142,7 +143,7 @@ module.exports = async (req, res) => {
       const d = await getDoc(sk, path);
       if (!d || d.u !== me || !recent(d.t) || !(await firstTime(sk, path))) return res.json({ sent: 0 });
       const body = d.text ? short(d.text, 130) : d.file ? (d.file.img ? '📷 Photo' : '📎 ' + short(d.file.name, 60)) : d.voice ? '🎤 Message vocal' : d.sticker ? String(d.sticker).slice(0, 8) : 'Nouveau message';
-      sent = await sendTo(sk, keys, (meta.members || []).filter(u => u !== me), 'dm', { title: 'Himma', body: '💬 ' + name + ' dans ' + short(meta.name, 30) + ' : ' + body, url: '/#dm=g:' + m[1], tag: 'gc-' + m[1], icon });
+      sent = await sendTo(sk, keys, (meta.members || []).filter(u => u !== me), 'dm', { title: 'Himma', body: '💬 ' + name + ' dans ' + short(meta.name, 30) + ' : ' + body, url: '/#dm=g:' + m[1], tag: 'gc-' + m[1], icon }, 'gc/' + m[1]);
     }
     else if (b.kind === 'dm') {
       const m = path.match(/^dm\/([^/]+)\/msgs\/([^/]+)$/);
@@ -152,7 +153,7 @@ module.exports = async (req, res) => {
       if (!d || d.u !== me || !recent(d.t) || !(await firstTime(sk, path))) return res.json({ sent: 0 });
       const other = pair.find(x => x !== me);
       const body = d.text ? short(d.text, 140) : d.file ? (d.file.img ? '📷 Photo' : '📎 ' + short(d.file.name, 60)) : d.sticker ? String(d.sticker).slice(0, 8) : d.voice ? '🎤 Message vocal' : 'Nouveau message';
-      sent = await sendTo(sk, keys, [other], 'dm', { title: 'Himma', body: d.story ? '💬 ' + name + ' a répondu à ta story : ' + body : d.noteRef ? '💬 ' + name + ' a répondu à ta note : ' + body : '💬 ' + name + ' : ' + body, url: '/#dm=' + me, tag: 'dm-' + me, icon });
+      sent = await sendTo(sk, keys, [other], 'dm', { title: 'Himma', body: d.story ? '💬 ' + name + ' a répondu à ta story : ' + body : d.noteRef ? '💬 ' + name + ' a répondu à ta note : ' + body : '💬 ' + name + ' : ' + body, url: '/#dm=' + me, tag: 'dm-' + me, icon }, 'dm/' + m[1]);
     }
     else if (b.kind === 'realreact') {
       const m = path.match(/^sr\/([^/]+)\/(real-\d{4}-\d{2}-\d{2})_([^/]+)$/);
