@@ -204,10 +204,10 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
 body.xmas .nav.on{box-shadow:inset 3px 0 0 #c0392b}body.xmas #bnav button.on{box-shadow:inset 0 -3px 0 #c0392b}
 main{min-width:0;max-width:100%}#strow,#strow .stories,.stories{max-width:100%;min-width:0}html,body{overflow-x:hidden}
 .sugrow{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:thin}.sugk{position:relative;flex:none;width:150px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;padding:16px 10px 12px;border:1px solid var(--line);border-radius:16px;background:var(--card)}.sugk b{font-size:14px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:6px}.sugk .mute{font-size:12px;max-width:100%;overflow:hidden;text-overflow:ellipsis}.sugw{font-size:11.5px;color:#7b1e2e;font-weight:600;min-height:15px}.sugk .btn{margin-top:6px}.sugx{position:absolute;top:6px;right:6px;background:none;border:0;color:var(--mute);cursor:pointer;font-size:13px}.mutw{display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;color:var(--mute);margin:6px 16px 0}.mutav{display:flex}.mutav .av{margin-left:-7px;border:2px solid var(--card)}.mutav .av:first-child{margin-left:0}.dmmk{display:flex;align-items:center;gap:4px;color:var(--mute);font-size:13px}.dmmk .ic{width:14px;height:14px}
-.vacban{--vh:#8a6440;align-self:center;flex:1;min-width:0;max-width:340px;margin-left:14px;font-size:13.5px;line-height:1.4;color:var(--mute);animation:vacIn .6s ease both}
+.vacban{--vh:#8a6440;margin:-6px 0 14px 2px;font-size:15px;line-height:1.45;color:var(--mute);animation:vacIn .6s ease both}
 .vacban .vh{width:13px;height:13px;fill:var(--vh);vertical-align:-2px;margin-left:2px}
 [data-pal="sable"] .vacban{--vh:#a07a50}[data-pal="rose"] .vacban{--vh:#c07a76}[data-pal="sauge"] .vacban{--vh:#6f8a62}[data-pal="marine"] .vacban{--vh:#7fa6dd}[data-pal="cacao"] .vacban,[data-theme="dark"] .vacban{--vh:#d8b98f}
-@media(max-width:700px){.vacban{font-size:12.5px;margin-left:10px}}
+@media(max-width:700px){.vacban{font-size:13px;margin:-4px 0 12px 2px}}
 @keyframes vacIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 </style></head><body>
 <div id="boot" style="padding:40px;text-align:center" class="serif"><em>Chargement…</em></div>
@@ -240,9 +240,9 @@ main{min-width:0;max-width:100%}#strow,#strow .stories,.stories{max-width:100%;m
     <div class="nav" id="navp">Mon profil</div>
   </aside>
   <main id="home">
-    <div class="top"><h2 id="hello"></h2><div id="vacban" class="hide"></div>
+    <div class="top"><h2 id="hello"></h2>
       <div class="card" id="fmini" title="Ouvrir le Focus" style="padding:10px 18px;margin-left:auto;cursor:pointer"><div class="mute" style="font-size:11px">Focus · <span id="fmode"></span> · <span id="flamen" title="Ma flamme : jours d’affilée avec au moins un Focus"></span></div><div class="quote" id="ftime" style="font-size:28px;line-height:1"></div></div><button id="mflame" title="Mon Focus" aria-label="Mon Focus"><span>🔥</span><b id="mflamen">0</b></button><div class="me"><span id="uname"></span><div class="av" id="mav"></div></div></div>
-    <div id="realban" class="hide" onclick="go('real')"></div><div id="strow"></div><div id="gnew" class="hide"></div><div id="onl" class="hide"></div>
+    <div id="vacban" class="hide"></div><div id="realban" class="hide" onclick="go('real')"></div><div id="strow"></div><div id="gnew" class="hide"></div><div id="onl" class="hide"></div>
     <div class="grid">
       <div class="card hide"><h3>Ton assistant IA</h3><p class="mute"><em>Une question sur ton cours ? Je suis là pour t’aider.</em></p>
         <div class="row"><input id="q" placeholder="Écris ta question…"><button class="btn" id="ask">Envoyer</button></div></div>
