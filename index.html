@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr"><head><!-- HIMMA_BUILD_ID=1798469899 --><meta charset="utf-8">
+<html lang="fr"><head><!-- HIMMA_BUILD_ID=1798469958 --><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Himma</title>
 <link rel="icon" type="image/png" href="/icons/icon-192.png">
@@ -1314,7 +1314,7 @@ function evDetail(e){const m=$('#modal');m.classList.remove('hide');m.innerHTML=
   $('#evx').onclick=()=>m.classList.add('hide');$('#eve').onclick=()=>edit(e)}
 initWelcome();
 /* ===== Mise à jour automatique de l'app ===== */
-(function(){const BUILD='1798469899';let last=0;window.HIMMA_BUILD=BUILD;
+(function(){const BUILD='1798469958';let last=0;window.HIMMA_BUILD=BUILD;
  async function check(force){const n=Date.now();if(!force&&n-last<60000)return;last=n;try{const r=await fetch('/?v='+n,{cache:'no-store'});const t=await r.text();const m=t.match(/HIMMA_BUILD_ID=(\d+)/);if(m&&m[1]!==BUILD.replace(/\D/g,'')&&BUILD.indexOf('__')<0){if(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;location.reload()}}catch(e){}}
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check()});window.addEventListener('focus',()=>check());setInterval(()=>{if(document.visibilityState==='visible')check()},10*60*1000)})();
 /* ===== Tirer vers le bas pour actualiser (téléphone) ===== */
