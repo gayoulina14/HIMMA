@@ -500,9 +500,18 @@ function qzUI(box,banks){const w=el('div','qz');box.append(w);const css='display
   const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
   async function home(){w.innerHTML='';const h=el('h3','','✅ QCM');h.style.margin='0 0 4px';w.append(h,el('div','mute','Questions écrites à partir du cours, avec la correction expliquée. Tes erreurs reviennent automatiquement les jours suivants jusqu’à ce que tu les maîtrises.'));
     const ld=el('div','mute','Chargement…');ld.style.marginTop='12px';w.append(ld);let D;try{D=await Promise.all(banks.map(qbLoad))}catch(e){ld.textContent='Impossible de charger les questions. Vérifie ta connexion et réessaie.';const b=el('button','btn sm','Réessayer');b.onclick=home;w.append(b);return}ld.remove();
-    banks.forEach((b,bi)=>{const d=D[bi],st=qzSt(b.id),due=qzDue(b.id),ne=qzErrN(b.id),N=d.q.length;const c=el('div','card');c.style.cssText='display:block;margin-top:14px;padding:16px 18px';
+    if(banks.length===1)return unit(banks[0],D[0],1);
+    w.append(el('div','mute','Choisis une unité : chaque QCM ne contient que les questions de ses chapitres.'));
+    banks.forEach((b,bi)=>{const d=D[bi],st=qzSt(b.id),due=qzDue(b.id),N=d.q.length;const c=el('button','');c.style.cssText=css+';margin-top:12px;padding:16px 18px';
       const t=el('b','',d.title);t.style.cssText='font-family:"Cormorant Garamond",Georgia,serif;font-size:24px;display:block';c.append(t);
-      c.append(el('div','mute',N+' questions'+(st.best!=null?' · meilleur score : '+st.best+' %':'')+(ne?' · '+ne+' erreur(s) à maîtriser':'')));
+      c.append(el('div','mute',N+' questions · '+(d.parts||[]).join(', ')+(st.best!=null?' · meilleur score : '+st.best+' %':'')+(due.length?' · 🔁 '+due.length+' erreur(s) à revoir':'')));
+      c.onclick=()=>unit(b,d);w.append(c)})}
+  let cur=null;const back=()=>cur?unit(cur.b,cur.d,cur.solo):home();
+  function unit(b,d,solo){cur={b,d,solo};w.innerHTML='';const st=qzSt(b.id),due=qzDue(b.id),ne=qzErrN(b.id),N=d.q.length;
+      if(!solo){const bk=el('button','btn ghost sm','← Toutes les unités');bk.onclick=()=>{cur=null;home()};w.append(bk)}
+      const c=el('div','card');c.style.cssText='display:block;margin-top:12px;padding:16px 18px';
+      const t=el('b','',d.title);t.style.cssText='font-family:"Cormorant Garamond",Georgia,serif;font-size:26px;display:block';c.append(t);
+      c.append(el('div','mute',N+' questions · '+(d.parts||[]).join(', ')+(st.best!=null?' · meilleur score : '+st.best+' %':'')+(ne?' · '+ne+' erreur(s) à maîtriser':'')));
       const r=row();const B=(txt,f,gh)=>{const x=el('button','btn sm'+(gh?' ghost':''),txt);x.onclick=f;r.append(x)};
       if(due.length)B('🔁 Revoir mes erreurs ('+due.length+')',()=>play(b,d,due.map(i=>({i})),'err'));
       B('10 questions',()=>play(b,d,shuf(d.q.map((_,i)=>({i}))).slice(0,10),'rand'),due.length);
@@ -511,14 +520,14 @@ function qzUI(box,banks){const w=el('div','qz');box.append(w);const css='display
       if((d.parts||[]).length>1)B('Par thème',()=>parts(b,d),1);
       c.append(r);
       if(!due.length&&ne){const m=st.m,nx=Math.min(...Object.values(m).map(v=>v[1])),dd=Math.max(1,Math.ceil((nx-Date.now())/864e5));c.append(el('div','mute','🔁 Prochaine révision de tes erreurs dans '+dd+' jour'+(dd>1?'s':'')+'.'))}
-      w.append(c)})}
-  function parts(b,d){w.innerHTML='';const bk=el('button','btn ghost sm','← Retour');bk.onclick=home;w.append(bk);const h=el('h3','',d.title+' · par thème');h.style.margin='12px 0 6px';w.append(h);
+      w.append(c)}
+  function parts(b,d){w.innerHTML='';const bk=el('button','btn ghost sm','← Retour');bk.onclick=back;w.append(bk);const h=el('h3','',d.title+' · par thème');h.style.margin='12px 0 6px';w.append(h);
     d.parts.forEach(p=>{const L=d.q.map((x,i)=>({i,p:x.p})).filter(x=>x.p===p);const x=el('button','',p+'  ·  '+L.length+' questions');x.style.cssText=css;x.onclick=()=>play(b,d,shuf(L),'part');w.append(x)})}
   function play(b,d,L,mode){const res=[];let k=0,sc=0,dirty=0;
     const save=()=>{if(dirty){dirty=0;store()}};
     function mark(i,ok){const m=qzSt(b.id).m;if(!ok){m[i]=[0,Date.now()+(mode==='err'?6e5:0)];dirty++}else if(m[i]){if(mode==='err'){const bx=m[i][0]+1;if(bx>3)delete m[i];else m[i]=[bx,Date.now()+[1,3,7][bx-1]*864e5]}else m[i]=[m[i][0],Math.min(m[i][1],Date.now())];dirty++}if(dirty>=5)save()}
     function q(){w.innerHTML='';if(k>=L.length)return end();const it=d.q[L[k].i],o=shuf(it.o.map((t,j)=>({t,ok:j===it.a})));
-      const top=el('div','row');top.style.cssText='justify-content:space-between;align-items:center;gap:8px';const qt=el('button','btn ghost sm','Quitter');qt.onclick=()=>{save();home()};top.append(el('div','mute',(mode==='err'?'Mes erreurs · ':'')+(it.p?it.p+' · ':'')+(k+1)+' / '+L.length),qt);w.append(top);
+      const top=el('div','row');top.style.cssText='justify-content:space-between;align-items:center;gap:8px';const qt=el('button','btn ghost sm','Quitter');qt.onclick=()=>{save();back()};top.append(el('div','mute',(mode==='err'?'Mes erreurs · ':'')+(it.p?it.p+' · ':'')+(k+1)+' / '+L.length),qt);w.append(top);
       const bar=el('div','');bar.style.cssText='height:6px;border-radius:6px;background:var(--side,#eee);margin:10px 0 4px;overflow:hidden';const fl=el('div','');fl.style.cssText='height:100%;background:var(--acc,#8a6d4b);width:'+(100*k/L.length)+'%;transition:width .3s';bar.append(fl);w.append(bar);
       const t=el('h3','',it.q);t.style.margin='12px 0';w.append(t);
       const ex=el('div','');ex.style.cssText='display:none;margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--side,#f4ede1);line-height:1.5';let done=false;const bs=[];
@@ -531,7 +540,7 @@ function qzUI(box,banks){const w=el('div','qz');box.append(w);const css='display
       const ko=res.filter(x=>!x.ok);
       if(ko.length){const t=el('b','','À retenir ('+ko.length+')');t.style.cssText='display:block;margin:16px 0 6px';w.append(t);ko.forEach(x=>{const it=d.q[x.i],c=el('div','');c.style.cssText='padding:10px 12px;margin:6px 0;border-radius:12px;border:1px solid var(--line);line-height:1.45';const a=el('div','',it.q);a.style.fontWeight='600';const bb=el('div','','✓ '+it.o[it.a]);bb.style.color='#2f7d4f';c.append(a,bb);w.append(c)});
         w.append(el('div','mute',mode==='err'?'Ces questions reviendront dans quelques minutes.':'Ces questions sont ajoutées à « Revoir mes erreurs ».'))}
-      const r=row();r.style.marginTop='16px';if(ko.length){const a=el('button','btn','Refaire mes erreurs');a.onclick=()=>play(b,d,ko.map(x=>({i:x.i})),'err');r.append(a)}const c=el('button','btn'+(ko.length?' ghost':''),'Retour aux QCM');c.onclick=home;r.append(c);w.append(r)}
+      const r=row();r.style.marginTop='16px';if(ko.length){const a=el('button','btn','Refaire mes erreurs');a.onclick=()=>play(b,d,ko.map(x=>({i:x.i})),'err');r.append(a)}const c=el('button','btn'+(ko.length?' ghost':''),'Retour aux QCM');c.onclick=back;r.append(c);w.append(r)}
     q()}
   home();return w}
 const guideChip=gd=>{const b=el('button','gchip','📘 Guide de la matière');b.onclick=e=>{e.stopPropagation();openGuide(gd)};return b};
