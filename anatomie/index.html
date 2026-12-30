@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Himma · Anatomie 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@1,600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#faf6ef;--card:#fffdf9;--side:#f3ecde;--line:#e8dfcf;--txt:#3b2f26;--mute:#8a7d6e;--gold:#c9a26b;--acc:#8a5a3b}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--txt);font-family:Inter,system-ui,sans-serif}
+#cv{position:fixed;inset:0;touch-action:none;display:block}
+.top{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 10px) 12px 10px;display:flex;gap:8px;align-items:center;z-index:5;pointer-events:none}
+.top>*{pointer-events:auto}
+.ttl{font-family:Lora,serif;font-style:italic;font-weight:600;font-size:22px;margin-right:auto;text-shadow:0 1px 0 #fff}
+.ttl small{font-family:Inter;font-style:normal;font-weight:600;font-size:11px;letter-spacing:.08em;color:var(--mute);margin-left:6px;text-transform:uppercase}
+.ib{height:40px;min-width:40px;border-radius:14px;border:1px solid var(--line);background:rgba(255,253,249,.92);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;font:600 13px Inter;color:var(--txt);cursor:pointer}
+.ib svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ib.on{background:var(--txt);color:var(--bg);border-color:var(--txt)}
+.layers{position:fixed;left:12px;top:calc(env(safe-area-inset-top) + 62px);display:flex;flex-direction:column;gap:8px;z-index:5}
+.seg{display:flex;flex-direction:column;background:rgba(255,253,249,.92);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.seg button{border:0;background:none;padding:10px 12px;font:600 12px Inter;color:var(--mute);display:flex;align-items:center;gap:8px;cursor:pointer;text-align:left}
+.seg button+button{border-top:1px solid var(--line)}
+.seg button i{width:12px;height:12px;border-radius:4px;border:2px solid currentColor;display:inline-block}
+.seg button.on{color:var(--txt)}.seg button.on i{background:currentColor}
+.seg button.ob.on i{background:#e9dcc3;border-color:#bfa77f}.seg button.om.on i{background:#b5524a;border-color:#8f3a33}
+.views{position:fixed;right:12px;top:calc(env(safe-area-inset-top) + 62px);display:flex;flex-direction:column;gap:8px;z-index:5}
+.views .ib{width:40px;padding:0;font-size:11px}
+#srch{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 58px);z-index:8;display:none}
+#srch input{width:100%;height:46px;border-radius:16px;border:1px solid var(--line);background:var(--card);padding:0 16px;font:500 15px Inter;color:var(--txt);outline:none;box-shadow:0 8px 30px rgba(59,47,38,.12)}
+#res{margin-top:6px;background:var(--card);border:1px solid var(--line);border-radius:16px;max-height:50vh;overflow:auto;box-shadow:0 8px 30px rgba(59,47,38,.12)}
+#res button{display:block;width:100%;text-align:left;border:0;background:none;padding:11px 16px;font:500 14px Inter;color:var(--txt);border-top:1px solid var(--line)}
+#res button:first-child{border-top:0}#res button span{color:var(--mute);font-size:12px;margin-left:6px}
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:9;background:var(--card);border-top-left-radius:24px;border-top-right-radius:24px;box-shadow:0 -10px 40px rgba(59,47,38,.16);padding:10px 18px calc(env(safe-area-inset-bottom) + 14px);transform:translateY(105%);transition:transform .3s cubic-bezier(.2,.8,.2,1);max-height:62vh;overflow:auto}
+#sheet.open{transform:none}
+#sheet .grab{width:42px;height:5px;border-radius:5px;background:var(--line);margin:0 auto 10px}
+.chip{display:inline-block;padding:4px 10px;border-radius:999px;font:700 10px Inter;letter-spacing:.06em;text-transform:uppercase;background:var(--side);color:var(--mute);border:1px solid var(--line)}
+.chip.m{background:#f6e3e1;color:#9b3d35;border-color:#efcdc9}.chip.b{background:#f5ecdc;color:#8a6a3b;border-color:#eadbbf}
+#sheet h2{font-family:Lora,serif;font-style:italic;font-weight:600;font-size:25px;line-height:1.15;margin:8px 0 2px}
+#sheet .es{color:var(--mute);font-size:13px;margin-bottom:12px}
+.row{display:flex;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+.row .k{flex:none;width:92px;font:700 11px Inter;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);padding-top:2px}
+.row .v{font-size:14px;line-height:1.45}
+.acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.acts button{flex:1;min-width:90px;height:40px;border-radius:14px;border:1px solid var(--line);background:var(--side);font:600 13px Inter;color:var(--txt)}
+#load{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:20;background:var(--bg);transition:opacity .4s}
+#load .lg{font-family:Lora,serif;font-style:italic;font-weight:600;font-size:40px}
+#load .bar{width:180px;height:6px;border-radius:6px;background:var(--line);overflow:hidden}#load .bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .2s}
+#load p{color:var(--mute);font-size:13px}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 22px);transform:translateX(-50%);background:var(--txt);color:var(--bg);font:600 13px Inter;padding:10px 16px;border-radius:999px;z-index:12;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}
+#hint{position:fixed;left:50%;width:auto;max-width:92%;background:rgba(255,253,249,.92);border:1px solid var(--line);border-radius:14px;padding:6px 12px;transition:opacity .5s;bottom:calc(env(safe-area-inset-bottom) + 26px);transform:translateX(-50%);color:var(--mute);font-size:12px;z-index:4;text-align:center;pointer-events:none;line-height:1.5}
+#cred{position:fixed;right:10px;bottom:calc(env(safe-area-inset-bottom) + 4px);font-size:9px;color:#b3a796;z-index:3}
+#quiz{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:9;background:var(--txt);color:var(--bg);border-radius:20px;padding:14px 16px;display:none;box-shadow:0 10px 30px rgba(59,47,38,.25)}
+#quiz b{font-family:Lora,serif;font-style:italic;font-size:19px;color:#f1dfbf}#quiz .q1{font-size:12px;color:#cbb89c;letter-spacing:.06em;text-transform:uppercase;font-weight:700}
+#quiz .qr{display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px}#quiz button{border:0;border-radius:12px;padding:8px 12px;font:600 12px Inter;background:#5a4a3d;color:var(--bg)}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div class="top">
+  <button class="ib" id="bk" aria-label="Retour"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+  <div class="ttl">Anatomie<small>3D</small></div>
+  <button class="ib" id="bq" aria-label="Quiz"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg>Quiz</button>
+  <button class="ib" id="bs" aria-label="Rechercher"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+</div>
+<div class="layers">
+  <div class="seg">
+    <button class="ob on" id="lb"><i></i>Os</button>
+    <button class="om" id="lm"><i></i>Muscles</button>
+  </div>
+  <div class="seg" id="msg" style="display:none">
+    <button id="mo" class="on"><i></i>Opaques</button>
+    <button id="mt"><i></i>Transparents</button>
+  </div>
+</div>
+<div class="views">
+  <button class="ib" id="vf" title="Face">Face</button>
+  <button class="ib" id="vd" title="Dos">Dos</button>
+  <button class="ib" id="vl" title="Profil">Profil</button>
+  <button class="ib" id="va" title="Tout afficher"><svg viewBox="0 0 24 24"><path d="M3 12s3.5-7 9-7 9 7 9 7-3.5 7-9 7-9-7-9-7z"/><circle cx="12" cy="12" r="2.5"/></svg></button>
+</div>
+<div id="srch"><input id="si" placeholder="Rechercher un os ou un muscle…" autocomplete="off"><div id="res"></div></div>
+<div id="sheet"><div class="grab"></div><div id="sc"></div></div>
+<div id="quiz"></div>
+<div id="hint">Fais tourner avec un doigt · zoome avec deux doigts<br>Touche un os pour voir son nom</div>
+<div id="toast"></div>
+<div id="cred">Modèle : BodyParts3D © DBCLS · CC BY 4.0</div>
+<div id="load"><div class="lg">Himma</div><div class="bar"><i id="lbar"></i></div><p id="lmsg">Chargement du squelette…</p></div>
+<script type="module">
+import * as THREE from './lib/three.module.min.js';
+import {OrbitControls} from './lib/OrbitControls.js';
+const $=s=>document.querySelector(s);
+const cv=$('#cv'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:false});
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.setClearColor(0xfaf6ef);R.outputColorSpace=THREE.SRGBColorSpace;
+const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(32,1,.01,20);
+S.add(new THREE.HemisphereLight(0xfff8ee,0x8a7a68,1.15));
+const dl=new THREE.DirectionalLight(0xffffff,1.6);dl.position.set(1.2,2.5,2.2);S.add(dl);
+const dl2=new THREE.DirectionalLight(0xffe8d0,.6);dl2.position.set(-1.5,1,-2);S.add(dl2);
+const CTL=new OrbitControls(C,cv);CTL.enableDamping=true;CTL.dampingFactor=.09;CTL.minDistance=.12;CTL.maxDistance=5;CTL.rotateSpeed=.8;CTL.panSpeed=.8;CTL.screenSpacePanning=true;
+CTL.touches={ONE:THREE.TOUCH.ROTATE,TWO:THREE.TOUCH.DOLLY_PAN};
+const MAT={
+ b:new THREE.MeshStandardMaterial({color:0xeadfc8,roughness:.62,metalness:0}),
+ m:new THREE.MeshStandardMaterial({color:0xb4544b,roughness:.5,metalness:0}),
+ mt:new THREE.MeshStandardMaterial({color:0xc4655b,roughness:.5,transparent:true,opacity:.32,depthWrite:false}),
+ sel:new THREE.MeshStandardMaterial({color:0xe2b25a,roughness:.35,emissive:0x6b4a12,emissiveIntensity:.45}),
+ ok:new THREE.MeshStandardMaterial({color:0x8fae7a,roughness:.4,emissive:0x2c4a1c,emissiveIntensity:.4}),
+ ko:new THREE.MeshStandardMaterial({color:0xc0394b,roughness:.4,emissive:0x4a0d16,emissiveIntensity:.4})};
+let A,INFO,G={b:null,m:null},meshes=[],sel=null,mTrans=false,hidden=new Set(),quiz=null;
+const root=new THREE.Group();S.add(root);
+function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h);C.aspect=w/h;C.updateProjectionMatrix();need=true}
+let need=true;addEventListener('resize',resize);
+CTL.addEventListener('change',()=>need=true);
+function loop(){requestAnimationFrame(loop);if(anim)stepAnim();const ch=CTL.update();if(need||ch){R.render(S,C);need=false}}
+async function fetchGz(url,onp){const r=await fetch(url);if(!r.ok)throw new Error('http');const tot=+r.headers.get('content-length')||0;let got=0;
+  const rd=r.body.getReader();const chunks=[];for(;;){const {done,value}=await rd.read();if(done)break;chunks.push(value);got+=value.length;onp&&tot&&onp(got/tot)}
+  const blob=new Blob(chunks);const hd=new Uint8Array(await blob.slice(0,2).arrayBuffer());if(!(hd[0]===0x1f&&hd[1]===0x8b))return await blob.arrayBuffer();
+  if('DecompressionStream' in window){const ds=blob.stream().pipeThrough(new DecompressionStream('gzip'));return await new Response(ds).arrayBuffer()}
+  throw new Error('nogz')}
+function build(g,buf){const grp=new THREE.Group();const mn=A.min,mx=A.max;
+  const sc=new THREE.Vector3((mx[0]-mn[0])/2*65535/65535,(mx[1]-mn[1])/2,(mx[2]-mn[2])/2);
+  grp.scale.copy(sc);grp.position.set((mx[0]+mn[0])/2,(mx[1]+mn[1])/2,(mx[2]+mn[2])/2);
+  A.groups[g].parts.forEach((p,ix)=>{const geo=new THREE.BufferGeometry();
+    geo.setAttribute('position',new THREE.BufferAttribute(new Int16Array(buf,p.p,p.v*3),3,true));
+    geo.setAttribute('normal',new THREE.BufferAttribute(new Int8Array(buf,p.o,p.v*3),3,true));
+    geo.setIndex(new THREE.BufferAttribute(new Uint16Array(buf,p.x,p.i),1));geo.computeBoundingSphere();geo.computeBoundingBox();
+    const me=new THREE.Mesh(geo,g==='m'?(mTrans?MAT.mt:MAT.m):MAT.b);me.userData={g,p,info:INFO[p.k]};me.renderOrder=g==='m'?1:0;grp.add(me);meshes.push(me)});
+  root.add(grp);G[g]=grp;grp.updateMatrixWorld(true);need=true}
+function frame(dir,box,dist){const b=box||new THREE.Box3().setFromObject(root,true);const c=b.getCenter(new THREE.Vector3()),s=b.getSize(new THREE.Vector3());if(!box)c.y+=s.y*.03;
+  const d=dist||Math.max(s.y,s.x*1.3)/(2*Math.tan(C.fov*Math.PI/360))*1.08;const to=c.clone().add(dir.clone().normalize().multiplyScalar(d));flyTo(to,c)}
+let anim=null;function flyTo(pos,tgt){anim={t:0,p0:C.position.clone(),t0:CTL.target.clone(),p1:pos,t1:tgt}}
+function stepAnim(){anim.t=Math.min(1,anim.t+.06);const e=1-Math.pow(1-anim.t,3);C.position.lerpVectors(anim.p0,anim.p1,e);CTL.target.lerpVectors(anim.t0,anim.t1,e);need=true;if(anim.t>=1)anim=null}
+const toast=t=>{const e=$('#toast');e.style.bottom=quiz?'auto':'';e.style.top=quiz?'calc(env(safe-area-inset-top) + 62px)':'';e.textContent=t;e.style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.opacity=0,1800)};
+const sideTxt=(m)=>{const s=m.userData.p.s,info=m.userData.info;if(!s)return'';const fem=/^(Phalange|Vertèbre|Côte|Clavicule|Scapula|Patella|Fibula|Ulna|Rotule)|côte|vertèbre|phalange/i.test(info.fr);return s==='g'?' gauche':(fem?' droite':' droit')};
+function baseMat(m){return m.userData.g==='m'?(mTrans?MAT.mt:MAT.m):MAT.b}
+function select(m,focus){if(sel&&sel!==m)sel.material=baseMat(sel);sel=m;if(!m){$('#sheet').classList.remove('open');need=true;return}m.material=MAT.sel;need=true;showInfo(m);$('#hint').style.display='none';if(focus)focusOn(m,true)}
+function focusOn(m,auto){const b=new THREE.Box3().setFromObject(m);const s=b.getSize(new THREE.Vector3()).length();let dir=C.position.clone().sub(CTL.target).normalize();if(auto){const cc=b.getCenter(new THREE.Vector3());const cy=cc.y;const ref=new THREE.Vector3(cc.x>0?.09:-.09,cy,.005);if(Math.abs(cc.x)<.06)ref.x=cc.x;const d=cc.clone().sub(ref);d.y=0;if(d.length()>.01){dir=d.normalize().add(new THREE.Vector3(0,.15,0)).normalize()}}const c=b.getCenter(new THREE.Vector3());const dist=Math.max(.32,s*2.8);const t=c.clone();t.y-=dist*Math.tan(C.fov*Math.PI/360)*.42;flyTo(t.clone().add(dir.multiplyScalar(dist)),t)}
+function esc(t){return String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
+function showInfo(m){const I=m.userData.info,sd=sideTxt(m);let h='';
+  if(I.t==='m'){h=`<span class="chip m">Muscle · ${esc(I.r)}</span>${sd?' <span class="chip">Côté'+sd+'</span>':''}<h2>${esc(I.fr)}</h2><div class="es"><b>ES</b> ${esc(I.es)}</div>
+   <div class="row"><div class="k">Origine</div><div class="v">${esc(I.o)}</div></div><div class="row"><div class="k">Insertion</div><div class="v">${esc(I.i)}</div></div>
+   <div class="row"><div class="k">Innervation</div><div class="v">${esc(I.n)}</div></div><div class="row"><div class="k">Action</div><div class="v">${esc(I.a)}</div></div>`}
+  else{h=`<span class="chip b">${esc(I.ty||'Os')} · ${esc(I.r)}</span>${sd?' <span class="chip">Côté'+sd+'</span>':''}<h2>${esc(I.fr)}</h2><div class="es"><b>ES</b> ${esc(I.es)}</div>${I.x?`<div class="row"><div class="k">À savoir</div><div class="v">${esc(I.x)}</div></div>`:''}`}
+  h+=`<div class="acts"><button id="af">Zoomer</button><button id="ai">Isoler</button><button id="ah">Masquer</button><button id="ax">Fermer</button></div>`;
+  $('#sc').innerHTML=h;$('#sheet').classList.add('open');
+  $('#af').onclick=()=>focusOn(m);$('#ah').onclick=()=>{m.visible=false;hidden.add(m);select(null);toast('Masqué · 👁 pour tout réafficher')};
+  $('#ai').onclick=()=>{meshes.forEach(x=>{if(x!==m&&x.visible){x.visible=false;hidden.add(x)}});focusOn(m);toast('Isolé · 👁 pour tout réafficher')};$('#ax').onclick=()=>select(null)}
+// picking: tap without drag
+const ray=new THREE.Raycaster(),pt=new THREE.Vector2();let down=null;
+cv.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,t:performance.now(),n:(down&&down.n||0)+1};if(e.isPrimary===false)down.multi=1});
+cv.addEventListener('pointerup',e=>{if(!down)return;const d=Math.hypot(e.clientX-down.x,e.clientY-down.y),dt=performance.now()-down.t;const ok=d<8&&dt<450&&!down.multi;down=null;if(ok)pick(e.clientX,e.clientY)});
+function pick(x,y){pt.set(x/innerWidth*2-1,-(y/innerHeight)*2+1);ray.setFromCamera(pt,C);
+  const vis=meshes.filter(m=>m.visible&&m.parent.visible&&!(m.userData.g==='m'&&mTrans));
+  const hit=ray.intersectObjects(vis,false)[0];
+  if(quiz){if(hit)quizAnswer(hit.object);return}
+  if(hit)select(hit.object,false);else select(null)}
+// layers
+async function ensure(g){if(G[g])return;const L=$('#load');L.style.display='flex';L.style.opacity=1;$('#lmsg').textContent=g==='m'?'Chargement des muscles…':'Chargement du squelette…';$('#lbar').style.width='0';
+  try{const buf=await fetchGz('data/'+g+'.bin.gz',f=>$('#lbar').style.width=(f*100).toFixed(0)+'%');build(g,buf)}catch(e){toast('Impossible de charger. Vérifie ta connexion.');throw e}finally{L.style.opacity=0;setTimeout(()=>L.style.display='none',400)}}
+$('#lb').onclick=()=>{const on=!$('#lb').classList.contains('on');$('#lb').classList.toggle('on',on);G.b.visible=on;if(!on&&sel&&sel.userData.g==='b')select(null);need=true};
+$('#lm').onclick=async()=>{const on=!$('#lm').classList.contains('on');if(on)await ensure('m');$('#lm').classList.toggle('on',on);$('#msg').style.display=on?'':'none';G.m.visible=on;if(!on&&sel&&sel.userData.g==='m')select(null);if(on)toast('Touche un muscle pour voir ses infos');need=true};
+const setT=t=>{mTrans=t;$('#mo').classList.toggle('on',!t);$('#mt').classList.toggle('on',t);meshes.forEach(m=>{if(m.userData.g==='m'&&m!==sel)m.material=baseMat(m)});need=true};
+$('#mo').onclick=()=>setT(false);$('#mt').onclick=()=>{setT(true);toast('Muscles transparents : touche les os à travers')};
+$('#vf').onclick=()=>frame(new THREE.Vector3(0,.05,1));$('#vd').onclick=()=>frame(new THREE.Vector3(0,.05,-1));$('#vl').onclick=()=>frame(new THREE.Vector3(1,.05,0));
+$('#va').onclick=()=>{hidden.forEach(m=>m.visible=true);hidden.clear();need=true;toast('Tout est réaffiché')};
+$('#bk').onclick=()=>{try{if(parent!==window){parent.postMessage({himmaAnat:'close'},'*');return}}catch(e){}history.length>1?history.back():location.href='/'};
+// search
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+$('#bs').onclick=()=>{const s=$('#srch'),o=s.style.display!=='block';s.style.display=o?'block':'none';if(o){$('#si').value='';$('#res').innerHTML='';$('#si').focus()}};
+$('#si').oninput=()=>{const q=norm($('#si').value.trim());const R2=$('#res');R2.innerHTML='';if(q.length<2)return;
+  const seen=new Set();const L=[];for(const k in INFO){const I=INFO[k];if(norm(I.fr+' '+I.es+' '+I.en).includes(q)&&!seen.has(k)){seen.add(k);L.push(k)}if(L.length>30)break}
+  if(!L.length){R2.innerHTML='<button disabled>Aucun résultat</button>';return}
+  L.forEach(k=>{const I=INFO[k],b=document.createElement('button');b.innerHTML=esc(I.fr)+'<span>'+(I.t==='m'?'Muscle':'Os')+'</span>';b.onclick=async()=>{$('#srch').style.display='none';if(I.t==='m'&&!G.m){await ensure('m')}if(I.t==='m'&&!$('#lm').classList.contains('on'))$('#lm').click();if(I.t==='b'&&!$('#lb').classList.contains('on'))$('#lb').click();
+    const ms=meshes.filter(m=>m.userData.p.k===k);const m=ms.find(x=>x.userData.p.s==='d')||ms[0];if(m){m.visible=true;hidden.delete(m);if(I.t==='b'&&G.m&&G.m.visible&&!mTrans)setT(true);select(m,true)}};R2.append(b)})};
+// quiz
+function quizNext(){const pool=meshes.filter(m=>m.visible&&m.parent.visible&&!/dent|cartilage|disque|incisive|molaire|canine/i.test(m.userData.info.fr+' '+m.userData.info.ty));
+  const keys=[...new Set(pool.map(m=>m.userData.p.k))];const k=keys[Math.floor(Math.random()*keys.length)];quiz.k=k;quiz.n++;
+  $('#quiz').innerHTML=`<div class="q1">Question ${quiz.n} · score ${quiz.s}/${quiz.n-1}</div><b>Touche : ${esc(INFO[k].fr)}</b><div class="qr"><span style="font-size:12px;color:#cbb89c">${INFO[k].t==='m'?'Muscle':'Os'} · ${esc(INFO[k].r)}</span><span><button id="qp">Passer</button> <button id="qx">Arrêter</button></span></div>`;
+  $('#qp').onclick=()=>{const m=meshes.find(x=>x.userData.p.k===quiz.k);if(m){flash(m,MAT.ok);focusOn(m)}setTimeout(quizNext,1300)};$('#qx').onclick=stopQuiz}
+function flash(m,mat){const o=m.material;m.material=mat;need=true;setTimeout(()=>{m.material=baseMat(m);need=true},1200)}
+function quizAnswer(m){const ok=m.userData.p.k===quiz.k;if(ok){quiz.s++;flash(m,MAT.ok);toast('Bravo ! '+INFO[quiz.k].fr);setTimeout(quizNext,900)}else{flash(m,MAT.ko);toast('Non, ça c\'est : '+m.userData.info.fr);const good=meshes.find(x=>x.userData.p.k===quiz.k&&x.visible);if(good)setTimeout(()=>flash(good,MAT.ok),500)}}
+function stopQuiz(){quiz=null;$('#quiz').style.display='none';$('#bq').classList.remove('on')}
+$('#bq').onclick=()=>{if(quiz)return stopQuiz();select(null);quiz={n:0,s:0};$('#bq').classList.add('on');$('#quiz').style.display='block';$('#hint').style.display='none';quizNext()};
+// boot
+(async()=>{resize();loop();
+  try{[A,INFO]=await Promise.all([fetch('data/atlas.json').then(r=>r.json()),fetch('data/info.json').then(r=>r.json())]);await ensure('b');
+    C.position.set(0,.95,4.2);CTL.target.set(0,.9,0);frame(new THREE.Vector3(0,.05,1));setTimeout(()=>{const e=$('#hint');if(e)e.style.opacity=0},7000)}catch(e){$('#lmsg').textContent='Impossible de charger le modèle. Vérifie ta connexion.';$('#load').style.opacity=1;$('#load').style.display='flex'}
+  const p=new URLSearchParams(location.search);if(p.get('l')==='m')$('#lm').click()})();
+</script>
+</body>
+</html>

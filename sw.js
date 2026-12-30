@@ -13,6 +13,8 @@ self.addEventListener('fetch',e=>{const req=e.request;if(req.method!=='GET')retu
     if(req.mode==='navigate'&&(u.pathname==='/'||u.pathname==='/index.html')){e.respondWith(netFirst(req,'/',SHELL));return}
     if(u.pathname==='/'&&u.searchParams.has('v'))return; /* vérification de mise à jour : toujours le réseau */
     if(u.pathname.startsWith('/_blob/')){e.respondWith(cacheFirst(req,FILES));return}
+    if(u.pathname.startsWith('/anatomie/data/')&&u.pathname.endsWith('.gz')||u.pathname.startsWith('/anatomie/lib/')){e.respondWith(cacheFirst(req,LIBS));return}
+    if(u.pathname.startsWith('/anatomie/')){e.respondWith(netFirst(req,u.pathname,FILES));return}
     if(u.pathname.startsWith('/qcm/')||u.pathname.startsWith('/guides/')){e.respondWith(netFirst(req,u.pathname,FILES));return}
     if(u.pathname==='/himma-shim.js'||u.pathname==='/manifest.json'||u.pathname.startsWith('/icons/')){e.respondWith(netFirst(req,u.pathname,SHELL));return}
     return}
