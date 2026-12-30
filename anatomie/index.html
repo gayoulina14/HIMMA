@@ -24,7 +24,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--txt);font
 .seg button+button{border-top:1px solid var(--line)}
 .seg button i{width:12px;height:12px;border-radius:4px;border:2px solid currentColor;display:inline-block}
 .seg button.on{color:var(--txt)}.seg button.on i{background:currentColor}
-.seg button.ob.on i{background:#efe4cc;border-color:#efe4cc}.seg button.om.on i{background:#c4452f;border-color:#e0664c}
+.seg button.ob.on i{background:#efe4cc;border-color:#efe4cc}.seg button.ol.on i{background:#d9d3c0;border-color:#a7a08a}.seg button.oc.on i{background:#9fd0e0;border-color:#cfeaf2}.seg button.om.on i{background:#c4452f;border-color:#e0664c}
 .views{position:fixed;right:12px;top:calc(env(safe-area-inset-top) + 62px);display:flex;flex-direction:column;gap:8px;z-index:5}
 .views .ib{width:40px;padding:0;font-size:11px}
 #srch{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 58px);z-index:8;display:none}
@@ -38,6 +38,8 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--txt);font
 .chip{display:inline-block;padding:4px 10px;border-radius:999px;font:700 10px Inter;letter-spacing:.06em;text-transform:uppercase;background:var(--side);color:var(--mute);border:1px solid var(--line)}
 .chip.m{background:#4a2722;color:#ffb3a3;border-color:#6a352d}.chip.b{background:#433a2c;color:#f0d6a6;border-color:#5c4f3b}
 #sheet h2{font-family:Lora,serif;font-style:italic;font-weight:600;font-size:25px;line-height:1.15;margin:8px 0 2px}
+.chip.l{background:#3a3833;color:#e9e2cf;border-color:#55524a}.chip.c{background:#20363d;color:#bfe7f2;border-color:#2f525c}
+.leg{display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:12.5px;color:var(--mute);padding:10px 0 2px;border-top:1px solid var(--line)}.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}.leg em{font-style:normal;font-size:11.5px;opacity:.8}
 #sheet .es{color:var(--mute);font-size:13px;margin-bottom:12px}
 .row{display:flex;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
 .row .k{flex:none;width:92px;font:700 11px Inter;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);padding-top:2px}
@@ -76,6 +78,8 @@ body.pan .views{right:418px;transition:right .3s}
   <div class="seg">
     <button class="ob on" id="lb"><i></i>Os</button>
     <button class="om" id="lm"><i></i>Muscles</button>
+    <button class="ol" id="ll"><i></i>Ligaments</button>
+    <button class="oc" id="lc"><i></i>Cartilages</button>
   </div>
   <div class="seg" id="msg" style="display:none">
     <button id="mo" class="on"><i></i>Opaques</button>
@@ -93,7 +97,7 @@ body.pan .views{right:418px;transition:right .3s}
 <div id="quiz"></div>
 <div id="hint">Fais tourner avec un doigt · zoome avec deux doigts<br>Touche un os pour voir son nom</div>
 <div id="toast"></div>
-<div id="cred">Modèle : BodyParts3D © DBCLS · CC BY 4.0</div>
+<div id="cred">Modèle : Z-Anatomy (BodyParts3D) · CC BY-SA 4.0</div>
 <div id="load"><div class="lg">Himma</div><div class="bar"><i id="lbar"></i></div><p id="lmsg">Chargement du squelette…</p></div>
 <script type="module">
 import * as THREE from './lib/three.module.min.js';
@@ -117,6 +121,12 @@ const MAT={
  b:new THREE.MeshPhysicalMaterial({color:0xe6d8bb,roughness:.5,metalness:0,clearcoat:.25,clearcoatRoughness:.55,sheen:.25,sheenColor:0xfff4dc,sheenRoughness:.6}),
  m:new THREE.MeshPhysicalMaterial({color:0xc4452f,roughness:.48,metalness:0,clearcoat:.3,clearcoatRoughness:.45,sheen:.4,sheenColor:0xffb09a,sheenRoughness:.5}),
  mt:new THREE.MeshPhysicalMaterial({color:0xd0583f,roughness:.45,transparent:true,opacity:.2,depthWrite:false,clearcoat:.3}),
+ l:new THREE.MeshPhysicalMaterial({color:0xdcd5c2,roughness:.38,clearcoat:.5,clearcoatRoughness:.3,sheen:.5,sheenColor:0xffffff}),
+ cap:new THREE.MeshPhysicalMaterial({color:0xe6e0d0,roughness:.4,transparent:true,opacity:.42,depthWrite:false,clearcoat:.4,side:THREE.DoubleSide}),
+ c:new THREE.MeshPhysicalMaterial({color:0xa9d5e2,roughness:.25,clearcoat:.8,clearcoatRoughness:.15,sheen:.4,sheenColor:0xe8fbff}),
+ ao:new THREE.MeshPhysicalMaterial({color:0xe0412e,roughness:.45,emissive:0x5a120a,emissiveIntensity:.35,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),
+ ae:new THREE.MeshPhysicalMaterial({color:0x2f7be6,roughness:.45,emissive:0x0a2a5a,emissiveIntensity:.35,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),
+ ghost:new THREE.MeshBasicMaterial({color:0xf0c060,transparent:true,opacity:.28,depthTest:false,depthWrite:false}),
  sel:new THREE.MeshPhysicalMaterial({color:0xe6b45a,roughness:.32,emissive:0x6b4a12,emissiveIntensity:.35,clearcoat:.6,clearcoatRoughness:.25}),
  ok:new THREE.MeshPhysicalMaterial({color:0x8fae7a,roughness:.4,emissive:0x2c4a1c,emissiveIntensity:.4}),
  ko:new THREE.MeshPhysicalMaterial({color:0xc0394b,roughness:.4,emissive:0x4a0d16,emissiveIntensity:.4})};
@@ -132,7 +142,7 @@ function fibre(mat,tend){mat.onBeforeCompile=s=>{s.vertexShader=FIBV+s.vertexSha
   float te=${tend?'smoothstep(.09,.0,vF.x)+smoothstep(.91,1.,vF.x)':'0.'};te=clamp(te,0.,1.);
   diffuseColor.rgb=mix(diffuseColor.rgb*st,vec3(.93,.90,.84)*(.92+.1*f),te*.95);}`)};mat.customProgramCacheKey=()=>'fib'+tend}
 fibre(MAT.m,1);fibre(MAT.mt,0);
-let A,INFO,G={b:null,m:null},meshes=[],sel=null,mTrans=false,hidden=new Set(),quiz=null;
+let AM=[],A,INFO,G={b:null,m:null},meshes=[],sel=null,mTrans=false,hidden=new Set(),quiz=null;
 const root=new THREE.Group();S.add(root);
 const wide=()=>innerWidth>=760&&innerWidth>=innerHeight;let panOn=false;function applyOff(){const w=innerWidth,h=innerHeight;if(panOn&&wide()){C.setViewOffset(w,h,(418)/2,0,w,h)}else C.clearViewOffset();C.updateProjectionMatrix();need=true}
 function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h);if(CMP){CMP.setPixelRatio(R.getPixelRatio());CMP.setSize(w,h)}C.aspect=w/h;applyOff()}
@@ -158,9 +168,9 @@ function build(g,buf){const grp=new THREE.Group();const mn=A.min,mx=A.max;
   A.groups[g].parts.forEach((p,ix)=>{const geo=new THREE.BufferGeometry();
     geo.setAttribute('position',new THREE.BufferAttribute(new Int16Array(buf,p.p,p.v*3),3,true));
     geo.setAttribute('normal',new THREE.BufferAttribute(fixN(new Int8Array(buf,p.o,p.v*3),sc),3,true));
-    geo.setIndex(new THREE.BufferAttribute(new Uint16Array(buf,p.x,p.i),1));
+    geo.setIndex(new THREE.BufferAttribute(p.w?new Uint32Array(buf,p.x,p.i):new Uint16Array(buf,p.x,p.i),1));
     if(g==='m')geo.setAttribute('aF',new THREE.BufferAttribute(fibAttr(new Int16Array(buf,p.p,p.v*3),p.v,sc),3));geo.computeBoundingSphere();geo.computeBoundingBox();
-    const me=new THREE.Mesh(geo,g==='m'?(mTrans?MAT.mt:MAT.m):MAT.b);me.userData={g,p,info:INFO[p.k]};me.renderOrder=g==='m'?1:0;grp.add(me);meshes.push(me)});
+    const me=new THREE.Mesh(geo,MAT.b);me.userData={g,p,info:INFO[p.k]||{t:g,fr:p.k,r:''}};me.material=baseMat(me);me.renderOrder=g==='m'?1:(g==='a'?2:0);if(g==='a'){me.visible=false;me.raycast=()=>{};AM.push(me)}else meshes.push(me);grp.add(me)});
   root.add(grp);G[g]=grp;grp.updateMatrixWorld(true);need=true}
 function frame(dir,box,dist){const b=box||new THREE.Box3().setFromObject(root,true);const c=b.getCenter(new THREE.Vector3()),s=b.getSize(new THREE.Vector3());if(!box)c.y+=s.y*.03;
   const d=dist||Math.max(s.y,s.x*1.3)/(2*Math.tan(C.fov*Math.PI/360))*1.16;const to=c.clone().add(dir.clone().normalize().multiplyScalar(d));flyTo(to,c)}
@@ -169,14 +179,18 @@ function stepAnim(){const now=performance.now();if(!anim.s){anim.s=now;const o0=
  anim.t=Math.min(1,(now-anim.s)/650);const e=1-Math.pow(1-anim.t,3);CTL.target.lerpVectors(anim.t0,anim.t1,e);const q=new THREE.Quaternion().slerp(anim.q,e);const d=anim.d0.clone().applyQuaternion(q).multiplyScalar(anim.l0+(anim.l1-anim.l0)*e);C.position.copy(CTL.target).add(d);need=true;if(anim.t>=1)anim=null}
 const toast=t=>{const e=$('#toast');e.style.bottom=quiz?'auto':'';e.style.top=quiz?'calc(env(safe-area-inset-top) + 62px)':'';e.textContent=t;e.style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.opacity=0,1800)};
 const sideTxt=(m)=>{const s=m.userData.p.s,info=m.userData.info;if(!s)return'';const fem=/^(Phalange|Vertèbre|Côte|Clavicule|Scapula|Patella|Fibula|Ulna|Rotule)|côte|vertèbre|phalange/i.test(info.fr);return s==='g'?' gauche':(fem?' droite':' droit')};
-function baseMat(m){return m.userData.g==='m'?(mTrans?MAT.mt:MAT.m):MAT.b}
-function select(m,focus){if(sel&&sel!==m)sel.material=baseMat(sel);sel=m;if(!m){$('#sheet').classList.remove('open');panOn=false;document.body.classList.remove('pan');applyOff();return}m.material=MAT.sel;need=true;showInfo(m);$('#hint').style.display='none';if(focus)focusOn(m,true)}
+function baseMat(m){const g=m.userData.g;if(g==='m')return mTrans?MAT.mt:MAT.m;if(g==='l')return /capsule|Frenula|Zona_orbic|membrane/i.test(m.userData.p.k)?MAT.cap:MAT.l;if(g==='c')return MAT.c;if(g==='a')return m.userData.p.t==='e'?MAT.ae:MAT.ao;return MAT.b}
+const anorm=s=>s.toLowerCase().replace(/[()]/g,'').replace(/_muscles?/g,'').replace(/_/g,' ').trim();
+async function showAtt(m){AM.forEach(a=>a.visible=false);if(!m||m.userData.g!=='m'){need=true;return}if(!G.a){try{await ensure('a',1)}catch(e){return}}const k=anorm(m.userData.p.k),s=m.userData.p.s;const GRP=[[/rectus femoris|vastus/,'quadriceps femoris'],[/gastrocnemius|soleus/,'triceps surae'],[/iliacus|psoas major/,'iliopsoas'],[/longissimus|iliocostalis|spinalis/,'erector spinae']];const k2=(GRP.find(g=>g[0].test(k))||[])[1];let n=0;AM.forEach(a=>{const ak=anorm(a.userData.p.k);if((a.userData.p.s===s||!a.userData.p.s)&&(ak===k||k.endsWith(ak)||k.includes(ak)||ak.includes(k)||(k2&&ak===k2))){a.visible=true;n++}});G.a.visible=true;need=true;return n}
+let ghost=null;function setGhost(m){if(ghost){ghost.parent.remove(ghost);ghost=null}if(!m)return;ghost=new THREE.Mesh(m.geometry,MAT.ghost);ghost.renderOrder=20;ghost.raycast=()=>{};m.parent.add(ghost)}
+function select(m,focus){if(sel&&sel!==m)sel.material=baseMat(sel);sel=m;showAtt(m);setGhost(m);if(!m){$('#sheet').classList.remove('open');panOn=false;document.body.classList.remove('pan');applyOff();return}m.material=MAT.sel;need=true;showInfo(m);$('#hint').style.display='none';if(focus)focusOn(m,true)}
 function focusOn(m,auto){const b=new THREE.Box3().setFromObject(m);const s=b.getSize(new THREE.Vector3()).length();let dir=C.position.clone().sub(CTL.target).normalize();if(auto){const cc=b.getCenter(new THREE.Vector3());const cy=cc.y;const ref=new THREE.Vector3(cc.x>0?.09:-.09,cy,.005);if(Math.abs(cc.x)<.06)ref.x=cc.x;const d=cc.clone().sub(ref);d.y=0;if(d.length()>.01){dir=d.normalize().add(new THREE.Vector3(0,.15,0)).normalize()}}const c=b.getCenter(new THREE.Vector3());const dist=Math.max(.38,s*(innerWidth<innerHeight?3.6:2.8));const t=c.clone();if(!wide())t.y-=dist*Math.tan(C.fov*Math.PI/360)*.42;flyTo(t.clone().add(dir.multiplyScalar(dist)),t)}
 function esc(t){return String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
 function showInfo(m){const I=m.userData.info,sd=sideTxt(m);let h='';
   if(I.t==='m'){h=`<span class="chip m">Muscle · ${esc(I.r)}</span>${sd?' <span class="chip">Côté'+sd+'</span>':''}<h2>${esc(I.fr)}</h2><div class="es"><b>ES</b> ${esc(I.es)}</div>
    <div class="row"><div class="k">Origine</div><div class="v">${esc(I.o)}</div></div><div class="row"><div class="k">Insertion</div><div class="v">${esc(I.i)}</div></div>
-   <div class="row"><div class="k">Innervation</div><div class="v">${esc(I.n)}</div></div><div class="row"><div class="k">Action</div><div class="v">${esc(I.a)}</div></div>`}
+   <div class="row"><div class="k">Innervation</div><div class="v">${esc(I.n)}</div></div><div class="row"><div class="k">Action</div><div class="v">${esc(I.a)}</div></div><div class="leg"><span><i style="background:#e0412e"></i>Origine</span><span><i style="background:#2f7be6"></i>Insertion</span><em>sur l'os (affiche les os pour les voir)</em></div>`}
+  else if(I.t==='l'||I.t==='c'){h=`<span class="chip ${I.t==='c'?'c':'l'}">${I.t==='c'?'Cartilage':'Ligament'} · ${esc(I.r)}</span>${sd?' <span class="chip">Côté'+sd+'</span>':''}<h2>${esc(I.fr)}</h2>${I.x?`<div class="row"><div class="k">Rôle</div><div class="v">${esc(I.x)}</div></div>`:''}`}
   else{h=`<span class="chip b">${esc(I.ty||'Os')} · ${esc(I.r)}</span>${sd?' <span class="chip">Côté'+sd+'</span>':''}<h2>${esc(I.fr)}</h2><div class="es"><b>ES</b> ${esc(I.es)}</div>${I.x?`<div class="row"><div class="k">À savoir</div><div class="v">${esc(I.x)}</div></div>`:''}`}
   h+=`<div class="acts"><button id="af">Zoomer</button><button id="ai">Isoler</button><button id="ah">Masquer</button><button id="ax">Fermer</button></div>`;
   $('#sc').innerHTML=h;$('#sheet').classList.add('open');panOn=true;document.body.classList.add('pan');applyOff();
@@ -192,9 +206,11 @@ function pick(x,y){pt.set(x/innerWidth*2-1,-(y/innerHeight)*2+1);ray.setFromCame
   if(quiz){if(hit)quizAnswer(hit.object);return}
   if(hit)select(hit.object,false);else select(null)}
 // layers
-async function ensure(g){if(G[g])return;const L=$('#load');L.style.display='flex';L.style.opacity=1;$('#lmsg').textContent=g==='m'?'Chargement des muscles…':'Chargement du squelette…';$('#lbar').style.width='0';
-  try{const buf=await fetchGz('data/'+g+'.bin.gz',f=>$('#lbar').style.width=(f*100).toFixed(0)+'%');build(g,buf)}catch(e){toast('Impossible de charger. Vérifie ta connexion.');throw e}finally{L.style.opacity=0;setTimeout(()=>L.style.display='none',400)}}
+async function ensure(g,quiet){if(G[g])return;const L=$('#load');if(!quiet){L.style.display='flex';L.style.opacity=1;$('#lmsg').textContent={m:'Chargement des muscles…',b:'Chargement du squelette…',l:'Chargement des ligaments…',c:'Chargement des cartilages…'}[g]||'Chargement…';$('#lbar').style.width='0'}
+  try{const buf=await fetchGz('data/z'+g+'.bin.gz',f=>$('#lbar').style.width=(f*100).toFixed(0)+'%');build(g,buf)}catch(e){toast('Impossible de charger. Vérifie ta connexion.');throw e}finally{L.style.opacity=0;setTimeout(()=>L.style.display='none',400)}}
 $('#lb').onclick=()=>{const on=!$('#lb').classList.contains('on');$('#lb').classList.toggle('on',on);G.b.visible=on;if(!on&&sel&&sel.userData.g==='b')select(null);need=true};
+const lay=(id,g,msg)=>{$(id).onclick=async()=>{const on=!$(id).classList.contains('on');if(on)await ensure(g);$(id).classList.toggle('on',on);G[g].visible=on;if(!on&&sel&&sel.userData.g===g)select(null);if(on&&msg)toast(msg);need=true}};
+lay('#ll','l','Touche un ligament pour voir son rôle');lay('#lc','c','Ménisques, disques, labrums et cartilages articulaires');
 $('#lm').onclick=async()=>{const on=!$('#lm').classList.contains('on');if(on)await ensure('m');$('#lm').classList.toggle('on',on);$('#msg').style.display=on?'':'none';G.m.visible=on;if(!on&&sel&&sel.userData.g==='m')select(null);if(on)toast('Touche un muscle pour voir ses infos');need=true};
 const setT=t=>{mTrans=t;$('#mo').classList.toggle('on',!t);$('#mt').classList.toggle('on',t);meshes.forEach(m=>{if(m.userData.g==='m'&&m!==sel)m.material=baseMat(m)});need=true};
 $('#mo').onclick=()=>setT(false);$('#mt').onclick=()=>{setT(true);toast('Muscles transparents : touche les os à travers')};
@@ -205,12 +221,12 @@ $('#bk').onclick=()=>{try{if(parent!==window){parent.postMessage({himmaAnat:'clo
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 $('#bs').onclick=()=>{const s=$('#srch'),o=s.style.display!=='block';s.style.display=o?'block':'none';if(o){$('#si').value='';$('#res').innerHTML='';$('#si').focus()}};
 $('#si').oninput=()=>{const q=norm($('#si').value.trim());const R2=$('#res');R2.innerHTML='';if(q.length<2)return;
-  const seen=new Set();const L=[];for(const k in INFO){const I=INFO[k];if(norm(I.fr+' '+I.es+' '+I.en).includes(q)&&!seen.has(k)){seen.add(k);L.push(k)}if(L.length>30)break}
+  const seen=new Set();const L=[];for(const k in INFO){const I=INFO[k];if(norm(I.fr+' '+(I.es||'')+' '+k).includes(q)&&!seen.has(k)){seen.add(k);L.push(k)}if(L.length>30)break}
   if(!L.length){R2.innerHTML='<button disabled>Aucun résultat</button>';return}
-  L.forEach(k=>{const I=INFO[k],b=document.createElement('button');b.innerHTML=esc(I.fr)+'<span>'+(I.t==='m'?'Muscle':'Os')+'</span>';b.onclick=async()=>{$('#srch').style.display='none';if(I.t==='m'&&!G.m){await ensure('m')}if(I.t==='m'&&!$('#lm').classList.contains('on'))$('#lm').click();if(I.t==='b'&&!$('#lb').classList.contains('on'))$('#lb').click();
+  L.forEach(k=>{const I=INFO[k],b=document.createElement('button');b.innerHTML=esc(I.fr)+'<span>'+({m:'Muscle',b:'Os',l:'Ligament',c:'Cartilage'}[I.t])+'</span>';b.onclick=async()=>{$('#srch').style.display='none';if(I.t==='m'&&!G.m){await ensure('m')}if(I.t==='m'&&!$('#lm').classList.contains('on'))$('#lm').click();if(I.t==='b'&&!$('#lb').classList.contains('on'))$('#lb').click();if(I.t==='l'&&!$('#ll').classList.contains('on'))await $('#ll').onclick();if(I.t==='c'&&!$('#lc').classList.contains('on'))await $('#lc').onclick();
     const ms=meshes.filter(m=>m.userData.p.k===k);const m=ms.find(x=>x.userData.p.s==='d')||ms[0];if(m){m.visible=true;hidden.delete(m);if(I.t==='b'&&G.m&&G.m.visible&&!mTrans)setT(true);select(m,true)}};R2.append(b)})};
 // quiz
-function quizNext(){const pool=meshes.filter(m=>m.visible&&m.parent.visible&&!/dent|cartilage|disque|incisive|molaire|canine/i.test(m.userData.info.fr+' '+m.userData.info.ty));
+function quizNext(){const pool=meshes.filter(m=>m.visible&&m.parent.visible&&(m.userData.g==='b'||m.userData.g==='m')&&!/dent|cartilage|disque|incisive|molaire|canine/i.test(m.userData.info.fr+' '+m.userData.info.ty));
   const keys=[...new Set(pool.map(m=>m.userData.p.k))];const k=keys[Math.floor(Math.random()*keys.length)];quiz.k=k;quiz.n++;
   $('#quiz').innerHTML=`<div class="q1">Question ${quiz.n} · score ${quiz.s}/${quiz.n-1}</div><b>Touche : ${esc(INFO[k].fr)}</b><div class="qr"><span style="font-size:12px;color:#8a7d6e">${INFO[k].t==='m'?'Muscle':'Os'} · ${esc(INFO[k].r)}</span><span><button id="qp">Passer</button> <button id="qx">Arrêter</button></span></div>`;
   $('#qp').onclick=()=>{const m=meshes.find(x=>x.userData.p.k===quiz.k);if(m){flash(m,MAT.ok);focusOn(m)}setTimeout(quizNext,1300)};$('#qx').onclick=stopQuiz}
@@ -220,7 +236,7 @@ function stopQuiz(){quiz=null;$('#quiz').style.display='none';$('#bq').classList
 $('#bq').onclick=()=>{if(quiz)return stopQuiz();select(null);quiz={n:0,s:0};$('#bq').classList.add('on');$('#quiz').style.display='block';$('#hint').style.display='none';quizNext()};
 // boot
 (async()=>{resize();loop();
-  try{[A,INFO]=await Promise.all([fetch('data/atlas.json').then(r=>r.json()),fetch('data/info.json').then(r=>r.json())]);await ensure('b');
+  try{[A,INFO]=await Promise.all([fetch('data/zatlas.json').then(r=>r.json()),fetch('data/zinfo.json').then(r=>r.json())]);await ensure('b');
     C.position.set(0,.95,4.2);CTL.target.set(0,.9,0);frame(new THREE.Vector3(0,.05,1));setTimeout(()=>{const e=$('#hint');if(e)e.style.opacity=0},7000)}catch(e){$('#lmsg').textContent='Impossible de charger le modèle. Vérifie ta connexion.';$('#load').style.opacity=1;$('#load').style.display='flex'}
   const p=new URLSearchParams(location.search);if(p.get('l')==='m')$('#lm').click()})();
 </script>
