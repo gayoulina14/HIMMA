@@ -24,7 +24,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--txt);font
 .seg button+button{border-top:1px solid var(--line)}
 .seg button i{width:12px;height:12px;border-radius:4px;border:2px solid currentColor;display:inline-block}
 .seg button.on{color:var(--txt)}.seg button.on i{background:currentColor}
-.seg button.ob.on i{background:#efe4cc;border-color:#efe4cc}.seg button.ol.on i{background:#c4a97c;border-color:#c4a97c}.seg button.oc.on i{background:#b7d0d8;border-color:#b7d0d8}.seg button.om.on i{background:#c4452f;border-color:#e0664c}
+.seg button.ob.on i{background:#dcc79d;border-color:#dcc79d}.seg button.ol.on i{background:#efebe3;border-color:#efebe3}.seg button.oc.on i{background:#b7d0d8;border-color:#b7d0d8}.seg button.om.on i{background:#c4452f;border-color:#e0664c}
 .views{position:fixed;right:12px;top:calc(env(safe-area-inset-top) + 62px);display:flex;flex-direction:column;gap:8px;z-index:5}
 .ib.dis{opacity:.4}
 .lgd{display:flex;flex-direction:column;gap:5px;padding:8px 12px 10px;border-top:1px solid var(--line);font-size:10.5px;color:var(--mute)}.lgd i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px;vertical-align:-1px}
@@ -108,25 +108,25 @@ import {OrbitControls} from './lib/OrbitControls.js';
 import {RoomEnvironment} from './lib/RoomEnvironment.js';
 const $=s=>document.querySelector(s);
 const cv=$('#cv'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:false});
-R.setPixelRatio(Math.min(devicePixelRatio,3));R.setClearColor(0x1d1e21);R.outputColorSpace=THREE.SRGBColorSpace;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.82;
+R.setPixelRatio(Math.min(devicePixelRatio,3));R.setClearColor(0x1d1e21);R.outputColorSpace=THREE.SRGBColorSpace;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.78;
 const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(32,1,.01,20);
-{const pm=new THREE.PMREMGenerator(R);S.environment=pm.fromScene(new RoomEnvironment(R),.04).texture;S.environmentIntensity=.22}
-S.add(new THREE.HemisphereLight(0xffffff,0x2a2522,.22));
+{const pm=new THREE.PMREMGenerator(R);S.environment=pm.fromScene(new RoomEnvironment(R),.04).texture;S.environmentIntensity=.16}
+S.add(new THREE.HemisphereLight(0xffffff,0x2a2522,.16));
 S.add(C);const LT=new THREE.Object3D();LT.position.set(0,0,-1);C.add(LT);
-const dl=new THREE.DirectionalLight(0xfff4e6,2.4);dl.position.set(-.9,1.1,.4);dl.target=LT;C.add(dl);
-const dl2=new THREE.DirectionalLight(0xd8e4ff,.55);dl2.position.set(1.2,.2,.2);dl2.target=LT;C.add(dl2);
+const dl=new THREE.DirectionalLight(0xfff4e6,2.4);dl.position.set(-1.2,1.0,.3);dl.target=LT;C.add(dl);
+const dl2=new THREE.DirectionalLight(0xd8e4ff,.38);dl2.position.set(1.2,.2,.2);dl2.target=LT;C.add(dl2);
 const dl3=new THREE.DirectionalLight(0xffd9c2,.7);dl3.position.set(.3,-.6,-1.2);dl3.target=LT;C.add(dl3);
 let CMP=null;
 {const c=document.createElement('canvas');c.width=16;c.height=512;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,512);gr.addColorStop(0,'#3a3c41');gr.addColorStop(.55,'#232428');gr.addColorStop(1,'#141517');g.fillStyle=gr;g.fillRect(0,0,16,512);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;S.background=t}
 const CTL=new OrbitControls(C,cv);CTL.enableDamping=true;CTL.dampingFactor=.09;CTL.minDistance=.12;CTL.maxDistance=5;CTL.rotateSpeed=.8;CTL.panSpeed=.8;CTL.screenSpacePanning=true;
 CTL.touches={ONE:THREE.TOUCH.ROTATE,TWO:THREE.TOUCH.DOLLY_PAN};
 const MAT={
- b:new THREE.MeshPhysicalMaterial({color:0xe6d8bb,roughness:.5,metalness:0,clearcoat:.25,clearcoatRoughness:.55,sheen:.25,sheenColor:0xfff4dc,sheenRoughness:.6}),
+ b:new THREE.MeshPhysicalMaterial({color:0xbaa57c,roughness:.42,metalness:0,clearcoat:.25,clearcoatRoughness:.55,sheen:.25,sheenColor:0xfff4dc,sheenRoughness:.6}),
  m:new THREE.MeshPhysicalMaterial({color:0xc4452f,roughness:.48,metalness:0,clearcoat:.3,clearcoatRoughness:.45,sheen:.4,sheenColor:0xffb09a,sheenRoughness:.5}),
  mt:new THREE.MeshPhysicalMaterial({color:0xd0583f,roughness:.45,transparent:true,opacity:.2,depthWrite:false,clearcoat:.3}),
- l:new THREE.MeshPhysicalMaterial({color:0xc4a97c,roughness:.38,clearcoat:.5,clearcoatRoughness:.3,sheen:.5,sheenColor:0xffffff}),
+ l:new THREE.MeshPhysicalMaterial({color:0xefebe3,roughness:.38,clearcoat:.5,clearcoatRoughness:.3,sheen:.5,sheenColor:0xffffff}),
  cap:new THREE.MeshPhysicalMaterial({color:0xd9d3c6,roughness:.4,transparent:true,opacity:.3,depthWrite:false,clearcoat:.4,side:THREE.DoubleSide}),
- c:new THREE.MeshPhysicalMaterial({color:0xb7d0d8,roughness:.25,clearcoat:.8,clearcoatRoughness:.15,sheen:.4,sheenColor:0xe8fbff}),
+ c:new THREE.MeshPhysicalMaterial({color:0xbcd2dc,roughness:.25,clearcoat:.8,clearcoatRoughness:.15,sheen:.4,sheenColor:0xe8fbff}),
  ao:new THREE.MeshPhysicalMaterial({color:0xe0412e,roughness:.45,emissive:0x5a120a,emissiveIntensity:.35,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),
  ae:new THREE.MeshPhysicalMaterial({color:0x2f7be6,roughness:.45,emissive:0x0a2a5a,emissiveIntensity:.35,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),
  np:new THREE.MeshPhysicalMaterial({color:0xcfdfe4,roughness:.35,clearcoat:.6}),
@@ -146,6 +146,15 @@ function fibre(mat,tend){mat.onBeforeCompile=s=>{s.vertexShader=FIBV+s.vertexSha
   float te=${tend?'smoothstep(.09,.0,vF.x)+smoothstep(.91,1.,vF.x)':'0.'};te=clamp(te,0.,1.);
   diffuseColor.rgb=mix(diffuseColor.rgb*st,vec3(.93,.90,.84)*(.92+.1*f),te*.95);}`)};mat.customProgramCacheKey=()=>'fib'+tend}
 fibre(MAT.m,1);fibre(MAT.mt,0);
+MAT.b.onBeforeCompile=s=>{s.vertexShader='varying vec3 vWP;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvWP=(modelMatrix*vec4(transformed,1.)).xyz;');
+ s.fragmentShader='varying vec3 vWP;\n'+FIBF+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+ {vec3 p=vWP;float a=n3(p*28.)*.55+n3(p*70.)*.3+n3(p*180.)*.15;float pore=smoothstep(.86,.95,n3(p*900.));float st=n3(p*260.);
+  vec3 c=diffuseColor.rgb*(.74+.42*a);c=mix(c,c*vec3(.78,.66,.46),smoothstep(.45,.8,n3(p*11.))*.55);c=mix(c,vec3(.93,.9,.82),smoothstep(.62,.9,n3(p*45.+3.))*.12);c*=1.-.4*smoothstep(.86,.96,n3(p*520.));c*=1.-.25*pore;
+  diffuseColor.rgb=c;}`)};MAT.b.customProgramCacheKey=()=>'bone';
+MAT.l.onBeforeCompile=s=>{s.vertexShader=FIBV+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvF=aF;');
+ s.fragmentShader=FIBF+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+ {float w=n3(vec3(vF.y*300.,vF.z*300.,vF.x*3.));float l=.5+.5*sin((vF.y*1.7+vF.z*1.3)*2600.+w*6.);float f=n3(vec3(vF.y*1500.,vF.z*1500.,vF.x*10.));
+  diffuseColor.rgb*=.66+.26*l+.14*f;}`)};MAT.l.customProgramCacheKey=()=>'lig';
 const MERGE={'Clavicular_head_of_pectoralis_major_muscle':'PECMAJ','Sternocostal_head_of_pectoralis_major_muscle':'PECMAJ','(Abdominal_part_of_pectoralis_major_muscle)':'PECMAJ'};
 const unitOf=m=>meshes.filter(x=>x.userData.u===m.userData.u&&x.userData.p.s===m.userData.p.s);
 const UNDO=[];function pushUndo(L){if(L.length){UNDO.push(L);$('#vu').classList.remove('dis')}}
@@ -176,7 +185,7 @@ function build(g,buf){const grp=new THREE.Group();const mn=A.min,mx=A.max;
     geo.setAttribute('position',new THREE.BufferAttribute(new Int16Array(buf,p.p,p.v*3),3,true));
     geo.setAttribute('normal',new THREE.BufferAttribute(fixN(new Int8Array(buf,p.o,p.v*3),sc),3,true));
     geo.setIndex(new THREE.BufferAttribute(p.w?new Uint32Array(buf,p.x,p.i):new Uint16Array(buf,p.x,p.i),1));
-    if(g==='m')geo.setAttribute('aF',new THREE.BufferAttribute(fibAttr(new Int16Array(buf,p.p,p.v*3),p.v,sc),3));geo.computeBoundingSphere();geo.computeBoundingBox();
+    if(g==='m'||g==='l')geo.setAttribute('aF',new THREE.BufferAttribute(fibAttr(new Int16Array(buf,p.p,p.v*3),p.v,sc),3));geo.computeBoundingSphere();geo.computeBoundingBox();
     const me=new THREE.Mesh(geo,MAT.b);const U=MERGE[p.k]||p.k;me.userData={g,p,u:U,info:INFO[U]||INFO[p.k]||{t:g,fr:p.k,r:''}};me.material=baseMat(me);me.renderOrder=g==='m'?1:(g==='a'?2:0);if(g==='a'){me.visible=false;me.raycast=()=>{};AM.push(me)}else meshes.push(me);grp.add(me)});
   root.add(grp);G[g]=grp;grp.updateMatrixWorld(true);need=true}
 function frame(dir,box,dist){const b=box||new THREE.Box3().setFromObject(root,true);const c=b.getCenter(new THREE.Vector3()),s=b.getSize(new THREE.Vector3());if(!box)c.y+=s.y*.03;
