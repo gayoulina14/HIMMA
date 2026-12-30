@@ -26,6 +26,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--txt);font
 .seg button.on{color:var(--txt)}.seg button.on i{background:currentColor}
 .seg button.ob.on i{background:#efe4cc;border-color:#efe4cc}.seg button.ol.on i{background:#d9d3c0;border-color:#a7a08a}.seg button.oc.on i{background:#9fd0e0;border-color:#cfeaf2}.seg button.om.on i{background:#c4452f;border-color:#e0664c}
 .views{position:fixed;right:12px;top:calc(env(safe-area-inset-top) + 62px);display:flex;flex-direction:column;gap:8px;z-index:5}
+.ib.dis{opacity:.4}
 .views .ib{width:40px;padding:0;font-size:11px}
 #srch{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 58px);z-index:8;display:none}
 #srch input{width:100%;height:46px;border-radius:16px;border:1px solid var(--line);background:var(--card);padding:0 16px;font:500 15px Inter;color:var(--txt);outline:none;box-shadow:0 8px 30px rgba(0,0,0,.35)}
@@ -90,6 +91,7 @@ body.pan .views{right:418px;transition:right .3s}
   <button class="ib" id="vf" title="Face">Face</button>
   <button class="ib" id="vd" title="Dos">Dos</button>
   <button class="ib" id="vl" title="Profil">Profil</button>
+  <button class="ib dis" id="vu" title="Annuler (remettre)"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
   <button class="ib" id="va" title="Tout afficher"><svg viewBox="0 0 24 24"><path d="M3 12s3.5-7 9-7 9 7 9 7-3.5 7-9 7-9-7-9-7z"/><circle cx="12" cy="12" r="2.5"/></svg></button>
 </div>
 <div id="srch"><input id="si" placeholder="Rechercher un os ou un muscle…" autocomplete="off"><div id="res"></div></div>
@@ -142,6 +144,9 @@ function fibre(mat,tend){mat.onBeforeCompile=s=>{s.vertexShader=FIBV+s.vertexSha
   float te=${tend?'smoothstep(.09,.0,vF.x)+smoothstep(.91,1.,vF.x)':'0.'};te=clamp(te,0.,1.);
   diffuseColor.rgb=mix(diffuseColor.rgb*st,vec3(.93,.90,.84)*(.92+.1*f),te*.95);}`)};mat.customProgramCacheKey=()=>'fib'+tend}
 fibre(MAT.m,1);fibre(MAT.mt,0);
+const MERGE={'Clavicular_head_of_pectoralis_major_muscle':'PECMAJ','Sternocostal_head_of_pectoralis_major_muscle':'PECMAJ','(Abdominal_part_of_pectoralis_major_muscle)':'PECMAJ'};
+const unitOf=m=>meshes.filter(x=>x.userData.u===m.userData.u&&x.userData.p.s===m.userData.p.s);
+const UNDO=[];function pushUndo(L){if(L.length){UNDO.push(L);$('#vu').classList.remove('dis')}}
 let AM=[],A,INFO,G={b:null,m:null},meshes=[],sel=null,mTrans=false,hidden=new Set(),quiz=null;
 const root=new THREE.Group();S.add(root);
 const wide=()=>innerWidth>=760&&innerWidth>=innerHeight;let panOn=false;function applyOff(){const w=innerWidth,h=innerHeight;if(panOn&&wide()){C.setViewOffset(w,h,(418)/2,0,w,h)}else C.clearViewOffset();C.updateProjectionMatrix();need=true}
@@ -170,7 +175,7 @@ function build(g,buf){const grp=new THREE.Group();const mn=A.min,mx=A.max;
     geo.setAttribute('normal',new THREE.BufferAttribute(fixN(new Int8Array(buf,p.o,p.v*3),sc),3,true));
     geo.setIndex(new THREE.BufferAttribute(p.w?new Uint32Array(buf,p.x,p.i):new Uint16Array(buf,p.x,p.i),1));
     if(g==='m')geo.setAttribute('aF',new THREE.BufferAttribute(fibAttr(new Int16Array(buf,p.p,p.v*3),p.v,sc),3));geo.computeBoundingSphere();geo.computeBoundingBox();
-    const me=new THREE.Mesh(geo,MAT.b);me.userData={g,p,info:INFO[p.k]||{t:g,fr:p.k,r:''}};me.material=baseMat(me);me.renderOrder=g==='m'?1:(g==='a'?2:0);if(g==='a'){me.visible=false;me.raycast=()=>{};AM.push(me)}else meshes.push(me);grp.add(me)});
+    const me=new THREE.Mesh(geo,MAT.b);const U=MERGE[p.k]||p.k;me.userData={g,p,u:U,info:INFO[U]||INFO[p.k]||{t:g,fr:p.k,r:''}};me.material=baseMat(me);me.renderOrder=g==='m'?1:(g==='a'?2:0);if(g==='a'){me.visible=false;me.raycast=()=>{};AM.push(me)}else meshes.push(me);grp.add(me)});
   root.add(grp);G[g]=grp;grp.updateMatrixWorld(true);need=true}
 function frame(dir,box,dist){const b=box||new THREE.Box3().setFromObject(root,true);const c=b.getCenter(new THREE.Vector3()),s=b.getSize(new THREE.Vector3());if(!box)c.y+=s.y*.03;
   const d=dist||Math.max(s.y,s.x*1.3)/(2*Math.tan(C.fov*Math.PI/360))*1.16;const to=c.clone().add(dir.clone().normalize().multiplyScalar(d));flyTo(to,c)}
@@ -182,8 +187,8 @@ const sideTxt=(m)=>{const s=m.userData.p.s,info=m.userData.info;if(!s)return'';c
 function baseMat(m){const g=m.userData.g;if(g==='m')return mTrans?MAT.mt:MAT.m;if(g==='l')return /capsule|Frenula|Zona_orbic|membrane/i.test(m.userData.p.k)?MAT.cap:MAT.l;if(g==='c')return MAT.c;if(g==='a')return m.userData.p.t==='e'?MAT.ae:MAT.ao;return MAT.b}
 const anorm=s=>s.toLowerCase().replace(/[()]/g,'').replace(/_muscles?/g,'').replace(/_/g,' ').trim();
 async function showAtt(m){AM.forEach(a=>a.visible=false);if(!m||m.userData.g!=='m'){need=true;return}if(!G.a){try{await ensure('a',1)}catch(e){return}}const k=anorm(m.userData.p.k),s=m.userData.p.s;const GRP=[[/rectus femoris|vastus/,'quadriceps femoris'],[/gastrocnemius|soleus/,'triceps surae'],[/iliacus|psoas major/,'iliopsoas'],[/longissimus|iliocostalis|spinalis/,'erector spinae']];const k2=(GRP.find(g=>g[0].test(k))||[])[1];let n=0;AM.forEach(a=>{const ak=anorm(a.userData.p.k);if((a.userData.p.s===s||!a.userData.p.s)&&(ak===k||k.endsWith(ak)||k.includes(ak)||ak.includes(k)||(k2&&ak===k2))){a.visible=true;n++}});G.a.visible=true;need=true;return n}
-let ghost=null;function setGhost(m){if(ghost){ghost.parent.remove(ghost);ghost=null}if(!m)return;ghost=new THREE.Mesh(m.geometry,MAT.ghost);ghost.renderOrder=20;ghost.raycast=()=>{};m.parent.add(ghost)}
-function select(m,focus){if(sel&&sel!==m)sel.material=baseMat(sel);sel=m;showAtt(m);setGhost(m);if(!m){$('#sheet').classList.remove('open');panOn=false;document.body.classList.remove('pan');applyOff();return}m.material=MAT.sel;need=true;showInfo(m);$('#hint').style.display='none';if(focus)focusOn(m,true)}
+let ghost=null;function setGhost(m){if(ghost){ghost.forEach(g=>g.parent.remove(g));ghost=null}if(!m)return;ghost=unitOf(m).map(x=>{const g=new THREE.Mesh(x.geometry,MAT.ghost);g.renderOrder=20;g.raycast=()=>{};x.parent.add(g);return g})}
+let selU=[];function select(m,focus){selU.forEach(x=>x.material=baseMat(x));selU=[];sel=m;showAtt(m);setGhost(m);if(m){selU=unitOf(m);selU.forEach(x=>x.material=MAT.sel)}if(!m){$('#sheet').classList.remove('open');panOn=false;document.body.classList.remove('pan');applyOff();return}m.material=MAT.sel;need=true;showInfo(m);$('#hint').style.display='none';if(focus)focusOn(m,true)}
 function focusOn(m,auto){const b=new THREE.Box3().setFromObject(m);const s=b.getSize(new THREE.Vector3()).length();let dir=C.position.clone().sub(CTL.target).normalize();if(auto){const cc=b.getCenter(new THREE.Vector3());const cy=cc.y;const ref=new THREE.Vector3(cc.x>0?.09:-.09,cy,.005);if(Math.abs(cc.x)<.06)ref.x=cc.x;const d=cc.clone().sub(ref);d.y=0;if(d.length()>.01){dir=d.normalize().add(new THREE.Vector3(0,.15,0)).normalize()}}const c=b.getCenter(new THREE.Vector3());const dist=Math.max(.38,s*(innerWidth<innerHeight?3.6:2.8));const t=c.clone();if(!wide())t.y-=dist*Math.tan(C.fov*Math.PI/360)*.42;flyTo(t.clone().add(dir.multiplyScalar(dist)),t)}
 function esc(t){return String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
 function showInfo(m){const I=m.userData.info,sd=sideTxt(m);let h='';
@@ -194,8 +199,8 @@ function showInfo(m){const I=m.userData.info,sd=sideTxt(m);let h='';
   else{h=`<span class="chip b">${esc(I.ty||'Os')} · ${esc(I.r)}</span>${sd?' <span class="chip">Côté'+sd+'</span>':''}<h2>${esc(I.fr)}</h2><div class="es"><b>ES</b> ${esc(I.es)}</div>${I.x?`<div class="row"><div class="k">À savoir</div><div class="v">${esc(I.x)}</div></div>`:''}`}
   h+=`<div class="acts"><button id="af">Zoomer</button><button id="ai">Isoler</button><button id="ah">Masquer</button><button id="ax">Fermer</button></div>`;
   $('#sc').innerHTML=h;$('#sheet').classList.add('open');panOn=true;document.body.classList.add('pan');applyOff();
-  $('#af').onclick=()=>focusOn(m);$('#ah').onclick=()=>{m.visible=false;hidden.add(m);select(null);toast('Masqué · 👁 pour tout réafficher')};
-  $('#ai').onclick=()=>{meshes.forEach(x=>{if(x!==m&&x.visible){x.visible=false;hidden.add(x)}});focusOn(m);toast('Isolé · 👁 pour tout réafficher')};$('#ax').onclick=()=>select(null)}
+  $('#af').onclick=()=>focusOn(m);$('#ah').onclick=()=>{const L=unitOf(m);L.forEach(x=>{x.visible=false;hidden.add(x)});pushUndo(L);select(null);toast('Masqué · ↶ pour annuler')};
+  $('#ai').onclick=()=>{const keep=new Set(unitOf(m)),L=[];meshes.forEach(x=>{if(!keep.has(x)&&x.visible){x.visible=false;hidden.add(x);L.push(x)}});pushUndo(L);focusOn(m);toast('Isolé · ↶ pour annuler')};$('#ax').onclick=()=>select(null)}
 // picking: tap without drag
 const ray=new THREE.Raycaster(),pt=new THREE.Vector2();let down=null;
 cv.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,t:performance.now(),n:(down&&down.n||0)+1};if(e.isPrimary===false)down.multi=1});
@@ -215,7 +220,8 @@ $('#lm').onclick=async()=>{const on=!$('#lm').classList.contains('on');if(on)awa
 const setT=t=>{mTrans=t;$('#mo').classList.toggle('on',!t);$('#mt').classList.toggle('on',t);meshes.forEach(m=>{if(m.userData.g==='m'&&m!==sel)m.material=baseMat(m)});need=true};
 $('#mo').onclick=()=>setT(false);$('#mt').onclick=()=>{setT(true);toast('Muscles transparents : touche les os à travers')};
 $('#vf').onclick=()=>frame(new THREE.Vector3(0,.05,1));$('#vd').onclick=()=>frame(new THREE.Vector3(0,.05,-1));$('#vl').onclick=()=>frame(new THREE.Vector3(1,.05,0));
-$('#va').onclick=()=>{hidden.forEach(m=>m.visible=true);hidden.clear();need=true;toast('Tout est réaffiché')};
+$('#va').onclick=()=>{const L=[...hidden];hidden.forEach(m=>m.visible=true);hidden.clear();if(L.length)UNDO.push({show:L});need=true;toast('Tout est réaffiché')};
+$('#vu').onclick=()=>{const L=UNDO.pop();if(!L){toast('Rien à annuler');return}if(L.show){L.show.forEach(x=>{x.visible=false;hidden.add(x)})}else{L.forEach(x=>{x.visible=true;hidden.delete(x)})}if(!UNDO.length)$('#vu').classList.add('dis');need=true;toast('Annulé')};
 $('#bk').onclick=()=>{try{if(parent!==window){parent.postMessage({himmaAnat:'close'},'*');return}}catch(e){}history.length>1?history.back():location.href='/'};
 // search
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -224,14 +230,14 @@ $('#si').oninput=()=>{const q=norm($('#si').value.trim());const R2=$('#res');R2.
   const seen=new Set();const L=[];for(const k in INFO){const I=INFO[k];if(norm(I.fr+' '+(I.es||'')+' '+k).includes(q)&&!seen.has(k)){seen.add(k);L.push(k)}if(L.length>30)break}
   if(!L.length){R2.innerHTML='<button disabled>Aucun résultat</button>';return}
   L.forEach(k=>{const I=INFO[k],b=document.createElement('button');b.innerHTML=esc(I.fr)+'<span>'+({m:'Muscle',b:'Os',l:'Ligament',c:'Cartilage'}[I.t])+'</span>';b.onclick=async()=>{$('#srch').style.display='none';if(I.t==='m'&&!G.m){await ensure('m')}if(I.t==='m'&&!$('#lm').classList.contains('on'))$('#lm').click();if(I.t==='b'&&!$('#lb').classList.contains('on'))$('#lb').click();if(I.t==='l'&&!$('#ll').classList.contains('on'))await $('#ll').onclick();if(I.t==='c'&&!$('#lc').classList.contains('on'))await $('#lc').onclick();
-    const ms=meshes.filter(m=>m.userData.p.k===k);const m=ms.find(x=>x.userData.p.s==='d')||ms[0];if(m){m.visible=true;hidden.delete(m);if(I.t==='b'&&G.m&&G.m.visible&&!mTrans)setT(true);select(m,true)}};R2.append(b)})};
+    const ms=meshes.filter(m=>m.userData.p.k===k||m.userData.u===k);const m=ms.find(x=>x.userData.p.s==='d')||ms[0];if(m){m.visible=true;hidden.delete(m);if(I.t==='b'&&G.m&&G.m.visible&&!mTrans)setT(true);select(m,true)}};R2.append(b)})};
 // quiz
 function quizNext(){const pool=meshes.filter(m=>m.visible&&m.parent.visible&&(m.userData.g==='b'||m.userData.g==='m')&&!/dent|cartilage|disque|incisive|molaire|canine/i.test(m.userData.info.fr+' '+m.userData.info.ty));
-  const keys=[...new Set(pool.map(m=>m.userData.p.k))];const k=keys[Math.floor(Math.random()*keys.length)];quiz.k=k;quiz.n++;
+  const keys=[...new Set(pool.map(m=>m.userData.u))];const k=keys[Math.floor(Math.random()*keys.length)];quiz.k=k;quiz.n++;
   $('#quiz').innerHTML=`<div class="q1">Question ${quiz.n} · score ${quiz.s}/${quiz.n-1}</div><b>Touche : ${esc(INFO[k].fr)}</b><div class="qr"><span style="font-size:12px;color:#8a7d6e">${INFO[k].t==='m'?'Muscle':'Os'} · ${esc(INFO[k].r)}</span><span><button id="qp">Passer</button> <button id="qx">Arrêter</button></span></div>`;
-  $('#qp').onclick=()=>{const m=meshes.find(x=>x.userData.p.k===quiz.k);if(m){flash(m,MAT.ok);focusOn(m)}setTimeout(quizNext,1300)};$('#qx').onclick=stopQuiz}
+  $('#qp').onclick=()=>{const m=meshes.find(x=>x.userData.u===quiz.k);if(m){flash(m,MAT.ok);focusOn(m)}setTimeout(quizNext,1300)};$('#qx').onclick=stopQuiz}
 function flash(m,mat){const o=m.material;m.material=mat;need=true;setTimeout(()=>{m.material=baseMat(m);need=true},1200)}
-function quizAnswer(m){const ok=m.userData.p.k===quiz.k;if(ok){quiz.s++;flash(m,MAT.ok);toast('Bravo ! '+INFO[quiz.k].fr);setTimeout(quizNext,900)}else{flash(m,MAT.ko);toast('Non, ça c\'est : '+m.userData.info.fr);const good=meshes.find(x=>x.userData.p.k===quiz.k&&x.visible);if(good)setTimeout(()=>flash(good,MAT.ok),500)}}
+function quizAnswer(m){const ok=m.userData.u===quiz.k;if(ok){quiz.s++;flash(m,MAT.ok);toast('Bravo ! '+INFO[quiz.k].fr);setTimeout(quizNext,900)}else{flash(m,MAT.ko);toast('Non, ça c\'est : '+m.userData.info.fr);const good=meshes.find(x=>x.userData.u===quiz.k&&x.visible);if(good)setTimeout(()=>flash(good,MAT.ok),500)}}
 function stopQuiz(){quiz=null;$('#quiz').style.display='none';$('#bq').classList.remove('on')}
 $('#bq').onclick=()=>{if(quiz)return stopQuiz();select(null);quiz={n:0,s:0};$('#bq').classList.add('on');$('#quiz').style.display='block';$('#hint').style.display='none';quizNext()};
 // boot
