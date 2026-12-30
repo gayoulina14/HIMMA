@@ -122,7 +122,7 @@ const CTL=new OrbitControls(C,cv);CTL.enableDamping=true;CTL.dampingFactor=.09;C
 CTL.touches={ONE:THREE.TOUCH.ROTATE,TWO:THREE.TOUCH.DOLLY_PAN};
 const MAT={
  b:new THREE.MeshPhysicalMaterial({color:0xbaa57c,roughness:.42,metalness:0,clearcoat:.25,clearcoatRoughness:.55,sheen:.25,sheenColor:0xfff4dc,sheenRoughness:.6}),
- m:new THREE.MeshPhysicalMaterial({color:0xc4452f,roughness:.48,metalness:0,clearcoat:.3,clearcoatRoughness:.45,sheen:.4,sheenColor:0xffb09a,sheenRoughness:.5}),
+ m:new THREE.MeshPhysicalMaterial({color:0xc94a30,roughness:.55,metalness:0,clearcoat:.2,clearcoatRoughness:.5,sheen:.15,sheenColor:0xff9a84,sheenRoughness:.6}),
  mt:new THREE.MeshPhysicalMaterial({color:0xd0583f,roughness:.45,transparent:true,opacity:.2,depthWrite:false,clearcoat:.3}),
  l:new THREE.MeshPhysicalMaterial({color:0xefebe3,roughness:.38,clearcoat:.5,clearcoatRoughness:.3,sheen:.5,sheenColor:0xffffff}),
  cap:new THREE.MeshPhysicalMaterial({color:0xd9d3c6,roughness:.4,transparent:true,opacity:.3,depthWrite:false,clearcoat:.4,side:THREE.DoubleSide}),
@@ -140,11 +140,20 @@ const FIBF=`varying vec3 vF;
 float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
 `;
-function fibre(mat,tend){mat.onBeforeCompile=s=>{s.vertexShader=FIBV+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvF=aF;');
- s.fragmentShader=FIBF+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
- {vec3 q=vec3(vF.y*900.,vF.z*900.,vF.x*6.);float f=n3(q)*.6+n3(q*2.3)*.4;float st=.86+.26*f;
-  float te=${tend?'smoothstep(.09,.0,vF.x)+smoothstep(.91,1.,vF.x)':'0.'};te=clamp(te,0.,1.);
-  diffuseColor.rgb=mix(diffuseColor.rgb*st,vec3(.93,.90,.84)*(.92+.1*f),te*.95);}`)};mat.customProgramCacheKey=()=>'fib'+tend}
+function fibre(mat,tend){mat.onBeforeCompile=s=>{s.vertexShader='attribute vec4 aG;varying vec4 vG;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvG=aG;');
+ s.fragmentShader='varying vec4 vG;\n'+FIBF.replace('varying vec3 vF;','')+`
+float fibH(out float ph){float t=vG.x;float th;if(vG.w<0.){ph=vG.y;}else{th=atan(vG.z,vG.y);ph=th*vG.w/6.2831853;}
+ float wob=n3(vec3(ph*.35,t*9.,1.7))*2.2+n3(vec3(ph*.9,t*26.,4.1))*.6;float x=ph*6.2831853+wob;
+ float s1=.5+.5*sin(x);float s2=n3(vec3(ph*1.7,t*60.,2.3));return s1*.65+s2*.35;}
+`+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+ float ph;float hF=fibH(ph);float aa=clamp(1.-fwidth(ph)*2.2,0.,1.);hF=mix(.5,hF,aa);
+ float te=${tend?'smoothstep(.085,.0,vG.x)+smoothstep(.915,1.,vG.x)':'0.'};te=clamp(te,0.,1.);
+ vec3 mus=diffuseColor.rgb*(.76+.24*hF)*(.92+.16*n3(vec3(ph*.15,vG.x*5.,3.)));
+ vec3 ten=vec3(.92,.89,.83)*(.86+.16*hF);
+ diffuseColor.rgb=mix(mus,ten,te*.96);`).replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+ {float ph2;float hh=fibH(ph2);float aa2=clamp(1.-fwidth(ph2)*2.2,0.,1.);hh*=aa2*${tend?'1.':'0.6'};
+  vec2 dH=vec2(dFdx(hh),dFdy(hh));vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);vec3 r1=cross(sy,normal),r2=cross(normal,sx);float det=dot(sx,r1)*faceDirection;
+  vec3 g=sign(det)*(dH.x*r1+dH.y*r2);normal=normalize(abs(det)*normal-g*.35);}`)};mat.customProgramCacheKey=()=>'fib2'+tend}
 fibre(MAT.m,1);fibre(MAT.mt,0);
 MAT.b.onBeforeCompile=s=>{s.vertexShader='varying vec3 vWP;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvWP=(modelMatrix*vec4(transformed,1.)).xyz;');
  s.fragmentShader='varying vec3 vWP;\n'+FIBF+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
@@ -177,6 +186,18 @@ function fibAttr(q,n,sc){const P=new Float32Array(n*3);let cx=0,cy=0,cz=0;for(le
  const ax=new THREE.Vector3(...v),p1=new THREE.Vector3().crossVectors(ax,Math.abs(ax.y)<.9?new THREE.Vector3(0,1,0):new THREE.Vector3(1,0,0)).normalize(),p2=new THREE.Vector3().crossVectors(ax,p1);
  let mn=1e9,mx=-1e9;const T=new Float32Array(n);for(let i=0;i<n;i++){const x=P[i*3]-cx,y=P[i*3+1]-cy,z=P[i*3+2]-cz;const t=x*ax.x+y*ax.y+z*ax.z;T[i]=t;if(t<mn)mn=t;if(t>mx)mx=t}
  const out=new Float32Array(n*3),L=mx-mn||1;let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;for(let i=0;i<n;i++){const x=P[i*3]-cx,y=P[i*3+1]-cy,z=P[i*3+2]-cz;const a=x*p1.x+y*p1.y+z*p1.z,b=x*p2.x+y*p2.y+z*p2.z;a0=Math.min(a0,a);a1=Math.max(a1,a);b0=Math.min(b0,b);b1=Math.max(b1,b)}const el=L/Math.max(a1-a0,b1-b0,1e-4)>2.6;for(let i=0;i<n;i++){const x=P[i*3]-cx,y=P[i*3+1]-cy,z=P[i*3+2]-cz;out[i*3]=el?(T[i]-mn)/L:.5;out[i*3+1]=x*p1.x+y*p1.y+z*p1.z;out[i*3+2]=x*p2.x+y*p2.y+z*p2.z}return out}
+function fibAttr2(q,n,sc){const P=new Float32Array(n*3);let cx=0,cy=0,cz=0;for(let i=0;i<n;i++){const x=q[i*3]/32767*sc.x,y=q[i*3+1]/32767*sc.y,z=q[i*3+2]/32767*sc.z;P[i*3]=x;P[i*3+1]=y;P[i*3+2]=z;cx+=x;cy+=y;cz+=z}cx/=n;cy/=n;cz/=n;
+ let xx=0,xy=0,xz=0,yy=0,yz=0,zz=0;for(let i=0;i<n;i++){const x=P[i*3]-cx,y=P[i*3+1]-cy,z=P[i*3+2]-cz;xx+=x*x;xy+=x*y;xz+=x*z;yy+=y*y;yz+=y*z;zz+=z*z}
+ let v=[.3,1,.2];for(let k=0;k<30;k++){const w=[xx*v[0]+xy*v[1]+xz*v[2],xy*v[0]+yy*v[1]+yz*v[2],xz*v[0]+yz*v[1]+zz*v[2]];const l=Math.hypot(...w)||1;v=w.map(a=>a/l)}
+ const ax=new THREE.Vector3(...v);let p1=new THREE.Vector3().crossVectors(ax,Math.abs(ax.y)<.9?new THREE.Vector3(0,1,0):new THREE.Vector3(1,0,0)).normalize(),p2=new THREE.Vector3().crossVectors(ax,p1);
+ // second principal axis within perpendicular plane
+ let S11=0,S12=0,S22=0;const A=new Float32Array(n),Bv=new Float32Array(n),T=new Float32Array(n);let mn=1e9,mx=-1e9;
+ for(let i=0;i<n;i++){const x=P[i*3]-cx,y=P[i*3+1]-cy,z=P[i*3+2]-cz;const t=x*ax.x+y*ax.y+z*ax.z,a=x*p1.x+y*p1.y+z*p1.z,b=x*p2.x+y*p2.y+z*p2.z;T[i]=t;A[i]=a;Bv[i]=b;S11+=a*a;S12+=a*b;S22+=b*b;if(t<mn)mn=t;if(t>mx)mx=t}
+ const ang=.5*Math.atan2(2*S12,S11-S22),ca=Math.cos(ang),sa=Math.sin(ang);let w1=0,w2=0;for(let i=0;i<n;i++){const a=A[i]*ca+Bv[i]*sa,b=-A[i]*sa+Bv[i]*ca;A[i]=a;Bv[i]=b;w1=Math.max(w1,Math.abs(a));w2=Math.max(w2,Math.abs(b))}
+ const L=mx-mn||1,flat=w1>3.2*w2,rm=Math.max(Math.sqrt((S11+S22)/n),.002),el=L/Math.max(2*w1,1e-4)>2.4;
+ const sp=.0013,K=flat?-1:Math.max(6,Math.round(2*Math.PI*rm/sp));const out=new Float32Array(n*4);
+ for(let i=0;i<n;i++){const t=(T[i]-mn)/L;out[i*4]=el?t:.5;if(flat){out[i*4+1]=A[i]/sp;out[i*4+2]=Bv[i]/sp;out[i*4+3]=-1}else{const th=Math.atan2(Bv[i],A[i]);out[i*4+1]=Math.cos(th);out[i*4+2]=Math.sin(th);out[i*4+3]=K}out[i*4]=out[i*4]+0*L}
+ return out}
 function fixN(src,sc){const o=new Int8Array(src.length);for(let i=0;i<src.length;i+=3){const x=src[i]*sc.x,y=src[i+1]*sc.y,z=src[i+2]*sc.z,l=Math.hypot(x,y,z)||1;o[i]=Math.round(x/l*127);o[i+1]=Math.round(y/l*127);o[i+2]=Math.round(z/l*127)}return o}
 function build(g,buf){const grp=new THREE.Group();const mn=A.min,mx=A.max;
   const sc=new THREE.Vector3((mx[0]-mn[0])/2*65535/65535,(mx[1]-mn[1])/2,(mx[2]-mn[2])/2);
@@ -185,7 +206,8 @@ function build(g,buf){const grp=new THREE.Group();const mn=A.min,mx=A.max;
     geo.setAttribute('position',new THREE.BufferAttribute(new Int16Array(buf,p.p,p.v*3),3,true));
     geo.setAttribute('normal',new THREE.BufferAttribute(fixN(new Int8Array(buf,p.o,p.v*3),sc),3,true));
     geo.setIndex(new THREE.BufferAttribute(p.w?new Uint32Array(buf,p.x,p.i):new Uint16Array(buf,p.x,p.i),1));
-    if(g==='m'||g==='l')geo.setAttribute('aF',new THREE.BufferAttribute(fibAttr(new Int16Array(buf,p.p,p.v*3),p.v,sc),3));geo.computeBoundingSphere();geo.computeBoundingBox();
+    if(g==='m')geo.setAttribute('aG',new THREE.BufferAttribute(fibAttr2(new Int16Array(buf,p.p,p.v*3),p.v,sc),4));
+    if(g==='l')geo.setAttribute('aF',new THREE.BufferAttribute(fibAttr(new Int16Array(buf,p.p,p.v*3),p.v,sc),3));geo.computeBoundingSphere();geo.computeBoundingBox();
     const me=new THREE.Mesh(geo,MAT.b);const U=MERGE[p.k]||p.k;me.userData={g,p,u:U,info:INFO[U]||INFO[p.k]||{t:g,fr:p.k,r:''}};me.material=baseMat(me);me.renderOrder=g==='m'?1:(g==='a'?2:0);if(g==='a'){me.visible=false;me.raycast=()=>{};AM.push(me)}else meshes.push(me);grp.add(me)});
   root.add(grp);G[g]=grp;grp.updateMatrixWorld(true);need=true}
 function frame(dir,box,dist){const b=box||new THREE.Box3().setFromObject(root,true);const c=b.getCenter(new THREE.Vector3()),s=b.getSize(new THREE.Vector3());if(!box)c.y+=s.y*.03;
