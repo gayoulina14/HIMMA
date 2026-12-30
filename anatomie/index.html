@@ -140,20 +140,20 @@ const FIBF=`varying vec3 vF;
 float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
 `;
-function fibre(mat,tend){mat.onBeforeCompile=s=>{s.vertexShader='attribute vec4 aG;varying vec4 vG;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvG=aG;');
- s.fragmentShader='varying vec4 vG;\n'+FIBF.replace('varying vec3 vF;','')+`
+function fibre(mat,tend){mat.onBeforeCompile=s=>{s.vertexShader='attribute vec4 aG;varying highp vec4 vG;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvG=aG;');
+ s.fragmentShader='varying highp vec4 vG;\n'+FIBF.replace('varying vec3 vF;','')+`
 float fibH(out float ph){float t=vG.x;float th;if(vG.w<0.){ph=vG.y;}else{th=atan(vG.z,vG.y);ph=th*vG.w/6.2831853;}
- float wob=n3(vec3(ph*.35,t*9.,1.7))*2.2+n3(vec3(ph*.9,t*26.,4.1))*.6;float x=ph*6.2831853+wob;
- float s1=.5+.5*sin(x);float s2=n3(vec3(ph*1.7,t*60.,2.3));return s1*.65+s2*.35;}
+ float wob=.9*sin(t*19.+ph*.061)+.5*sin(t*47.-ph*.113)+.3*sin(ph*.27+t*7.);float x=ph*6.2831853+wob;
+ float s1=.5+.5*sin(x);return s1;}
 `+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
- float ph;float hF=fibH(ph);float aa=clamp(1.-fwidth(ph)*2.2,0.,1.);hF=mix(.5,hF,aa);
+ float ph;float hF=fibH(ph);float aa=1.-smoothstep(.05,.14,fwidth(ph));hF=mix(.5,hF,aa);
  float te=${tend?'smoothstep(.085,.0,vG.x)+smoothstep(.915,1.,vG.x)':'0.'};te=clamp(te,0.,1.);
- vec3 mus=diffuseColor.rgb*(.76+.24*hF)*(.92+.16*n3(vec3(ph*.15,vG.x*5.,3.)));
+ vec3 mus=diffuseColor.rgb*(.86+.16*hF)*(.95+.05*sin(ph*.09+vG.x*11.));
  vec3 ten=vec3(.92,.89,.83)*(.86+.16*hF);
  diffuseColor.rgb=mix(mus,ten,te*.96);`).replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
- {float ph2;float hh=fibH(ph2);float aa2=clamp(1.-fwidth(ph2)*2.2,0.,1.);hh*=aa2*${tend?'1.':'0.6'};
+ {float ph2;float hh=fibH(ph2);float aa2=1.-smoothstep(.04,.11,fwidth(ph2));hh*=aa2*${tend?'1.':'0.6'};
   vec2 dH=vec2(dFdx(hh),dFdy(hh));vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);vec3 r1=cross(sy,normal),r2=cross(normal,sx);float det=dot(sx,r1)*faceDirection;
-  vec3 g=sign(det)*(dH.x*r1+dH.y*r2);normal=normalize(abs(det)*normal-g*.35);}`)};mat.customProgramCacheKey=()=>'fib2'+tend}
+  vec3 g=sign(det)*(dH.x*r1+dH.y*r2);normal=normalize(abs(det)*normal-g*.18);}`)};mat.customProgramCacheKey=()=>'fib2'+tend}
 fibre(MAT.m,1);fibre(MAT.mt,0);
 MAT.b.onBeforeCompile=s=>{s.vertexShader='varying vec3 vWP;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvWP=(modelMatrix*vec4(transformed,1.)).xyz;');
  s.fragmentShader='varying vec3 vWP;\n'+FIBF+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
@@ -194,8 +194,8 @@ function fibAttr2(q,n,sc){const P=new Float32Array(n*3);let cx=0,cy=0,cz=0;for(l
  let S11=0,S12=0,S22=0;const A=new Float32Array(n),Bv=new Float32Array(n),T=new Float32Array(n);let mn=1e9,mx=-1e9;
  for(let i=0;i<n;i++){const x=P[i*3]-cx,y=P[i*3+1]-cy,z=P[i*3+2]-cz;const t=x*ax.x+y*ax.y+z*ax.z,a=x*p1.x+y*p1.y+z*p1.z,b=x*p2.x+y*p2.y+z*p2.z;T[i]=t;A[i]=a;Bv[i]=b;S11+=a*a;S12+=a*b;S22+=b*b;if(t<mn)mn=t;if(t>mx)mx=t}
  const ang=.5*Math.atan2(2*S12,S11-S22),ca=Math.cos(ang),sa=Math.sin(ang);let w1=0,w2=0;for(let i=0;i<n;i++){const a=A[i]*ca+Bv[i]*sa,b=-A[i]*sa+Bv[i]*ca;A[i]=a;Bv[i]=b;w1=Math.max(w1,Math.abs(a));w2=Math.max(w2,Math.abs(b))}
- const L=mx-mn||1,flat=w1>3.2*w2,rm=Math.max(Math.sqrt((S11+S22)/n),.002),el=L/Math.max(2*w1,1e-4)>2.4;
- const sp=.0013,K=flat?-1:Math.max(6,Math.round(2*Math.PI*rm/sp));const out=new Float32Array(n*4);
+ const L=mx-mn||1,rm=Math.max(Math.sqrt((S11+S22)/n),.002),el=L/Math.max(2*w1,1e-4)>2.4,flat=w1>2.2*w2||!el;
+ const sp=.0032,K=flat?-1:Math.max(6,Math.round(2*Math.PI*rm/sp));const out=new Float32Array(n*4);
  for(let i=0;i<n;i++){const t=(T[i]-mn)/L;out[i*4]=el?t:.5;if(flat){out[i*4+1]=A[i]/sp;out[i*4+2]=Bv[i]/sp;out[i*4+3]=-1}else{const th=Math.atan2(Bv[i],A[i]);out[i*4+1]=Math.cos(th);out[i*4+2]=Math.sin(th);out[i*4+3]=K}out[i*4]=out[i*4]+0*L}
  return out}
 function fixN(src,sc){const o=new Int8Array(src.length);for(let i=0;i<src.length;i+=3){const x=src[i]*sc.x,y=src[i+1]*sc.y,z=src[i+2]*sc.z,l=Math.hypot(x,y,z)||1;o[i]=Math.round(x/l*127);o[i+1]=Math.round(y/l*127);o[i+2]=Math.round(z/l*127)}return o}
