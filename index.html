@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr"><head><!-- HIMMA_BUILD_ID=1798657645 --><meta charset="utf-8">
+<html lang="fr"><head><!-- HIMMA_BUILD_ID=1798658076 --><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Himma</title>
 <link rel="icon" type="image/png" href="/icons/icon-192.png">
@@ -256,6 +256,7 @@ main{min-width:0;max-width:100%}#strow,#strow .stories,.stories{max-width:100%;m
     <div class="nav" id="navc">Campus</div>
     <div class="nav" id="navl">Bibliothèque</div>
     <div class="nav" id="navf">Mes amis</div>
+    <div class="nav hide" id="nava"><svg viewBox="0 0 24 24" style="width:18px;height:18px;vertical-align:-4px;margin-right:6px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round"><circle cx="12" cy="4.2" r="2.2"/><path d="M12 6.5v8M8 9.5h8M9.5 12h5M9 21l3-6.5 3 6.5M7.5 9.5L5.5 14M16.5 9.5l2 4.5"/></svg>Anatomie 3D</div>
     <div class="nav" id="navr"><span class="realico">📸</span> Real de révision</div>
     <div class="nav" id="navp">Mon profil</div>
   </aside>
@@ -1389,7 +1390,7 @@ function evDetail(e){const m=$('#modal');m.classList.remove('hide');m.innerHTML=
   $('#evx').onclick=()=>m.classList.add('hide');$('#eve').onclick=()=>edit(e)}
 initWelcome();
 /* ===== Mise à jour automatique de l'app ===== */
-(function(){const BUILD='1798657645';let last=0;window.HIMMA_BUILD=BUILD;
+(function(){const BUILD='1798658076';let last=0;window.HIMMA_BUILD=BUILD;
  async function check(force){const n=Date.now();if(!force&&n-last<60000)return;last=n;try{const r=await fetch('/?v='+n,{cache:'no-store'});const t=await r.text();const m=t.match(/HIMMA_BUILD_ID=(\d+)/);if(m&&m[1]!==BUILD.replace(/\D/g,'')&&BUILD.indexOf('__')<0){if(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;location.reload()}}catch(e){}}
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check()});window.addEventListener('focus',()=>check());setInterval(()=>{if(document.visibilityState==='visible')check()},10*60*1000)})();
 /* ===== Tirer vers le bas pour actualiser (téléphone) ===== */
@@ -1779,6 +1780,11 @@ function realReacts(c,x){const L=(SRX[uid]||[]).filter(r=>r.sid===x.id&&r.react)
  L.sort((a,b)=>b.t-a.t).forEach(r=>{const p=pub(r.viewer),row=el('div','rrrow');row.append(el('span','rre',r.react),avEl(p,24),el('span','',p.first||'@'+p.username));w.append(row)});c.append(w)}
 {const _go=go;go=function(t){if(t==='real'){_go.call(this,'__');tab='real';$('#real').classList.remove('hide');$('#navr').classList.add('on');try{bnavUpd()}catch(e){}drawReal();return}$('#real').classList.add('hide');$('#navr').classList.remove('on');return _go.apply(this,arguments)}}
 $('#navr').onclick=()=>go('real');
+$('#nava').onclick=()=>openAnat();
+(()=>{const n=$('#bnav');if(!n)return;const b=document.createElement('button');b.dataset.t='anat';b.id='bnava';b.title='Anatomie 3D';b.setAttribute('aria-label','Anatomie 3D');b.className='hide';b.innerHTML='<svg viewBox="0 0 24 24"><circle cx="12" cy="4.2" r="2.2"/><path d="M12 6.5v8M8 9.5h8M9.5 12h5M9 21l3-6.5 3 6.5M7.5 9.5L5.5 14M16.5 9.5l2 4.5"/></svg>';b.onclick=()=>openAnat();const pr=n.querySelector('button[data-t="prof"]');pr?n.insertBefore(b,pr):n.append(b)})();
+function anatOK(){const f=S.profile&&(S.viewAs&&S.viewAs.filiere||S.profile.filiere);return f==='kine'||f==='osteo'}
+function anatNav(){const ok=anatOK();const a=$('#nava'),b=$('#bnava');if(a)a.classList.toggle('hide',!ok);if(b)b.classList.toggle('hide',!ok)}
+setInterval(()=>{try{anatNav()}catch(e){}},1500);
 function realBanner(){const b=$('#realban');if(!b)return;const R=S.profile?realState():null;const show=R&&R.open&&!R.mine&&R.N-R.M<120;b.classList.toggle('hide',!show);if(show)b.textContent=(R.N-R.M<2?'📸 C’est l’heure du Real ! Montre où tu révises →':'⏰ Tu n’as pas encore posté ton Real d’aujourd’hui →')}
 setInterval(()=>{try{realBanner();if(tab==='real')drawReal()}catch(e){}},20000);
 {const _ds=drawStories;drawStories=function(){_ds.apply(this,arguments);try{realBanner();if(tab==='real')drawReal()}catch(e){}}}
@@ -2321,7 +2327,7 @@ function drawHCards(){const box=$('#hcards');if(!box||!S.profile)return;box.inne
   try{const seen=new Set(),F=[];myIds().forEach(i=>(FA[i]||[]).forEach(x=>{const k=x.asset||x.url||x.id;if(!k||seen.has(k)||isChap(x))return;seen.add(k);F.push(x)}));F.sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
     if(F.length){const c=card('hcf','📚 Nouveau dans ta classe',()=>go('comm'));F.slice(0,3).forEach(x=>{const r=el('div','hcl');r.append(el('b','',cleanName(x.name)),el('span','',[x.mat,x.date?fmt(x.date):''].filter(Boolean).join(' · ')));r.onclick=ev=>{ev.stopPropagation();openDoc(x)};c.append(r)})}}catch(e){}
   try{const due=Object.keys(S.qz||{}).reduce((s,k)=>s+(/^mix-/.test(k)?0:qzDue(k).length),0);if(due){const c=card('hcq','🔁 À revoir',()=>go('comm'));const r=el('div','hcr');r.append(el('div','hcn',String(due)),el('div','hcb','question'+(due>1?'s':'')+' de QCM à retravailler'));c.append(r,el('div','hcs','Campus › ta matière › QCM'))}}catch(e){}
-  try{const f=(S.profile&&S.profile.filiere)||'';if(f==='kine'||f==='osteo'||Object.values(G||{}).some(g=>g&&(g.fil==='kine'||g.fil==='osteo'))){const c=card('hca','NOUVEAU · ANATOMIE 3D',openAnat);const r=el('div','hcr');const ic=el('span','hcig');ic.innerHTML='<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="4.2" r="2.2"/><path d="M12 6.5v8M8 9.5h8M9.5 12h5M9 21l3-6.5 3 6.5M7.5 9.5L5.5 14M16.5 9.5l2 4.5"/></svg>';r.append(ic,el('div','hcb','Explore le corps en 3D'));c.append(r,el('div','hcs','Os et muscles'),el('div','hcm','Touche un muscle : origine, insertion, innervation, action'))}}catch(e){}
+  try{if(anatOK()){const c=card('hca','NOUVEAU · ANATOMIE 3D',openAnat);const r=el('div','hcr');const ic=el('span','hcig');ic.innerHTML='<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="4.2" r="2.2"/><path d="M12 6.5v8M8 9.5h8M9.5 12h5M9 21l3-6.5 3 6.5M7.5 9.5L5.5 14M16.5 9.5l2 4.5"/></svg>';r.append(ic,el('div','hcb','Explore le corps en 3D'));c.append(r,el('div','hcs','Os et muscles'),el('div','hcm','Touche un muscle : origine, insertion, innervation, action'))}}catch(e){}
   try{if(!localStorage.getItem('himma_igx')){const c=card('hci','INSTAGRAM',()=>window.open('https://www.instagram.com/himma.student/','_blank'));const r=el('div','hcr');const ic=el('span','hcig');ic.innerHTML='<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor" stroke="none"/></svg>';r.append(ic,el('div','hcb','Himma est sur Instagram'));c.append(r,el('div','hcs','@himma.student'),el('div','hcm','Astuces de révision, nouveautés de l’app… abonne-toi !'));const x=el('button','hcx','×');x.title='Masquer';x.onclick=ev=>{ev.stopPropagation();try{localStorage.setItem('himma_igx','1')}catch(e){}drawHCards()};c.append(x)}}catch(e){}
   if(!C.length){box.classList.add('hide');return}box.classList.remove('hide');C.forEach(c=>box.append(c))}
 {const _r=render;render=function(){_r.apply(this,arguments);try{drawHCards()}catch(e){}}}
