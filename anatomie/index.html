@@ -146,14 +146,11 @@ float fibH(out float ph){float t=vG.x;float th;if(vG.w<0.){ph=vG.y;}else{th=atan
  float wob=.9*sin(t*19.+ph*.061)+.5*sin(t*47.-ph*.113)+.3*sin(ph*.27+t*7.);float x=ph*6.2831853+wob;
  float s1=.5+.5*sin(x);return s1;}
 `+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
- float ph;float hF=fibH(ph);float aa=1.-smoothstep(.05,.14,fwidth(ph));hF=mix(.5,hF,aa);
+ float ph;float hF=fibH(ph);float aa=0.;hF=mix(.5,hF,aa);
  float te=${tend?'smoothstep(.085,.0,vG.x)+smoothstep(.915,1.,vG.x)':'0.'};te=clamp(te,0.,1.);
  vec3 mus=diffuseColor.rgb*(.86+.16*hF)*(.95+.05*sin(ph*.09+vG.x*11.));
- vec3 ten=vec3(.92,.89,.83)*(.86+.16*hF);
- diffuseColor.rgb=mix(mus,ten,te*.96);`).replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
- {float ph2;float hh=fibH(ph2);float aa2=1.-smoothstep(.04,.11,fwidth(ph2));hh*=aa2*${tend?'1.':'0.6'};
-  vec2 dH=vec2(dFdx(hh),dFdy(hh));vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);vec3 r1=cross(sy,normal),r2=cross(normal,sx);float det=dot(sx,r1)*faceDirection;
-  vec3 g=sign(det)*(dH.x*r1+dH.y*r2);normal=normalize(abs(det)*normal-g*.18);}`)};mat.customProgramCacheKey=()=>'fib2'+tend}
+ vec3 ten=vec3(.9,.87,.81);
+ diffuseColor.rgb=mix(mus,ten,te*.96);`)};mat.customProgramCacheKey=()=>'fib2'+tend}
 fibre(MAT.m,1);fibre(MAT.mt,0);
 MAT.b.onBeforeCompile=s=>{s.vertexShader='varying vec3 vWP;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvWP=(modelMatrix*vec4(transformed,1.)).xyz;');
  s.fragmentShader='varying vec3 vWP;\n'+FIBF+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
