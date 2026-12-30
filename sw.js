@@ -1,6 +1,6 @@
 /* Himma : notifications + mode hors connexion */
 const SHELL='himma-shell-v1',FILES='himma-files-v1',LIBS='himma-libs-v1';
-const SHELL_URLS=['/','/himma-shim.js','/manifest.json','/icons/icon-192.png','/icons/icon-512.png'];
+const SHELL_URLS=['/','/himma-shim.js','/lib/supabase-2.45.4.min.js','/manifest.json','/icons/icon-192.png','/icons/icon-512.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(SHELL).then(c=>Promise.all(SHELL_URLS.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})))))});
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 const LIBHOSTS=/(^|\.)(cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|fonts\.googleapis\.com|fonts\.gstatic\.com|unpkg\.com)$/;
@@ -13,6 +13,7 @@ self.addEventListener('fetch',e=>{const req=e.request;if(req.method!=='GET')retu
     if(req.mode==='navigate'&&(u.pathname==='/'||u.pathname==='/index.html')){e.respondWith(netFirst(req,'/',SHELL));return}
     if(u.pathname==='/'&&u.searchParams.has('v'))return; /* vérification de mise à jour : toujours le réseau */
     if(u.pathname.startsWith('/_blob/')){e.respondWith(cacheFirst(req,FILES));return}
+    if(u.pathname.startsWith('/lib/')){e.respondWith(cacheFirst(req,LIBS));return}
     if(u.pathname.startsWith('/anatomie/data/')&&u.pathname.endsWith('.gz')||u.pathname.startsWith('/anatomie/lib/')){e.respondWith(cacheFirst(req,LIBS));return}
     if(u.pathname.startsWith('/anatomie/')){e.respondWith(netFirst(req,u.pathname,FILES));return}
     if(u.pathname.startsWith('/qcm/')||u.pathname.startsWith('/guides/')){e.respondWith(netFirst(req,u.pathname,FILES));return}

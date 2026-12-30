@@ -103,7 +103,7 @@
   const db = { doc: docRef, collection: c => query(c) };
 
   /* mises à jour en direct + filet de sécurité toutes les 30 s */
-  const pend = new Set(); let tmr = 0;
+  const pend = new Set(); let tmr = 0, live = false;
   function bump(p) { pend.add(p); clearTimeout(tmr); tmr = setTimeout(() => { const a = [...pend]; pend.clear(); notify(a); }, 250); }
   function startRealtime() {
     sb.channel('himma-docs')
@@ -111,8 +111,18 @@
         const p = (pl.new && pl.new.path) || (pl.old && pl.old.path);
         if (p) bump(p);
       })
-      .subscribe();
-    setInterval(() => { if (!document.hidden) listeners.forEach(l => l.run()); }, 30000);
+      .subscribe(st => { live = st === 'SUBSCRIBED'; });
+    /* filet de sécurité : toutes les 30 s si le direct est coupé, sinon toutes les 2 min */
+    let last = Date.now();
+    const refresh = () => { last = Date.now(); listeners.forEach(l => l.run()); };
+    setInterval(() => { if (!document.hidden && Date.now() - last >= (live ? 120000 : 30000) - 500) refresh(); }, 30000);
+    /* retour sur l'appli après une pause : on remet tout à jour tout de suite */
+    let hid = 0;
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { hid = Date.now(); return; }
+      if (hid && Date.now() - hid > 15000) refresh();
+    });
+    window.addEventListener('online', () => refresh());
   }
 
   /* ---------- fichiers ---------- */
