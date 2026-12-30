@@ -24,9 +24,10 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--txt);font
 .seg button+button{border-top:1px solid var(--line)}
 .seg button i{width:12px;height:12px;border-radius:4px;border:2px solid currentColor;display:inline-block}
 .seg button.on{color:var(--txt)}.seg button.on i{background:currentColor}
-.seg button.ob.on i{background:#efe4cc;border-color:#efe4cc}.seg button.ol.on i{background:#d9d3c0;border-color:#a7a08a}.seg button.oc.on i{background:#9fd0e0;border-color:#cfeaf2}.seg button.om.on i{background:#c4452f;border-color:#e0664c}
+.seg button.ob.on i{background:#efe4cc;border-color:#efe4cc}.seg button.ol.on i{background:#d9a948;border-color:#f0c66e}.seg button.oc.on i{background:#6fb9dd;border-color:#a8dcf2}.seg button.om.on i{background:#c4452f;border-color:#e0664c}
 .views{position:fixed;right:12px;top:calc(env(safe-area-inset-top) + 62px);display:flex;flex-direction:column;gap:8px;z-index:5}
 .ib.dis{opacity:.4}
+.lgd{display:flex;flex-direction:column;gap:5px;padding:8px 12px 10px;border-top:1px solid var(--line);font-size:10.5px;color:var(--mute)}.lgd i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .views .ib{width:40px;padding:0;font-size:11px}
 #srch{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 58px);z-index:8;display:none}
 #srch input{width:100%;height:46px;border-radius:16px;border:1px solid var(--line);background:var(--card);padding:0 16px;font:500 15px Inter;color:var(--txt);outline:none;box-shadow:0 8px 30px rgba(0,0,0,.35)}
@@ -81,6 +82,7 @@ body.pan .views{right:418px;transition:right .3s}
     <button class="om" id="lm"><i></i>Muscles</button>
     <button class="ol" id="ll"><i></i>Ligaments</button>
     <button class="oc" id="lc"><i></i>Cartilages</button>
+    <div class="lgd"><span><i style="background:#b79be6"></i>Capsule</span><span><i style="background:#e88fa8"></i>Noyau pulpeux</span><span><i style="background:#3fd6c2"></i>Sélection</span></div>
   </div>
   <div class="seg" id="msg" style="display:none">
     <button id="mo" class="on"><i></i>Opaques</button>
@@ -123,14 +125,15 @@ const MAT={
  b:new THREE.MeshPhysicalMaterial({color:0xe6d8bb,roughness:.5,metalness:0,clearcoat:.25,clearcoatRoughness:.55,sheen:.25,sheenColor:0xfff4dc,sheenRoughness:.6}),
  m:new THREE.MeshPhysicalMaterial({color:0xc4452f,roughness:.48,metalness:0,clearcoat:.3,clearcoatRoughness:.45,sheen:.4,sheenColor:0xffb09a,sheenRoughness:.5}),
  mt:new THREE.MeshPhysicalMaterial({color:0xd0583f,roughness:.45,transparent:true,opacity:.2,depthWrite:false,clearcoat:.3}),
- l:new THREE.MeshPhysicalMaterial({color:0xdcd5c2,roughness:.38,clearcoat:.5,clearcoatRoughness:.3,sheen:.5,sheenColor:0xffffff}),
- cap:new THREE.MeshPhysicalMaterial({color:0xe6e0d0,roughness:.4,transparent:true,opacity:.42,depthWrite:false,clearcoat:.4,side:THREE.DoubleSide}),
- c:new THREE.MeshPhysicalMaterial({color:0xa9d5e2,roughness:.25,clearcoat:.8,clearcoatRoughness:.15,sheen:.4,sheenColor:0xe8fbff}),
+ l:new THREE.MeshPhysicalMaterial({color:0xd9a948,roughness:.38,clearcoat:.5,clearcoatRoughness:.3,sheen:.5,sheenColor:0xffffff}),
+ cap:new THREE.MeshPhysicalMaterial({color:0xb79be6,roughness:.4,transparent:true,opacity:.38,depthWrite:false,clearcoat:.4,side:THREE.DoubleSide}),
+ c:new THREE.MeshPhysicalMaterial({color:0x6fb9dd,roughness:.25,clearcoat:.8,clearcoatRoughness:.15,sheen:.4,sheenColor:0xe8fbff}),
  ao:new THREE.MeshPhysicalMaterial({color:0xe0412e,roughness:.45,emissive:0x5a120a,emissiveIntensity:.35,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),
  ae:new THREE.MeshPhysicalMaterial({color:0x2f7be6,roughness:.45,emissive:0x0a2a5a,emissiveIntensity:.35,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),
- ghost:new THREE.MeshBasicMaterial({color:0xf0c060,transparent:true,opacity:.28,depthTest:false,depthWrite:false}),
- sel:new THREE.MeshPhysicalMaterial({color:0xe6b45a,roughness:.32,emissive:0x6b4a12,emissiveIntensity:.35,clearcoat:.6,clearcoatRoughness:.25}),
- ok:new THREE.MeshPhysicalMaterial({color:0x8fae7a,roughness:.4,emissive:0x2c4a1c,emissiveIntensity:.4}),
+ np:new THREE.MeshPhysicalMaterial({color:0xe88fa8,roughness:.35,clearcoat:.6}),
+ ghost:new THREE.MeshBasicMaterial({color:0x3fe0c8,transparent:true,opacity:.28,depthTest:false,depthWrite:false}),
+ sel:new THREE.MeshPhysicalMaterial({color:0x3fd6c2,roughness:.3,emissive:0x0c5a50,emissiveIntensity:.5,clearcoat:.6,clearcoatRoughness:.25}),
+ ok:new THREE.MeshPhysicalMaterial({color:0x6cc36c,roughness:.4,emissive:0x2c4a1c,emissiveIntensity:.4}),
  ko:new THREE.MeshPhysicalMaterial({color:0xc0394b,roughness:.4,emissive:0x4a0d16,emissiveIntensity:.4})};
 
 const FIBV='attribute vec3 aF;varying vec3 vF;\n';
@@ -184,7 +187,7 @@ function stepAnim(){const now=performance.now();if(!anim.s){anim.s=now;const o0=
  anim.t=Math.min(1,(now-anim.s)/650);const e=1-Math.pow(1-anim.t,3);CTL.target.lerpVectors(anim.t0,anim.t1,e);const q=new THREE.Quaternion().slerp(anim.q,e);const d=anim.d0.clone().applyQuaternion(q).multiplyScalar(anim.l0+(anim.l1-anim.l0)*e);C.position.copy(CTL.target).add(d);need=true;if(anim.t>=1)anim=null}
 const toast=t=>{const e=$('#toast');e.style.bottom=quiz?'auto':'';e.style.top=quiz?'calc(env(safe-area-inset-top) + 62px)':'';e.textContent=t;e.style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.opacity=0,1800)};
 const sideTxt=(m)=>{const s=m.userData.p.s,info=m.userData.info;if(!s)return'';const fem=/^(Phalange|Vertèbre|Côte|Clavicule|Scapula|Patella|Fibula|Ulna|Rotule)|côte|vertèbre|phalange/i.test(info.fr);return s==='g'?' gauche':(fem?' droite':' droit')};
-function baseMat(m){const g=m.userData.g;if(g==='m')return mTrans?MAT.mt:MAT.m;if(g==='l')return /capsule|Frenula|Zona_orbic|membrane/i.test(m.userData.p.k)?MAT.cap:MAT.l;if(g==='c')return MAT.c;if(g==='a')return m.userData.p.t==='e'?MAT.ae:MAT.ao;return MAT.b}
+function baseMat(m){const g=m.userData.g;if(g==='m')return mTrans?MAT.mt:MAT.m;if(g==='l')return /capsule|Frenula|Zona_orbic|membrane/i.test(m.userData.p.k)?MAT.cap:MAT.l;if(g==='c')return /Nucleus/.test(m.userData.p.k)?MAT.np:MAT.c;if(g==='a')return m.userData.p.t==='e'?MAT.ae:MAT.ao;return MAT.b}
 const anorm=s=>s.toLowerCase().replace(/[()]/g,'').replace(/_muscles?/g,'').replace(/_/g,' ').trim();
 async function showAtt(m){AM.forEach(a=>a.visible=false);if(!m||m.userData.g!=='m'){need=true;return}if(!G.a){try{await ensure('a',1)}catch(e){return}}const k=anorm(m.userData.p.k),s=m.userData.p.s;const GRP=[[/rectus femoris|vastus/,'quadriceps femoris'],[/gastrocnemius|soleus/,'triceps surae'],[/iliacus|psoas major/,'iliopsoas'],[/longissimus|iliocostalis|spinalis/,'erector spinae']];const k2=(GRP.find(g=>g[0].test(k))||[])[1];let n=0;AM.forEach(a=>{const ak=anorm(a.userData.p.k);if((a.userData.p.s===s||!a.userData.p.s)&&(ak===k||k.endsWith(ak)||k.includes(ak)||ak.includes(k)||(k2&&ak===k2))){a.visible=true;n++}});G.a.visible=true;need=true;return n}
 let ghost=null;function setGhost(m){if(ghost){ghost.forEach(g=>g.parent.remove(g));ghost=null}if(!m)return;ghost=unitOf(m).map(x=>{const g=new THREE.Mesh(x.geometry,MAT.ghost);g.renderOrder=20;g.raycast=()=>{};x.parent.add(g);return g})}
