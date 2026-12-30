@@ -24,7 +24,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--txt);font
 .seg button+button{border-top:1px solid var(--line)}
 .seg button i{width:12px;height:12px;border-radius:4px;border:2px solid currentColor;display:inline-block}
 .seg button.on{color:var(--txt)}.seg button.on i{background:currentColor}
-.seg button.ob.on i{background:#efe4cc;border-color:#efe4cc}.seg button.ol.on i{background:#d9a948;border-color:#f0c66e}.seg button.oc.on i{background:#6fb9dd;border-color:#a8dcf2}.seg button.om.on i{background:#c4452f;border-color:#e0664c}
+.seg button.ob.on i{background:#efe4cc;border-color:#efe4cc}.seg button.ol.on i{background:#c4a97c;border-color:#c4a97c}.seg button.oc.on i{background:#b7d0d8;border-color:#b7d0d8}.seg button.om.on i{background:#c4452f;border-color:#e0664c}
 .views{position:fixed;right:12px;top:calc(env(safe-area-inset-top) + 62px);display:flex;flex-direction:column;gap:8px;z-index:5}
 .ib.dis{opacity:.4}
 .lgd{display:flex;flex-direction:column;gap:5px;padding:8px 12px 10px;border-top:1px solid var(--line);font-size:10.5px;color:var(--mute)}.lgd i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px;vertical-align:-1px}
@@ -82,7 +82,6 @@ body.pan .views{right:418px;transition:right .3s}
     <button class="om" id="lm"><i></i>Muscles</button>
     <button class="ol" id="ll"><i></i>Ligaments</button>
     <button class="oc" id="lc"><i></i>Cartilages</button>
-    <div class="lgd"><span><i style="background:#b79be6"></i>Capsule</span><span><i style="background:#e88fa8"></i>Noyau pulpeux</span><span><i style="background:#3fd6c2"></i>Sélection</span></div>
   </div>
   <div class="seg" id="msg" style="display:none">
     <button id="mo" class="on"><i></i>Opaques</button>
@@ -125,12 +124,12 @@ const MAT={
  b:new THREE.MeshPhysicalMaterial({color:0xe6d8bb,roughness:.5,metalness:0,clearcoat:.25,clearcoatRoughness:.55,sheen:.25,sheenColor:0xfff4dc,sheenRoughness:.6}),
  m:new THREE.MeshPhysicalMaterial({color:0xc4452f,roughness:.48,metalness:0,clearcoat:.3,clearcoatRoughness:.45,sheen:.4,sheenColor:0xffb09a,sheenRoughness:.5}),
  mt:new THREE.MeshPhysicalMaterial({color:0xd0583f,roughness:.45,transparent:true,opacity:.2,depthWrite:false,clearcoat:.3}),
- l:new THREE.MeshPhysicalMaterial({color:0xd9a948,roughness:.38,clearcoat:.5,clearcoatRoughness:.3,sheen:.5,sheenColor:0xffffff}),
- cap:new THREE.MeshPhysicalMaterial({color:0xb79be6,roughness:.4,transparent:true,opacity:.38,depthWrite:false,clearcoat:.4,side:THREE.DoubleSide}),
- c:new THREE.MeshPhysicalMaterial({color:0x6fb9dd,roughness:.25,clearcoat:.8,clearcoatRoughness:.15,sheen:.4,sheenColor:0xe8fbff}),
+ l:new THREE.MeshPhysicalMaterial({color:0xc4a97c,roughness:.38,clearcoat:.5,clearcoatRoughness:.3,sheen:.5,sheenColor:0xffffff}),
+ cap:new THREE.MeshPhysicalMaterial({color:0xd9d3c6,roughness:.4,transparent:true,opacity:.3,depthWrite:false,clearcoat:.4,side:THREE.DoubleSide}),
+ c:new THREE.MeshPhysicalMaterial({color:0xb7d0d8,roughness:.25,clearcoat:.8,clearcoatRoughness:.15,sheen:.4,sheenColor:0xe8fbff}),
  ao:new THREE.MeshPhysicalMaterial({color:0xe0412e,roughness:.45,emissive:0x5a120a,emissiveIntensity:.35,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),
  ae:new THREE.MeshPhysicalMaterial({color:0x2f7be6,roughness:.45,emissive:0x0a2a5a,emissiveIntensity:.35,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),
- np:new THREE.MeshPhysicalMaterial({color:0xe88fa8,roughness:.35,clearcoat:.6}),
+ np:new THREE.MeshPhysicalMaterial({color:0xcfdfe4,roughness:.35,clearcoat:.6}),
  ghost:new THREE.MeshBasicMaterial({color:0x3fe0c8,transparent:true,opacity:.28,depthTest:false,depthWrite:false}),
  sel:new THREE.MeshPhysicalMaterial({color:0x3fd6c2,roughness:.3,emissive:0x0c5a50,emissiveIntensity:.5,clearcoat:.6,clearcoatRoughness:.25}),
  ok:new THREE.MeshPhysicalMaterial({color:0x6cc36c,roughness:.4,emissive:0x2c4a1c,emissiveIntensity:.4}),
