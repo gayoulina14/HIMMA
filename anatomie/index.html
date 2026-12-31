@@ -57,6 +57,8 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--txt);font
 #cred{position:fixed;right:10px;bottom:calc(env(safe-area-inset-bottom) + 4px);font-size:9px;color:#6d6a66;z-index:3}
 #quiz{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:9;background:#f3ede3;color:#2a2622;border-radius:20px;padding:14px 16px;display:none;box-shadow:0 10px 30px rgba(59,47,38,.25)}
 #quiz b{font-family:Lora,serif;font-style:italic;font-size:19px;color:#3b2f26}#quiz .q1{font-size:12px;color:#8a7d6e;letter-spacing:.06em;text-transform:uppercase;font-weight:700}
+#quiz .qm{display:flex;flex-direction:column;gap:8px;margin-top:10px}#quiz .qm button{background:#fffdf9;color:#3b2f26;border:1px solid #e3d8c6;text-align:left;padding:12px 14px;border-radius:14px;display:flex;flex-direction:column;gap:2px}#quiz .qm button span{font:600 14px Inter}#quiz .qm button small{font:400 12px Inter;color:#8a7d6e}
+#quiz .qo4{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}#quiz .qo4 button{background:#fffdf9;color:#3b2f26;border:1px solid #e3d8c6;padding:11px 10px;border-radius:12px;font:500 13px/1.25 Inter;text-align:left;min-height:46px}#quiz .qo4 button.ok{background:#e2f1e6;border-color:#2f7d4f;color:#1f5a37}#quiz .qo4 button.ko{background:#f8e1df;border-color:#b5483d;color:#8a2f27}
 #quiz .qr{display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px}#quiz button{border:0;border-radius:12px;padding:8px 12px;font:600 12px Inter;background:#3b2f26;color:#f3ede3}
 @media (min-width:760px) and (min-aspect-ratio:1/1){
 #sheet{left:auto;right:14px;top:calc(env(safe-area-inset-top) + 66px);bottom:14px;width:390px;max-height:none;border-radius:24px;transform:translateX(calc(100% + 30px));box-shadow:0 10px 40px rgba(59,47,38,.16)}
@@ -238,7 +240,7 @@ cv.addEventListener('pointerup',e=>{if(!down)return;const d=Math.hypot(e.clientX
 function pick(x,y){pt.set(x/innerWidth*2-1,-(y/innerHeight)*2+1);ray.setFromCamera(pt,C);
   const vis=meshes.filter(m=>m.visible&&m.parent.visible&&!(m.userData.g==='m'&&mTrans));
   const hit=ray.intersectObjects(vis,false)[0];
-  if(quiz){if(hit)quizAnswer(hit.object);return}
+  if(quiz){if(quiz.mode==='name')return;if(hit)quizAnswer(hit.object);return}
   if(hit)select(hit.object,false);else select(null)}
 // layers
 async function ensure(g,quiet){if(G[g])return;const L=$('#load');if(!quiet){L.style.display='flex';L.style.opacity=1;$('#lmsg').textContent={m:'Chargement des muscles…',b:'Chargement du squelette…',l:'Chargement des ligaments…',c:'Chargement des cartilages…'}[g]||'Chargement…';$('#lbar').style.width='0'}
@@ -268,8 +270,27 @@ function quizNext(){const pool=meshes.filter(m=>m.visible&&m.parent.visible&&(m.
   $('#qp').onclick=()=>{const m=meshes.find(x=>x.userData.u===quiz.k);if(m){flash(m,MAT.ok);focusOn(m)}setTimeout(quizNext,1300)};$('#qx').onclick=stopQuiz}
 function flash(m,mat){const o=m.material;m.material=mat;need=true;setTimeout(()=>{m.material=baseMat(m);need=true},1200)}
 function quizAnswer(m){const ok=m.userData.u===quiz.k;if(ok){quiz.s++;flash(m,MAT.ok);toast('Bravo ! '+INFO[quiz.k].fr);setTimeout(quizNext,900)}else{flash(m,MAT.ko);toast('Non, ça c\'est : '+m.userData.info.fr);const good=meshes.find(x=>x.userData.u===quiz.k&&x.visible);if(good)setTimeout(()=>flash(good,MAT.ok),500)}}
-function stopQuiz(){quiz=null;$('#quiz').style.display='none';$('#bq').classList.remove('on')}
-$('#bq').onclick=()=>{if(quiz)return stopQuiz();select(null);quiz={n:0,s:0};$('#bq').classList.add('on');$('#quiz').style.display='block';$('#hint').style.display='none';quizNext()};
+function stopQuiz(){qUnlit();quiz=null;$('#quiz').style.display='none';$('#bq').classList.remove('on')}
+function quizMenu(){select(null);quiz={n:0,s:0,mode:null};$('#bq').classList.add('on');$('#quiz').style.display='block';$('#hint').style.display='none';
+  $('#quiz').innerHTML=`<div class="q1">Quiz</div><b>Choisis ton mode</b><div class="qm"><button id="qmn"><span>Comment s’appelle ce muscle ?</span><small>Un muscle s’allume, trouve son nom parmi 4</small></button><button id="qmt"><span>Touche le muscle</span><small>On te donne un nom, touche-le sur le corps</small></button></div><div class="qr"><span></span><button id="qx">Fermer</button></div>`;
+  $('#qmn').onclick=async()=>{quiz.mode='name';try{await ensure('m')}catch(e){return}if(!$('#lm').classList.contains('on'))$('#lm').click();nameNext()};
+  $('#qmt').onclick=()=>{quiz.mode='touch';quizNext()};$('#qx').onclick=stopQuiz}
+const QD=[[0,0,1],[0,0,-1],[1,0,0],[-1,0,0],[.7,0,.7],[-.7,0,.7],[.7,0,-.7],[-.7,0,-.7],[0,1,0]].map(a=>new THREE.Vector3(...a).normalize());
+function supDir(m){const u=m.userData.u,U=unitOf(m),vis=meshes.filter(x=>x.visible&&x.parent.visible);const b=new THREE.Box3();U.forEach(x=>b.expandByObject(x));const c=b.getCenter(new THREE.Vector3());
+  const r=new THREE.Raycaster();for(const d of QD){r.set(c.clone().add(d.clone().multiplyScalar(1.5)),d.clone().negate());const hit=r.intersectObjects(vis,false)[0];if(hit&&hit.object.userData.u===u)return d}return null}
+function qFocus(m,dir){const b=new THREE.Box3();unitOf(m).forEach(x=>b.expandByObject(x));const s=b.getSize(new THREE.Vector3()).length(),c=b.getCenter(new THREE.Vector3());const dist=Math.max(.42,s*(innerWidth<innerHeight?3.4:2.6));const t=c.clone();if(!wide())t.y-=dist*Math.tan(C.fov*Math.PI/360)*.42;const d=dir.clone();d.y+=.12;d.normalize();flyTo(t.clone().add(d.multiplyScalar(dist)),t)}
+let qLit=[];function qUnlit(){qLit.forEach(x=>x.material=baseMat(x));qLit=[];setGhost(null);need=true}
+function nameNext(){qUnlit();const isM=m=>m.userData.g==='m';let pool=meshes.filter(m=>m.visible&&m.parent.visible&&isM(m)&&INFO[m.userData.u]);
+  let ty='m';if(!pool.length){pool=meshes.filter(m=>m.visible&&m.parent.visible&&m.userData.g==='b'&&INFO[m.userData.u]&&!/dent|incisive|molaire|canine/i.test(INFO[m.userData.u].fr));ty='b'}
+  const keys=[...new Set(pool.map(m=>m.userData.u))];if(keys.length<4){toast('Affiche plus de muscles pour jouer');return}
+  let k,qd=null;for(let tr=0;tr<40;tr++){const c=keys[Math.floor(Math.random()*keys.length)];if(keys.length>8&&quiz.last&&quiz.last.includes(c))continue;const mm=pool.find(x=>x.userData.u===c);const d=supDir(mm);if(d){k=c;qd=d;break}if(!k)k=c}quiz.last=[k,...(quiz.last||[])].slice(0,8);quiz.k=k;quiz.n++;
+  const nm=u=>INFO[u].fr,same=keys.filter(u=>u!==k&&INFO[u].r===INFO[k].r&&nm(u)!==nm(k)),other=keys.filter(u=>u!==k&&!same.includes(u)&&nm(u)!==nm(k));
+  const sh=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);let ds=sh(same).slice(0,3);ds=ds.concat(sh(other).slice(0,3-ds.length));const opts=sh([k,...ds]);
+  const m=pool.find(x=>x.userData.u===k);qLit=unitOf(m);qLit.forEach(x=>x.material=MAT.sel);if(qd)qFocus(m,qd);else{setGhost(m);focusOn(m,true)}need=true;
+  $('#quiz').innerHTML=`<div class="q1">Question ${quiz.n} · score ${quiz.s}/${quiz.n-1}</div><b>${ty==='m'?'Comment s’appelle ce muscle ?':'Comment s’appelle cet os ?'}</b><div class="qo4">${opts.map(u=>`<button data-u="${esc(u)}">${esc(nm(u))}</button>`).join('')}</div><div class="qr"><span style="font-size:12px;color:#8a7d6e">${esc(INFO[k].r||'')}</span><span><button id="qp">Passer</button> <button id="qx">Arrêter</button></span></div>`;
+  $('#quiz').querySelectorAll('.qo4 button').forEach(b=>b.onclick=()=>{if(quiz.done)return;quiz.done=1;const ok=b.dataset.u===k;if(ok)quiz.s++;b.classList.add(ok?'ok':'ko');if(!ok)$('#quiz').querySelector(`.qo4 button[data-u="${CSS.escape(k)}"]`).classList.add('ok');qLit.forEach(x=>x.material=ok?MAT.ok:MAT.ko);need=true;setTimeout(()=>{quiz.done=0;if(quiz&&quiz.mode==='name')nameNext()},ok?1000:1900)});
+  $('#qp').onclick=()=>{const g=$('#quiz').querySelector(`.qo4 button[data-u="${CSS.escape(k)}"]`);if(g)g.classList.add('ok');setTimeout(()=>{if(quiz)nameNext()},1100)};$('#qx').onclick=stopQuiz}
+$('#bq').onclick=()=>{if(quiz)return stopQuiz();quizMenu()};
 // boot
 (async()=>{resize();loop();
   try{[A,INFO]=await Promise.all([fetch('data/zatlas.json').then(r=>r.json()),fetch('data/zinfo.json').then(r=>r.json())]);await ensure('b');
