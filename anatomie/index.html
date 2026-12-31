@@ -296,6 +296,8 @@ $('#bq').onclick=()=>{if(quiz)return stopQuiz();quizMenu()};
   try{[A,INFO]=await Promise.all([fetch('data/zatlas.json').then(r=>r.json()),fetch('data/zinfo.json').then(r=>r.json())]);await ensure('b');
     C.position.set(0,.95,4.2);CTL.target.set(0,.9,0);frame(new THREE.Vector3(0,.05,1));setTimeout(()=>{const e=$('#hint');if(e)e.style.opacity=0},7000)}catch(e){$('#lmsg').textContent='Impossible de charger le modèle. Vérifie ta connexion.';$('#load').style.opacity=1;$('#load').style.display='flex'}
   const p=new URLSearchParams(location.search);if(p.get('l')==='m')$('#lm').click()})();
+
+window.__AV={THREE,S,C,CTL,R,MAT,root,G,meshes:()=>meshes,ensure,baseMat,redraw:()=>{need=true}};
 </script>
 </body>
 </html>
