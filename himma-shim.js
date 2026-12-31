@@ -209,9 +209,64 @@
 #hauth button{font:inherit;border:0;border-radius:10px;padding:12px 18px;cursor:pointer;font-weight:500}
 #hauth .main{background:var(--acc,#3b2f26);color:var(--bg,#faf6ef)}
 #hauth .link{background:none;color:var(--mute,#8a7d6e);text-decoration:underline;padding:4px}
-#hauth .msg{min-height:20px;font-size:14px}#hauth .msg.err{color:#c0564b}#hauth .msg.ok{color:#2f7d4f}`;
+#hauth .msg{min-height:20px;font-size:14px}#hauth .msg.err{color:#c0564b}#hauth .msg.ok{color:#2f7d4f}
+#hauth.land{display:block;overflow:auto;padding:0;-webkit-overflow-scrolling:touch}
+#hauth .ld{max-width:980px;margin:0 auto;padding:max(28px,env(safe-area-inset-top)) 22px max(40px,env(safe-area-inset-bottom))}
+#hauth .ldh{min-height:min(88vh,760px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px}
+#hauth .ldk{font-size:12.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--mute,#8a7d6e);margin-bottom:10px}
+#hauth .ldh h1{font-size:clamp(64px,16vw,112px)}
+#hauth .ldt{font-family:'Cormorant Garamond',Georgia,serif;font-size:clamp(24px,4.6vw,34px);line-height:1.2;max-width:620px;margin:10px 0 4px}
+#hauth .ldt em{font-family:'Lora','Cormorant Garamond',serif;font-style:italic;font-weight:600}
+#hauth .lds{color:var(--mute,#8a7d6e);max-width:480px;margin:6px 0 26px}
+#hauth .ldb{display:flex;flex-direction:column;gap:10px;width:min(340px,100%)}
+#hauth .ldb button{width:100%;padding:15px;border-radius:14px;font-size:16px;font-weight:600}
+#hauth .ghost{background:var(--card,#fffdf9);color:var(--txt,#3b2f26);border:1px solid var(--line,#e8dfcf)!important}
+#hauth .ldm{margin-top:34px;color:var(--mute,#8a7d6e);font-size:13px;display:flex;flex-direction:column;align-items:center;gap:6px;animation:ldbo 2.2s ease-in-out infinite}
+@keyframes ldbo{0%,100%{transform:none}50%{transform:translateY(5px)}}
+#hauth .ldg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin:10px 0 34px}
+#hauth .ldc{background:var(--card,#fffdf9);border:1px solid var(--line,#e8dfcf);border-radius:20px;padding:22px;text-align:left}
+#hauth .ldi{width:46px;height:46px;border-radius:14px;background:var(--side,#f3ecde);display:grid;place-items:center;margin-bottom:14px}
+#hauth .ldi svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#hauth .ldc b{display:block;font-family:'Cormorant Garamond',Georgia,serif;font-size:23px;font-weight:600;line-height:1.15;margin-bottom:6px}
+#hauth .ldc span{color:var(--mute,#8a7d6e);font-size:14.5px;line-height:1.5}
+#hauth .ldh2{font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:clamp(30px,6vw,42px);text-align:center;margin:20px 0 18px}
+#hauth .ldh2 em{font-family:'Lora','Cormorant Garamond',serif;font-style:italic;font-weight:600}
+#hauth .ldf{text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;padding:10px 0 8px}
+#hauth .ldl{font-size:13px;color:var(--mute,#8a7d6e)}#hauth .ldl a{color:inherit}
+#hauth .legal{font-size:12.5px;color:var(--mute,#8a7d6e);line-height:1.45}#hauth .legal a{color:inherit}
+`;
 
   let mode = 'login';
+
+  const LI = {
+    cls: '<path d="M2.5 9.5L12 5l9.5 4.5L12 14z"/><path d="M6.5 11.5V16c3 2.2 8 2.2 11 0v-4.5"/>',
+    qcm: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.3l2.4 2.4 4.6-5"/>',
+    anat: '<circle cx="12" cy="4.2" r="2.2"/><path d="M12 6.5v8M8 9.5h8M9 21l3-6.5 3 6.5M7.5 9.5L5.5 14M16.5 9.5l2 4.5"/>',
+    cal: '<rect x="4" y="5" width="16" height="16" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+    fr: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0M16 4.5a3 3 0 0 1 0 6M18 14a5.5 5.5 0 0 1 3 5.5"/>',
+    off: '<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2.2 2.2L15.5 10"/>'
+  };
+  function landing(o) {
+    o.classList.add('land'); o.innerHTML = '';
+    const d = document.createElement('div'); d.className = 'ld'; o.append(d);
+    const F = [['cls', 'Les cours de ta classe', 'Fiches, annales et chapitres partagés par ta classe et ton année, rangés par semestre et par matière.'],
+      ['qcm', 'Des QCM interactifs', 'Les annales deviennent des QCM corrigés. Tes erreurs reviennent jusqu’à ce que tu les maîtrises.'],
+      ['anat', 'Anatomie 3D', 'Tourne le corps, touche un muscle : origine, insertion, innervation et action. Pour la kiné et l’ostéo.'],
+      ['cal', 'Ton planning de révision', 'Calendrier des examens, compte à rebours, mode Focus et post-it, tout au même endroit.'],
+      ['fr', 'Réviser entre amis', 'Messages, stories et Real de révision, visibles seulement par tes amis.'],
+      ['off', 'Même sans connexion', 'Tes fiches ouvertes, tes favoris et tes QCM restent disponibles dans le métro.']];
+    d.innerHTML = '<div class="ldh"><div class="ldk">Pour les étudiants en santé</div><h1>Himma</h1><div class="ar" lang="ar">همّة</div>'
+      + '<div class="ldt">Organise-toi, <em>révise</em> et réussis, avec ta classe.</div>'
+      + '<div class="lds">Kiné, ostéo, médecine, dentaire… Tout ce qu’il faut pour tes études, dans une seule appli gratuite.</div>'
+      + '<div class="ldb"><button class="main" data-a="signup">Créer mon compte</button><button class="ghost" data-a="login">J’ai déjà un compte</button></div>'
+      + '<div class="ldm">Découvrir<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></div></div>'
+      + '<div class="ldh2">Tout pour <em>réussir</em> ton année</div><div class="ldg">'
+      + F.map(f => '<div class="ldc"><div class="ldi"><svg viewBox="0 0 24 24">' + LI[f[0]] + '</svg></div><b>' + f[1] + '</b><span>' + f[2] + '</span></div>').join('')
+      + '</div><div class="ldf"><div class="ldh2" style="margin:10px 0 6px">Prête ? <em>Prêt ?</em></div><div class="ldb"><button class="main" data-a="signup">Créer mon compte gratuit</button></div>'
+      + '<div class="ldl"><a href="/legal.html">Confidentialité et mentions légales</a> · <a href="https://instagram.com/himma.student" target="_blank" rel="noopener">@himma.student</a></div></div>';
+    d.querySelectorAll('[data-a]').forEach(b => (b.onclick = () => { o.classList.remove('land'); o.scrollTop = 0; authUI(b.dataset.a); }));
+    d.querySelector('.ldm').onclick = () => d.querySelector('.ldh2').scrollIntoView({ behavior: 'smooth' });
+  }
   function authUI(kind) {
     mode = kind || 'login';
     let o = document.getElementById('hauth');
@@ -219,7 +274,8 @@
       const st = document.createElement('style'); st.textContent = css; document.head.append(st);
       o = document.createElement('div'); o.id = 'hauth'; document.body.append(o);
     }
-    o.innerHTML = '';
+    if (mode === 'welcome') { landing(o); return; }
+    o.classList.remove('land'); o.innerHTML = '';
     const box = document.createElement('div'); box.className = 'box'; o.append(box);
     const h = document.createElement('h1'); h.textContent = 'Himma';
     const ar = document.createElement('div'); ar.className = 'ar'; ar.textContent = 'همّة'; ar.lang = 'ar';
@@ -238,6 +294,8 @@
     const link = (t, f) => { const b = document.createElement('button'); b.className = 'link'; b.textContent = t; b.onclick = f; box.append(b); };
     if (mode === 'login') { link('Pas encore de compte ? Créer un compte', () => authUI('signup')); link('Mot de passe oublié ?', () => authUI('reset')); }
     else if (mode !== 'newpass') link('J’ai déjà un compte : me connecter', () => authUI('login'));
+    if (mode === 'signup') { const lg = document.createElement('div'); lg.className = 'legal'; lg.innerHTML = 'En créant un compte, tu acceptes les <a href="/legal.html#conditions">conditions d’utilisation</a> et la <a href="/legal.html#confidentialite">politique de confidentialité</a>.'; box.insertBefore(lg, msg); }
+    if (mode === 'login' || mode === 'signup') link('← Découvrir Himma', () => authUI('welcome'));
 
     const submit = async () => {
       const e = em.value.trim().toLowerCase(), p = pw.value;
@@ -278,7 +336,7 @@
 
   function onLogin(u) {
     if (me) return;
-    me = u;
+    me = u; try { localStorage.setItem('himma_acc', '1'); } catch (e) {}
     window.HIMMA_OWNER_UID = (u.email || '').toLowerCase() === OWNER_EMAIL ? u.id : null;
     hideAuth();
     startRealtime();
@@ -292,7 +350,7 @@
   });
   const start = () => sb.auth.getSession().then(({ data }) => {
     if (recovering) return;
-    if (data.session) onLogin(data.session.user); else authUI('login');
+    if (data.session) onLogin(data.session.user); else { let k = 0; try { k = localStorage.getItem('himma_acc'); } catch (e) {} authUI(k ? 'login' : 'welcome'); }
   });
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
 })();

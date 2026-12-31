@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr"><head><!-- HIMMA_BUILD_ID=1798674898 --><meta charset="utf-8">
+<html lang="fr"><head><!-- HIMMA_BUILD_ID=1798675414 --><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Himma</title>
 <link rel="icon" type="image/png" href="/icons/icon-192.png">
@@ -119,7 +119,7 @@ main{padding:34px 40px;max-width:1200px;width:100%}
 .wz .form{width:100%;align-items:stretch;gap:12px}.wz .form .av,.wz .form label.btn{align-self:center}
 .wz #create,.wz #create.hide{display:block!important;width:100%;padding:15px;border-radius:14px;font-size:16px;font-weight:600;margin-top:6px}
 .wz .form .mute{text-align:center;font-size:13px}
-.wz .err{min-height:0;margin-top:10px}
+.wz .err{min-height:0;margin-top:10px}.wzlg{text-align:center;font-size:12.5px;color:var(--mute);margin-top:12px}.wzlg a{color:inherit}
 .schp .schq{margin-bottom:10px}.schp .schl{display:grid;grid-template-columns:1fr;gap:8px}.schp .schl .wp{text-align:left}.schp .schadd{border-style:dashed;color:var(--mute)}.schp .schadd.on{color:var(--bg)}.schnone{font-size:13px;color:var(--mute);margin:2px 2px 4px}
 .wstep{margin-top:6px;animation:wfade .35s ease}.wlab{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:20px;margin:12px 0 8px}.wpills{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.wp{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:10px 20px;font:inherit;color:var(--txt);cursor:pointer;transition:.15s}.wp:hover{border-color:var(--txt)}.wp.on{background:var(--txt);color:var(--bg);border-color:var(--txt)}.wp.wmix{border-style:dashed}.wp.wmix.on{border-style:solid}.mxed .msec{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7b1e2e;margin:14px 0 2px;text-align:left}.mxed .mrow{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}.mxed .mrow .n{flex:1;font-size:14.5px;text-align:left}.mxed .mrow.off .n{color:var(--mute)}.mxed .mrow input.mc{width:84px;text-align:center;margin:0;padding:8px 6px}.mxed .mrow input[type=checkbox]{width:22px;height:22px;margin:0;accent-color:#7b1e2e;flex:none}.mxed .madd{background:none;border:0;color:var(--mute);font:inherit;font-size:14px;padding:8px 0;cursor:pointer}.wtog{background:none;border:0;color:#7b1e2e;font:inherit;font-weight:600;font-size:14px;padding:10px 0 0;cursor:pointer}.mxhint{font-size:12.5px;color:var(--mute);margin:8px 0 0;text-align:left}@keyframes wfade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .cm{display:flex;gap:10px;align-items:flex-start;margin:0 0 14px}.cmc{min-width:0;max-width:min(560px,85%)}.cmh{display:flex;gap:8px;align-items:baseline}.cmh b{font-size:15px}.cmh .mute{font-size:11px}.cmt{margin-top:2px;background:var(--side);border-radius:4px 14px 14px 14px;padding:8px 12px;display:inline-block;overflow-wrap:anywhere;white-space:pre-wrap}.cm.me .cmt{background:#e9dcc6}.cmi{display:block;margin-top:4px;max-width:min(300px,100%);max-height:320px;border-radius:12px;cursor:pointer;object-fit:cover}
@@ -1427,7 +1427,7 @@ function evDetail(e){const m=$('#modal');m.classList.remove('hide');m.innerHTML=
   $('#evx').onclick=()=>m.classList.add('hide');$('#eve').onclick=()=>edit(e)}
 initWelcome();
 /* ===== Mise à jour automatique de l'app ===== */
-(function(){const BUILD='1798674898';let last=0;window.HIMMA_BUILD=BUILD;
+(function(){const BUILD='1798675414';let last=0;window.HIMMA_BUILD=BUILD;
  async function check(force){const n=Date.now();if(!force&&n-last<60000)return;last=n;try{const r=await fetch('/?v='+n,{cache:'no-store'});const t=await r.text();const m=t.match(/HIMMA_BUILD_ID=(\d+)/);if(m&&m[1]!==BUILD.replace(/\D/g,'')&&BUILD.indexOf('__')<0){if(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;location.reload()}}catch(e){}}
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check()});window.addEventListener('focus',()=>check());setInterval(()=>{if(document.visibilityState==='visible')check()},10*60*1000)})();
 /* ===== Tirer vers le bas pour actualiser (téléphone) ===== */
@@ -1668,7 +1668,7 @@ const FAQ=[['Comment ajouter mon emploi du temps ?','Mon espace personnel → Ca
 function helpDlg(){dlgBox((c,end)=>{c.style.maxHeight='85vh';c.style.overflow='auto';const h=el('div','newsh');h.innerHTML=icon('help');h.append(el('h3','serif','Aide'));c.append(h);
  FAQ.forEach(([q,a])=>{const d=document.createElement('details');d.className='faq';const s=document.createElement('summary');s.textContent=q;d.append(s,el('p','',a));c.append(d)});
  const B=(t,ic,fn)=>{const b=el('button','btn ghost','');b.innerHTML=icon(ic)+' '+t;b.style.cssText='display:block;width:100%;margin-top:8px;text-align:left';b.onclick=fn;c.append(b)};
- c.append(el('div','mute','Tu ne trouves pas ta réponse ?'));B('Signaler un problème','bug',()=>{end(0);reportDlg('bug')});B('Proposer une idée','spark',()=>{end(0);reportDlg('idea')});B('Revoir le guide de bienvenue','eye',()=>{end(0);showTuto()});B('Voir les nouveautés','star',()=>{end(0);showNews(true)});
+ c.append(el('div','mute','Tu ne trouves pas ta réponse ?'));B('Signaler un problème','bug',()=>{end(0);reportDlg('bug')});B('Proposer une idée','spark',()=>{end(0);reportDlg('idea')});B('Revoir le guide de bienvenue','eye',()=>{end(0);showTuto()});B('Confidentialité et mentions légales','eye',()=>{end(0);location.href='/legal.html'});B('Voir les nouveautés','star',()=>{end(0);showNews(true)});
  const x=el('button','btn','Fermer');x.style.cssText='width:100%;margin-top:12px';x.onclick=()=>end(0);c.append(x)})}
 function reportDlg(kind,pre,pg){dlgBox((c,end)=>{c.append(el('h3','serif',pre?'Signaler une erreur':kind==='idea'?'Proposer une idée':'Signaler un problème'));c.append(el('p','mute',pre?'Qu’est-ce qui ne va pas dans cette question ? (réponse fausse, question pas claire, faute…)':kind==='idea'?'Dis-nous ce qui te ferait plaisir dans Himma.':'Explique ce qui ne marche pas : sur quelle page, ce que tu as fait, ce qui s’est passé.'));
  const t=el('textarea');t.rows=5;t.style.cssText='width:100%;font:inherit;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--txt)';c.append(t);const er=el('div','err');c.append(er);
@@ -2392,7 +2392,7 @@ setInterval(()=>{try{drawHCards()}catch(e){}},120000);
  const S2=mk('En quelle <em>année</em> es-tu ?','Ton année d’études cette année.');S2.append(s2);
  const S3=mk('Quelle est ta <em>classe</em> ?','Tu rejoindras automatiquement le groupe de ta classe.');const sug=el('div','wpills wzsug'),e3=el('div','err');S3.append(sug,s3,e3);
  const S4=mk('Ton <em>université</em> ou ton école','Elle s’affichera sur ton profil.');const e4=el('div','err');S4.append(sch,e4);
- const S5=mk('Dernière étape : <em>ton profil</em>','Ton nom d’utilisateur permet à tes amis de te retrouver.');S5.append(form);
+ const S5=mk('Dernière étape : <em>ton profil</em>','Ton nom d’utilisateur permet à tes amis de te retrouver.');S5.append(form);{const lg=el('div','wzlg');lg.innerHTML='Tes données restent privées : <a href="/legal.html#confidentialite">en savoir plus</a>.';S5.append(lg)}
  const nx=el('button','btn wzgo wznx','Continuer');nx.type='button';
  const scr=[S0,S1,S2,S3,S4,S5];wz.append(top,...scr,nx);W.append(wz);W.classList.add('wzon');
  const k0=()=>$('#wyr').value==='0'&&ci.value==='K0';let cur=0;
